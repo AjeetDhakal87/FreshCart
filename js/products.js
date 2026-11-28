@@ -59,7 +59,7 @@ window.formatFraction = formatFraction;
 
 const products = [
     // Vegetables (sold by KG) — prices in NPR
-    { id: 1,  name: 'Potato',             category: 'vegetables', price: 35,   unit: 'kg',     image: 'images/products/potato.avif' },
+    { id: 1,  name: 'Potato',             category: 'vegetables', price: 35,   unit: 'kg',     image: 'images/products/potato.webp' },
     { id: 2,  name: 'Onion',              category: 'vegetables', price: 60,   unit: 'kg',     image: 'images/products/onions.jpg' },
     { id: 3,  name: 'Tomato',             category: 'vegetables', price: 55,   unit: 'kg',     image: 'images/products/tomato.webp' },
     { id: 4,  name: 'Cabbage',            category: 'vegetables', price: 40,   unit: 'kg',     image: 'images/products/cabbage.jpg' },
@@ -81,7 +81,7 @@ const products = [
     { id: 18, name: 'Mango',        category: 'fruits', price: 120,  unit: 'kg',     image: 'images/products/Mango.jpg' },
     { id: 19, name: 'Papaya',       category: 'fruits', price: 60,   unit: 'kg',     image: 'images/products/Papaya.jpg' },
     { id: 20, name: 'Grapes',       category: 'fruits', price: 180,  unit: 'kg',     image: 'images/products/Grapes.jpg' },
-    { id: 21, name: 'Pineapple',    category: 'fruits', price: 100,  unit: 'pcs',    image: 'images/products/Pineapple.avif' },
+    { id: 21, name: 'Pineapple',    category: 'fruits', price: 100,  unit: 'pcs',    image: 'images/products/Pineapple.webp' },
     { id: 22, name: 'Pomegranate',  category: 'fruits', price: 250,  unit: 'kg',     image: 'images/products/Pomegranate.webp' },
     { id: 23, name: 'Watermelon',   category: 'fruits', price: 80,   unit: 'pcs',    image: 'images/products/Watermelon.jpg' },
     { id: 24, name: 'Lemon',        category: 'fruits', price: 10,   unit: 'pcs',    image: 'images/products/Lemon.jpg' },
@@ -337,8 +337,8 @@ function renderProducts(items) {
         const badgeLabel = item.category === 'vegetables' || item.category === 'fruits' ? 'Farm Fresh' : 'Quality';
 
         div.innerHTML = `
-            <div class="product-card-img-wrap">
-                <img src="${item.image}" alt="${item.name}" class="product-img" onerror="this.onerror=null;this.src='';this.style.cssText='display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e8f7e3,#c8ecc0);color:#2D4A35;font-size:2.5rem;font-weight:800;width:100%;height:200px;';this.alt='${item.name[0].toUpperCase()}';">
+            <div class="product-card-img-wrap skeleton">
+                <img src="${item.image}" alt="${item.name}" class="product-img" loading="lazy" decoding="async" onload="this.parentElement.classList.remove('skeleton');this.style.opacity='1';" style="opacity:0;transition:opacity 0.3s ease,transform 0.4s ease;" onerror="this.onerror=null;this.parentElement.classList.remove('skeleton');this.src='';this.style.cssText='opacity:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e8f7e3,#c8ecc0);color:#2D4A35;font-size:2.5rem;font-weight:800;width:100%;height:200px;';this.alt='${item.name[0].toUpperCase()}';">
                 <div class="product-card-badges">
                     <span class="badge badge-green">${badgeLabel}</span>
                 </div>
