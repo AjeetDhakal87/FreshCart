@@ -3,49 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment Successful - FreshCart</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>Order Confirmed - FreshCart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/components.css">
-    <style>
-        .result-container {
-            max-width: 500px;
-            margin: 60px auto;
-            text-align: center;
-            background: var(--card-bg);
-            padding: 50px 30px;
-            border-radius: 16px;
-            box-shadow: var(--shadow-md);
-            border: 1px solid var(--border-color);
-        }
-        .icon-success {
-            font-size: 5rem;
-            color: #60BB46;
-            margin-bottom: 20px;
-        }
-        .title {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--text-dark);
-            margin-bottom: 10px;
-        }
-        .message {
-            color: var(--text-light);
-            margin-bottom: 30px;
-            line-height: 1.6;
-        }
-    </style>
 </head>
 <body>
     <nav class="navbar document-navbar"></nav>
 
-    <main class="container">
-        <div class="result-container">
-            <i class="fa-solid fa-circle-check icon-success"></i>
-            <h1 class="title">Payment Successful!</h1>
-            <p class="message" id="paymentDetails">Thank you for your purchase. Your payment via eSewa has been successfully processed, and your groceries are on their way!</p>
-            <a href="index.html" class="btn btn-primary" style="padding: 12px 30px; border-radius: 50px;">Return to Home</a>
+    <main class="result-page">
+        <div class="result-card">
+            <div class="result-icon success" id="resultIconWrap">
+                <i class="fa-solid fa-circle-check icon-success"></i>
+            </div>
+            <h1 class="result-title title">Payment Successful!</h1>
+            <p class="result-desc message" id="paymentDetails">
+                Thank you for your purchase. Your payment via eSewa has been successfully processed, and your groceries are on their way!
+            </p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <a href="orders.html" class="btn btn-primary">
+                    <i class="fa-solid fa-box"></i> Track My Order
+                </a>
+                <a href="index.html" class="btn btn-outline">
+                    <i class="fa-solid fa-house"></i> Return Home
+                </a>
+            </div>
         </div>
     </main>
 
@@ -54,19 +39,16 @@
     <script src="js/main.js"></script>
     <script>
         async function saveOrderToDatabase() {
-            // Wait for supabase to initialize
             for (let i = 0; i < 20; i++) {
                 if (window.supabase) break;
                 await new Promise(resolve => setTimeout(resolve, 100));
             }
             
             const cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
-            if (cart.length === 0) return; // Cart already cleared or empty
+            if (cart.length === 0) return;
             
             let subtotal = 0;
-            cart.forEach(item => {
-                subtotal += item.price * item.quantity;
-            });
+            cart.forEach(item => { subtotal += item.price * item.quantity; });
             let deliveryFee = subtotal > 0 ? 50 : 0;
             let finalTotal = subtotal + deliveryFee;
             
@@ -76,16 +58,11 @@
                     try {
                         const session = JSON.parse(sessionStr);
                         const userId = session.user.id;
-                        
-                        // Retrieve shipping details cached in localStorage
                         const checkoutDetailsStr = localStorage.getItem('freshcart_checkout_details');
                         let checkoutDetails = {};
                         if (checkoutDetailsStr) {
-                            try {
-                                checkoutDetails = JSON.parse(checkoutDetailsStr);
-                            } catch(e) {
-                                console.error("Error parsing checkout details:", e);
-                            }
+                            try { checkoutDetails = JSON.parse(checkoutDetailsStr); }
+                            catch(e) { console.error("Error parsing checkout details:", e); }
                         }
                         
                         const orderData = {
@@ -109,17 +86,9 @@
                             
                         if (error) {
                             console.error("Error saving order to Supabase:", error);
-                        } else {
-                            console.log("Order logged successfully in Supabase!");
-
-                            // Send admin notification
-                            if (typeof window.sendAdminNotification === 'function') {
-                                const orderId = data && data[0] ? data[0].id : null;
-                                window.sendAdminNotification({
-                                    ...orderData,
-                                    order_id: orderId
-                                });
-                            }
+                        } else if (typeof window.sendAdminNotification === 'function') {
+                            const orderId = data && data[0] ? data[0].id : null;
+                            window.sendAdminNotification({ ...orderData, order_id: orderId });
                         }
                     } catch (err) {
                         console.error("Error parsing session or saving order:", err);
@@ -133,33 +102,26 @@
             const method = urlParams.get('method');
             
             if (method === 'cod') {
-                // Customize layout for Cash on Delivery
-                document.querySelector('.icon-success').className = "fa-solid fa-truck-ramp-box icon-success";
-                document.querySelector('.icon-success').style.color = "#2980b9";
+                const iconEl = document.querySelector('.icon-success');
+                if (iconEl) iconEl.className = "fa-solid fa-truck-ramp-box icon-success";
                 document.querySelector('.title').textContent = "Order Placed Successfully!";
-                document.getElementById('paymentDetails').innerHTML = "Thank you for your purchase! Your order has been successfully registered under <strong>Cash on Delivery (COD)</strong>. We are processing your request and our delivery team will call you before arrival!";
+                document.getElementById('paymentDetails').innerHTML = "Thank you for your purchase! Your order has been registered under <strong>Cash on Delivery (COD)</strong>. Our delivery team will call you before arrival!";
             } else if (urlParams.has('data')) {
-                // Check response from eSewa
                 try {
                     const encodedData = urlParams.get('data');
-                    const decodedStr = atob(encodedData);
-                    const parsedData = JSON.parse(decodedStr);
-                    console.log('eSewa Payment Validated Front-End:', parsedData);
-                    
+                    const parsedData = JSON.parse(atob(encodedData));
                     if (parsedData.transaction_uuid) {
-                        document.getElementById('paymentDetails').innerHTML = `Thank you for your purchase. Your payment of <strong>Rs. ${parsedData.total_amount}</strong> (Order UUID: ${parsedData.transaction_uuid}) via eSewa has been successfully processed, and your groceries are on their way!`;
+                        document.getElementById('paymentDetails').innerHTML = `Thank you for your purchase. Your payment of <strong>Rs. ${parsedData.total_amount}</strong> (Order UUID: ${parsedData.transaction_uuid}) via eSewa has been successfully processed!`;
                     }
                 } catch(e) {
                     console.error("Failed to decode eSewa response", e);
                 }
             }
 
-            // Save order in Supabase
             if (method !== 'cod') {
                 await saveOrderToDatabase();
             }
 
-            // Empty the cart and checkout details because checkout is completed
             localStorage.removeItem('freshcart');
             localStorage.removeItem('freshcart_checkout_details');
             if (typeof updateGlobalCartCount === 'function') {

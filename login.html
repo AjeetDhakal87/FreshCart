@@ -6,174 +6,84 @@
     <title>Login / Sign Up - FreshCart</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/components.css">
     <style>
-        body {
-            background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('images/grocery_login_bg.png') no-repeat center center fixed;
-            background-size: cover;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        
-        main {
-            flex: 1;
-            display: flex;
+        .auth-alert {
+            display: none;
             align-items: center;
-            justify-content: center;
-            padding: 40px 20px;
-        }
-
-        .auth-card {
-            background: var(--card-bg);
-            border-radius: 20px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
-            width: 100%;
-            max-width: 450px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-            backdrop-filter: blur(5px);
-            transition: var(--transition);
-        }
-
-        .auth-tabs {
-            display: flex;
-            border-bottom: 1px solid var(--border-color);
-            background: var(--secondary-color);
-        }
-
-        .auth-tab {
-            flex: 1;
-            padding: 15px 20px;
-            text-align: center;
+            gap: 10px;
+            padding: 12px 15px;
+            border-radius: var(--radius-md);
+            font-size: 0.88rem;
             font-weight: 600;
-            cursor: pointer;
-            color: var(--text-light);
-            transition: var(--transition);
-            border-bottom: 3px solid transparent;
-        }
-
-        .auth-tab.active {
-            color: var(--primary-color);
-            border-bottom-color: var(--primary-color);
-            background: var(--card-bg);
-        }
-
-        .auth-body {
-            padding: 40px 30px;
-        }
-
-        .auth-form {
-            display: none;
-        }
-
-        .auth-form.active {
-            display: block;
-            animation: formFadeIn 0.3s ease-in-out;
-        }
-
-        .alert-error {
-            background-color: #fde8e8;
-            color: #e74c3c;
-            padding: 12px 15px;
-            border-radius: 8px;
-            font-size: 0.9rem;
             margin-bottom: 20px;
-            display: none;
-            align-items: center;
-            gap: 10px;
+        }
+        .auth-alert.error {
+            background: #fde8e8;
+            color: #c0392b;
             border: 1px solid #f8b4b4;
-            font-weight: 500;
         }
-
-        .alert-success {
-            background-color: #eafaf1;
-            color: var(--primary-color);
-            padding: 12px 15px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            margin-bottom: 20px;
-            display: none;
-            align-items: center;
-            gap: 10px;
+        .auth-alert.success {
+            background: var(--primary-light);
+            color: var(--primary-dark);
             border: 1px solid #c2f0d5;
-            font-weight: 500;
         }
-
-        .form-title {
-            font-size: 1.8rem;
-            font-weight: 800;
-            color: var(--text-dark);
-            margin-bottom: 10px;
-            text-align: center;
-        }
-
-        .form-subtitle {
-            color: var(--text-light);
-            font-size: 0.9rem;
-            margin-bottom: 30px;
-            text-align: center;
-        }
-
-        .input-icon-group {
-            position: relative;
-        }
-
-        .input-icon-group i {
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-light);
-            font-size: 1rem;
-        }
-
-        .input-icon-group .form-control {
-            padding-left: 45px;
-        }
-
-        .form-row {
+        .welcome-perk {
+            background: var(--primary-light);
+            border: 1px dashed var(--primary);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            font-size: 0.82rem;
+            color: var(--primary-dark);
+            font-weight: 600;
             display: flex;
-            gap: 12px;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
         }
-
-        .form-row .form-group {
-            flex: 1;
+        .back-to-login {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            margin-bottom: 18px;
+            background: none;
+            border: none;
+            padding: 0;
         }
-
-        @media (max-width: 480px) {
-            .form-row {
-                flex-direction: column;
-                gap: 0;
-            }
-        }
-
-        @keyframes formFadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        .back-to-login:hover { color: var(--primary); }
     </style>
 </head>
-<body>
+<body class="auth-page-bg">
     <nav class="navbar document-navbar"></nav>
 
-    <main class="container">
+    <div class="auth-wrapper">
         <div class="auth-card">
-            <div class="auth-tabs">
+            <div class="auth-card-header">
+                <div class="auth-card-logo">
+                    <i class="fa-solid fa-leaf"></i> FreshCart
+                </div>
+                <p class="auth-card-tagline">Nepal's Freshest Online Grocery Store</p>
+            </div>
+
+            <div class="auth-tabs" id="authTabsBar">
                 <div class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Log In</div>
                 <div class="auth-tab" id="tabSignup" onclick="switchTab('signup')">Sign Up</div>
             </div>
-            
+
             <div class="auth-body">
                 <!-- Error & Success Alerts -->
-                <div id="errorAlert" class="alert-error">
+                <div id="errorAlert" class="auth-alert error">
                     <i class="fa-solid fa-circle-exclamation"></i>
                     <span id="errorMsg">An error occurred</span>
                 </div>
-                <div id="successAlert" class="alert-success">
+                <div id="successAlert" class="auth-alert success">
                     <i class="fa-solid fa-circle-check"></i>
                     <span id="successMsg">Success! Redirecting...</span>
                 </div>
@@ -181,25 +91,27 @@
                 <!-- Login Form -->
                 <div class="auth-form active" id="loginFormContainer">
                     <h2 class="form-title">Welcome Back</h2>
-                    <p class="form-subtitle">Log in to unlock secure checkout and personalized grocery shopping.</p>
-                    
+                    <p class="form-subtitle">Log in for faster checkout, order tracking & member deals.</p>
+
                     <form id="loginForm" onsubmit="handleLoginSubmit(event)">
                         <div class="form-group">
                             <label for="loginEmail">Email Address</label>
                             <div class="input-icon-group">
                                 <i class="fa-regular fa-envelope"></i>
-                                <input type="email" id="loginEmail" class="form-control" placeholder="john@example.com" required>
+                                <input type="email" id="loginEmail" class="form-control" placeholder="you@example.com" required>
                             </div>
                         </div>
-                        <div class="form-group" style="margin-bottom: 25px;">
+                        <div class="form-group" style="margin-bottom: 10px;">
                             <label for="loginPassword">Password</label>
                             <div class="input-icon-group">
                                 <i class="fa-solid fa-lock"></i>
                                 <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
                             </div>
                         </div>
+                        <a href="#" class="forgot-link" onclick="switchTab('forgot'); return false;" style="margin-bottom: 22px;">Forgot Password?</a>
+
                         <button type="submit" id="loginBtn" class="btn btn-primary" style="width: 100%;">
-                            <span id="loginBtnText">Log In</span>
+                            <span id="loginBtnText"><i class="fa-solid fa-right-to-bracket"></i> Log In</span>
                             <span id="loginBtnSpinner" style="display: none;"><i class="fa-solid fa-spinner fa-spin"></i> Processing...</span>
                         </button>
                     </form>
@@ -208,8 +120,13 @@
                 <!-- Signup Form -->
                 <div class="auth-form" id="signupFormContainer">
                     <h2 class="form-title">Create Account</h2>
-                    <p class="form-subtitle">Join FreshCart today to enjoy farm-fresh groceries delivered to your home.</p>
-                    
+                    <p class="form-subtitle">Join FreshCart today & get an exclusive 10% first-order coupon!</p>
+
+                    <div class="welcome-perk">
+                        <i class="fa-solid fa-gift"></i>
+                        <span>Get a unique 10% OFF coupon sent to your email upon sign up!</span>
+                    </div>
+
                     <form id="signupForm" onsubmit="handleSignupSubmit(event)">
                         <div class="form-row">
                             <div class="form-group">
@@ -232,7 +149,7 @@
                             <label for="signupEmail">Email Address</label>
                             <div class="input-icon-group">
                                 <i class="fa-regular fa-envelope"></i>
-                                <input type="email" id="signupEmail" class="form-control" placeholder="john@example.com" required>
+                                <input type="email" id="signupEmail" class="form-control" placeholder="you@example.com" required>
                             </div>
                         </div>
 
@@ -251,7 +168,7 @@
                                 <input type="password" id="signupPassword" class="form-control" placeholder="At least 6 characters" minlength="6" required>
                             </div>
                         </div>
-                        <div class="form-group" style="margin-bottom: 25px;">
+                        <div class="form-group" style="margin-bottom: 24px;">
                             <label for="signupConfirmPassword">Confirm Password</label>
                             <div class="input-icon-group">
                                 <i class="fa-solid fa-shield-halved"></i>
@@ -259,22 +176,81 @@
                             </div>
                         </div>
                         <button type="submit" id="signupBtn" class="btn btn-primary" style="width: 100%;">
-                            <span id="signupBtnText">Create Account</span>
+                            <span id="signupBtnText"><i class="fa-solid fa-user-plus"></i> Create Account</span>
                             <span id="signupBtnSpinner" style="display: none;"><i class="fa-solid fa-spinner fa-spin"></i> Registering...</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Forgot Password Form -->
+                <div class="auth-form" id="forgotFormContainer">
+                    <button type="button" class="back-to-login" onclick="switchTab('login')">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Log In
+                    </button>
+                    <h2 class="form-title">Reset Password</h2>
+                    <p class="form-subtitle">Enter your email address and FreshCart will send you a password reset link & code.</p>
+
+                    <form id="forgotForm" onsubmit="handleForgotSubmit(event)">
+                        <div class="form-group" style="margin-bottom: 24px;">
+                            <label for="forgotEmail">Email Address</label>
+                            <div class="input-icon-group">
+                                <i class="fa-regular fa-envelope"></i>
+                                <input type="email" id="forgotEmail" class="form-control" placeholder="you@example.com" required>
+                            </div>
+                        </div>
+                        <button type="submit" id="forgotBtn" class="btn btn-primary" style="width: 100%;">
+                            <span id="forgotBtnText"><i class="fa-solid fa-paper-plane"></i> Send Reset Link</span>
+                            <span id="forgotBtnSpinner" style="display: none;"><i class="fa-solid fa-spinner fa-spin"></i> Sending...</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Set New Password Form (shown on recovery redirect) -->
+                <div class="auth-form" id="resetFormContainer">
+                    <h2 class="form-title">Set New Password</h2>
+                    <p class="form-subtitle">Choose a strong new password for your FreshCart account.</p>
+
+                    <form id="resetForm" onsubmit="handleResetPasswordSubmit(event)">
+                        <div class="form-group">
+                            <label for="newPassword">New Password</label>
+                            <div class="input-icon-group">
+                                <i class="fa-solid fa-lock"></i>
+                                <input type="password" id="newPassword" class="form-control" placeholder="At least 6 characters" minlength="6" required>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 24px;">
+                            <label for="confirmNewPassword">Confirm New Password</label>
+                            <div class="input-icon-group">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <input type="password" id="confirmNewPassword" class="form-control" placeholder="Confirm new password" required>
+                            </div>
+                        </div>
+                        <button type="submit" id="resetBtn" class="btn btn-primary" style="width: 100%;">
+                            <span id="resetBtnText"><i class="fa-solid fa-check"></i> Update Password</span>
+                            <span id="resetBtnSpinner" style="display: none;"><i class="fa-solid fa-spinner fa-spin"></i> Updating...</span>
                         </button>
                     </form>
                 </div>
             </div>
         </div>
-    </main>
+    </div>
 
     <footer class="document-footer"></footer>
 
     <script src="js/main.js"></script>
     <script>
-        // Redirect check if already logged in
+        let isRecoveryMode = false;
+
         document.addEventListener('DOMContentLoaded', () => {
+            // Detect password recovery callback from email link
+            if (window.location.hash && window.location.hash.includes('type=recovery')) {
+                isRecoveryMode = true;
+                switchTab('reset');
+                return;
+            }
+
             const redirectCheck = setInterval(() => {
+                if (isRecoveryMode) { clearInterval(redirectCheck); return; }
                 const session = localStorage.getItem('freshcart_session');
                 if (session) {
                     clearInterval(redirectCheck);
@@ -284,32 +260,48 @@
                 }
             }, 500);
 
-            // Timeout after 5 seconds to prevent infinite check
             setTimeout(() => clearInterval(redirectCheck), 5000);
+        });
+
+        window.addEventListener('auth-changed', (e) => {
+            if (e.detail?.event === 'PASSWORD_RECOVERY') {
+                isRecoveryMode = true;
+                switchTab('reset');
+            }
         });
 
         function switchTab(tab) {
             const tabLogin = document.getElementById('tabLogin');
             const tabSignup = document.getElementById('tabSignup');
+            const tabsBar = document.getElementById('authTabsBar');
             const loginForm = document.getElementById('loginFormContainer');
             const signupForm = document.getElementById('signupFormContainer');
+            const forgotForm = document.getElementById('forgotFormContainer');
+            const resetForm = document.getElementById('resetFormContainer');
             const errorAlert = document.getElementById('errorAlert');
             const successAlert = document.getElementById('successAlert');
 
-            // Reset alerts
             errorAlert.style.display = 'none';
             successAlert.style.display = 'none';
 
+            [loginForm, signupForm, forgotForm, resetForm].forEach(el => el && el.classList.remove('active'));
+
             if (tab === 'login') {
+                tabsBar.style.display = 'flex';
                 tabLogin.classList.add('active');
                 tabSignup.classList.remove('active');
                 loginForm.classList.add('active');
-                signupForm.classList.remove('active');
-            } else {
+            } else if (tab === 'signup') {
+                tabsBar.style.display = 'flex';
                 tabLogin.classList.remove('active');
                 tabSignup.classList.add('active');
-                loginForm.classList.remove('active');
                 signupForm.classList.add('active');
+            } else if (tab === 'forgot') {
+                tabsBar.style.display = 'none';
+                forgotForm.classList.add('active');
+            } else if (tab === 'reset') {
+                tabsBar.style.display = 'none';
+                resetForm.classList.add('active');
             }
         }
 
@@ -317,14 +309,13 @@
             e.preventDefault();
             const email = document.getElementById('loginEmail').value.trim();
             const password = document.getElementById('loginPassword').value;
-            
+
             const errorAlert = document.getElementById('errorAlert');
             const successAlert = document.getElementById('successAlert');
             const btnText = document.getElementById('loginBtnText');
             const btnSpinner = document.getElementById('loginBtnSpinner');
             const btn = document.getElementById('loginBtn');
 
-            // Reset states
             errorAlert.style.display = 'none';
             successAlert.style.display = 'none';
             btnText.style.display = 'none';
@@ -335,18 +326,15 @@
                 if (!window.authHelpers) {
                     throw new Error("Supabase auth engine not loaded yet. Please wait a moment and try again.");
                 }
-                const data = await window.authHelpers.signIn(email, password);
-                
+                await window.authHelpers.signIn(email, password);
+
                 successAlert.style.display = 'flex';
                 document.getElementById('successMsg').textContent = "Login successful! Welcome back.";
-                
-                // Get redirect url from param
+
                 const params = new URLSearchParams(window.location.search);
                 const redirectUrl = params.get('redirect') || 'index.html';
 
-                setTimeout(() => {
-                    window.location.href = redirectUrl;
-                }, 1000);
+                setTimeout(() => { window.location.href = redirectUrl; }, 1000);
             } catch (err) {
                 console.error("Login Error:", err);
                 errorAlert.style.display = 'flex';
@@ -366,14 +354,13 @@
             const phone = document.getElementById('signupPhone').value.trim();
             const password = document.getElementById('signupPassword').value;
             const confirmPassword = document.getElementById('signupConfirmPassword').value;
-            
+
             const errorAlert = document.getElementById('errorAlert');
             const successAlert = document.getElementById('successAlert');
             const btnText = document.getElementById('signupBtnText');
             const btnSpinner = document.getElementById('signupBtnSpinner');
             const btn = document.getElementById('signupBtn');
 
-            // Reset states
             errorAlert.style.display = 'none';
             successAlert.style.display = 'none';
 
@@ -392,35 +379,20 @@
                     throw new Error("Supabase auth engine not loaded yet. Please wait a moment and try again.");
                 }
 
-                // Generate unique coupon code for new user (e.g. FRESH-8A2K9)
                 const couponCode = 'FRESH-' + Math.random().toString(36).substring(2, 7).toUpperCase();
-
-                // 1. Sign up user via Supabase
                 const data = await window.authHelpers.signUp(email, password, fullName, phone, firstName, lastName, couponCode);
-                
-                // 2. Guarantee Brevo Contact Sync to "New user" list (List 6) to trigger Welcome Automation
+
                 if (typeof window.syncBrevoContact === 'function') {
-                    window.syncBrevoContact({
-                        email,
-                        firstName,
-                        lastName,
-                        phone,
-                        couponCode
-                    });
+                    window.syncBrevoContact({ email, firstName, lastName, phone, couponCode });
                 }
-                
+
                 successAlert.style.display = 'flex';
-                
-                // Check if email confirmation is required by Supabase
-                const isConfirmed = data.user && data.user.identities && data.user.identities.length > 0;
+
                 if (data.session) {
                     document.getElementById('successMsg').textContent = "Registration successful! Welcome to FreshCart.";
-                    
                     const params = new URLSearchParams(window.location.search);
                     const redirectUrl = params.get('redirect') || 'index.html';
-                    setTimeout(() => {
-                        window.location.href = redirectUrl;
-                    }, 1500);
+                    setTimeout(() => { window.location.href = redirectUrl; }, 1500);
                 } else {
                     document.getElementById('successMsg').textContent = "Account created! Welcome email is on its way. Please check your inbox.";
                     btnText.style.display = 'inline';
@@ -431,6 +403,86 @@
                 console.error("Signup Error:", err);
                 errorAlert.style.display = 'flex';
                 document.getElementById('errorMsg').textContent = err.message || "Failed to create account. Please try again.";
+                btnText.style.display = 'inline';
+                btnSpinner.style.display = 'none';
+                btn.disabled = false;
+            }
+        }
+
+        async function handleForgotSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('forgotEmail').value.trim();
+            const errorAlert = document.getElementById('errorAlert');
+            const successAlert = document.getElementById('successAlert');
+            const btnText = document.getElementById('forgotBtnText');
+            const btnSpinner = document.getElementById('forgotBtnSpinner');
+            const btn = document.getElementById('forgotBtn');
+
+            errorAlert.style.display = 'none';
+            successAlert.style.display = 'none';
+            btnText.style.display = 'none';
+            btnSpinner.style.display = 'inline-block';
+            btn.disabled = true;
+
+            try {
+                for (let i = 0; i < 20; i++) {
+                    if (window.supabase && window.supabase.auth) break;
+                    await new Promise(r => setTimeout(r, 100));
+                }
+                if (!window.supabase || !window.supabase.auth) {
+                    throw new Error("Auth engine still loading. Please try again.");
+                }
+
+                const redirectTo = window.location.origin + '/login.html';
+                const { error } = await window.supabase.auth.resetPasswordForEmail(email, { redirectTo });
+                if (error) throw error;
+
+                successAlert.style.display = 'flex';
+                document.getElementById('successMsg').textContent = "Password reset email sent! Please check your inbox (and spam folder).";
+            } catch (err) {
+                errorAlert.style.display = 'flex';
+                document.getElementById('errorMsg').textContent = err.message || "Failed to send reset email.";
+            } finally {
+                btnText.style.display = 'inline';
+                btnSpinner.style.display = 'none';
+                btn.disabled = false;
+            }
+        }
+
+        async function handleResetPasswordSubmit(e) {
+            e.preventDefault();
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+            const errorAlert = document.getElementById('errorAlert');
+            const successAlert = document.getElementById('successAlert');
+            const btnText = document.getElementById('resetBtnText');
+            const btnSpinner = document.getElementById('resetBtnSpinner');
+            const btn = document.getElementById('resetBtn');
+
+            errorAlert.style.display = 'none';
+            successAlert.style.display = 'none';
+
+            if (newPassword !== confirmNewPassword) {
+                errorAlert.style.display = 'flex';
+                document.getElementById('errorMsg').textContent = "Passwords do not match.";
+                return;
+            }
+
+            btnText.style.display = 'none';
+            btnSpinner.style.display = 'inline-block';
+            btn.disabled = true;
+
+            try {
+                const { error } = await window.supabase.auth.updateUser({ password: newPassword });
+                if (error) throw error;
+
+                successAlert.style.display = 'flex';
+                document.getElementById('successMsg').textContent = "Password updated successfully! Redirecting to home...";
+                isRecoveryMode = false;
+                setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+            } catch (err) {
+                errorAlert.style.display = 'flex';
+                document.getElementById('errorMsg').textContent = err.message || "Failed to update password.";
                 btnText.style.display = 'inline';
                 btnSpinner.style.display = 'none';
                 btn.disabled = false;

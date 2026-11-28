@@ -3,226 +3,778 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FreshCart - Grocery E-commerce</title>
+    <title>FreshCart - Fresh Groceries Delivered Daily | Nepal</title>
+    <meta name="description" content="FreshCart – Nepal's freshest online grocery store. Farm-fresh vegetables, fruits, dairy & more delivered to your doorstep in Kathmandu, Lalitpur & beyond.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/components.css">
     <style>
-        .hero {
+        /* ===== TOP ANNOUNCEMENT BAR ===== */
+        .top-bar { display: block; }
+
+        /* ===== HERO SECTION ===== */
+        .hero-section {
+            background: linear-gradient(135deg, #0D1F13 0%, #163322 60%, #1a3d26 100%);
+            padding: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(96,187,70,0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -5%;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,107,53,0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-inner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(96,187,70,0.15);
+            color: #60BB46;
+            border: 1px solid rgba(96,187,70,0.3);
+            padding: 7px 16px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+        }
+
+        .hero-title {
+            font-size: clamp(2.2rem, 4.5vw, 3.5rem);
+            font-weight: 900;
+            color: #EDFAE8;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            font-family: var(--font-heading);
+        }
+
+        .hero-title .accent { color: #60BB46; }
+
+        .hero-desc {
+            color: #7DAE83;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin-bottom: 32px;
+            max-width: 460px;
+        }
+
+        .hero-search {
+            display: flex;
+            background: rgba(255,255,255,0.08);
+            border: 1.5px solid rgba(255,255,255,0.15);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 28px;
+            max-width: 460px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-search input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 15px 20px;
+            color: #EDFAE8;
+            font-size: 0.95rem;
+            outline: none;
+            font-family: var(--font-body);
+        }
+
+        .hero-search input::placeholder { color: #7DAE83; }
+
+        .hero-search-btn {
+            background: #60BB46;
+            border: none;
+            padding: 0 28px;
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .hero-search-btn:hover { background: #4a9634; }
+
+        .hero-cta-row {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 32px;
+            margin-top: 40px;
+            padding-top: 36px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .hero-stat-item { text-align: center; }
+
+        .hero-stat-num {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #60BB46;
+            font-family: var(--font-heading);
+            line-height: 1;
+        }
+
+        .hero-stat-label {
+            font-size: 0.78rem;
+            color: #7DAE83;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .hero-image-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-img-bg {
+            width: 420px;
+            height: 420px;
+            background: radial-gradient(circle, rgba(96,187,70,0.2) 0%, rgba(96,187,70,0.05) 60%, transparent 80%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .hero-img {
+            width: 380px;
+            height: 380px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 6px solid rgba(96,187,70,0.3);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 20px rgba(96,187,70,0.06);
+            animation: heroFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes heroFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .hero-floating-badge {
+            position: absolute;
+            background: white;
+            border-radius: 14px;
+            padding: 12px 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #0D1F13;
+        }
+
+        .hero-floating-badge-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .hero-badge-1 {
+            top: 10%;
+            left: -10%;
+            animation: badgeFloat1 3.5s ease-in-out infinite;
+        }
+
+        .hero-badge-2 {
+            bottom: 15%;
+            right: -8%;
+            animation: badgeFloat2 4s ease-in-out infinite;
+        }
+
+        @keyframes badgeFloat1 {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-8px) rotate(-3deg); }
+        }
+
+        @keyframes badgeFloat2 {
+            0%, 100% { transform: translateY(0) rotate(2deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+
+        @media (max-width: 900px) {
+            .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+            .hero-image-wrap { order: -1; }
+            .hero-img-bg { width: 300px; height: 300px; }
+            .hero-img { width: 280px; height: 280px; }
+            .hero-badge-1 { left: 0; }
+            .hero-badge-2 { right: 0; }
+            .hero-title { font-size: 2.2rem; }
+        }
+
+        @media (max-width: 480px) {
+            .hero-section { padding: 50px 0; }
+            .hero-img-bg { width: 240px; height: 240px; }
+            .hero-img { width: 220px; height: 220px; }
+            .hero-stats { gap: 20px; }
+            .hero-stat-num { font-size: 1.4rem; }
+        }
+
+        /* ===== MARQUEE STRIP ===== */
+        .marquee-strip {
+            background: #60BB46;
+            padding: 10px 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 25s linear infinite;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: white;
+            letter-spacing: 0.3px;
+        }
+
+        .marquee-content span {
+            margin: 0 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* ===== SECTION PADDING ===== */
+        .home-section { padding: 72px 0; }
+        .home-section-sm { padding: 48px 0; }
+
+        /* ===== PROMO BANNER ===== */
+        .promo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .promo-card {
+            border-radius: 20px;
+            padding: 36px 36px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background-color: var(--secondary-color);
-            border-radius: 24px;
-            padding: 60px;
-            margin-top: 20px;
+            gap: 20px;
+            overflow: hidden;
+            position: relative;
         }
-        .hero-content { max-width: 50%; }
-        .hero-title { font-size: 3.5rem; font-weight: 800; line-height: 1.2; margin-bottom: 20px; }
-        .hero-text { font-size: 1.2rem; color: var(--text-light); margin-bottom: 30px; }
-        .hero-image { width: 45%; max-width: 400px; }
-        .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 60px; }
-        .feature-card { text-align: center; padding: 30px; background: var(--card-bg); border-radius: 16px; border: 1px solid var(--border-color); }
-        .feature-icon { font-size: 2.5rem; color: var(--primary-color); margin-bottom: 20px; }
-        
-        /* New Sections Styles */
-        .section-title { text-align: center; font-size: 2.5rem; font-weight: 700; margin: 80px 0 40px; color: var(--text-dark); }
-        
-        .categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; }
-        .category-card { background: var(--secondary-color); padding: 30px 20px; border-radius: 16px; text-align: center; cursor: pointer; transition: var(--transition); text-decoration: none; display: block; color: var(--text-dark); border: 1px solid transparent; }
-        .category-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); background: var(--primary-color); color: white; border-color: var(--primary-color); }
-        .category-icon { font-size: 2.5rem; margin-bottom: 15px; }
 
-        .promo-banner { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); border-radius: 24px; padding: 60px; display: flex; align-items: center; justify-content: space-between; margin-top: 80px; color: #fff; box-shadow: var(--shadow-sm); }
-        .promo-content h2 { font-size: 3rem; font-weight: 800; margin-bottom: 20px; text-shadow: 1px 1px 2px rgba(0,0,0,0.1); }
-        .promo-content p { font-size: 1.2rem; margin-bottom: 30px; font-weight: 500; opacity: 0.9; }
-        .promo-image { width: 300px; height: 300px; object-fit: cover; border-radius: 50%; border: 10px solid rgba(255,255,255,0.2); filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1)); }
+        .promo-card-1 {
+            background: linear-gradient(135deg, #2d6a1f 0%, #3d8b2a 100%);
+            color: white;
+        }
 
+        .promo-card-2 {
+            background: linear-gradient(135deg, #c0391f 0%, #e55a2b 100%);
+            color: white;
+        }
 
-        @media(max-width: 768px) {
-            .hero { flex-direction: column; text-align: center; padding: 40px 20px; }
-            .hero-content { max-width: 100%; margin-bottom: 40px; }
-            .hero-image { width: 80%; }
-            .features { grid-template-columns: 1fr; }
-            .section-title { font-size: 2rem; margin: 60px 0 30px; }
-            .promo-banner { flex-direction: column; text-align: center; padding: 40px 20px; }
-            .promo-content { margin-bottom: 30px; }
-            .promo-content h2 { font-size: 2.2rem; }
-            .promo-image { width: 200px; height: 200px; border-width: 5px; }
+        .promo-card-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            font-family: var(--font-heading);
+        }
+
+        .promo-card-desc {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            margin-bottom: 20px;
+        }
+
+        .promo-card-discount {
+            font-size: 2.5rem;
+            font-weight: 900;
+            font-family: var(--font-heading);
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .promo-card-img {
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid rgba(255,255,255,0.25);
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 768px) {
+            .promo-grid { grid-template-columns: 1fr; }
+            .promo-card { flex-direction: column; text-align: center; padding: 28px 24px; }
+        }
+
+        /* ===== NEWSLETTER ===== */
+        .newsletter-section {
+            background: linear-gradient(135deg, #0D1F13, #163322);
+            border-radius: 24px;
+            padding: 56px 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .newsletter-section::before {
+            content: '';
+            position: absolute;
+            top: -40%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 500px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(96,187,70,0.1) 0%, transparent 70%);
+        }
+
+        .newsletter-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #EDFAE8;
+            font-family: var(--font-heading);
+            margin-bottom: 12px;
+        }
+
+        .newsletter-desc {
+            color: #7DAE83;
+            margin-bottom: 32px;
+            font-size: 1rem;
+        }
+
+        .newsletter-form {
+            display: flex;
+            max-width: 460px;
+            margin: 0 auto;
+            gap: 0;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1.5px solid rgba(96,187,70,0.3);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 15px 22px;
+            color: #EDFAE8;
+            font-size: 0.9rem;
+            outline: none;
+            font-family: var(--font-body);
+        }
+
+        .newsletter-form input::placeholder { color: #4A7050; }
+
+        .newsletter-form button {
+            background: #60BB46;
+            border: none;
+            padding: 0 28px;
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            white-space: nowrap;
+        }
+
+        .newsletter-form button:hover { background: #4a9634; }
+
+        @media (max-width: 600px) {
+            .newsletter-section { padding: 40px 24px; }
+            .newsletter-title { font-size: 1.5rem; }
+            .newsletter-form { flex-direction: column; border-radius: 14px; }
+            .newsletter-form button { padding: 14px; }
         }
     </style>
 </head>
 <body>
+
+    <!-- Top Announcement Bar -->
+    <div class="top-bar">
+        🚚 <strong>Free Delivery</strong> on orders above Rs. 500 &nbsp;|&nbsp;
+        🌿 <strong>100% Fresh & Organic</strong> &nbsp;|&nbsp;
+        ⏰ Same-day delivery in Kathmandu Valley &nbsp;|&nbsp;
+        📞 Helpline: <strong>98-0000-0000</strong>
+    </div>
+
     <nav class="navbar document-navbar"></nav>
 
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-inner">
+                <div class="hero-content">
+                    <div class="hero-label">
+                        <i class="fa-solid fa-leaf"></i>
+                        Nepal's Freshest Online Grocery Store
+                    </div>
+                    <h1 class="hero-title">
+                        Fresh Groceries<br>
+                        Delivered <span class="accent">Daily</span><br>
+                        to Your Home
+                    </h1>
+                    <p class="hero-desc">
+                        Farm-fresh vegetables, fruits, dairy, meat & daily essentials — sourced from local farmers and delivered straight to your doorstep across the Kathmandu Valley.
+                    </p>
+                    <div class="hero-search">
+                        <input type="text" id="heroSearchInput" placeholder="Search for vegetables, fruits, dairy…">
+                        <button class="hero-search-btn" onclick="handleHeroSearch()">
+                            <i class="fa-solid fa-magnifying-glass"></i> Search
+                        </button>
+                    </div>
+                    <div class="hero-cta-row">
+                        <a href="products.html" class="btn btn-primary btn-lg">
+                            <i class="fa-solid fa-store"></i> Shop Now
+                        </a>
+                        <a href="#categories" class="btn btn-ghost btn-lg" style="color:#7DAE83;border-color:rgba(255,255,255,0.2);">
+                            Explore Categories <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="hero-stat-item">
+                            <div class="hero-stat-num">500+</div>
+                            <div class="hero-stat-label">Products</div>
+                        </div>
+                        <div class="hero-stat-item">
+                            <div class="hero-stat-num">10K+</div>
+                            <div class="hero-stat-label">Happy Customers</div>
+                        </div>
+                        <div class="hero-stat-item">
+                            <div class="hero-stat-num">2 Hrs</div>
+                            <div class="hero-stat-label">Fast Delivery</div>
+                        </div>
+                        <div class="hero-stat-item">
+                            <div class="hero-stat-num">4.9★</div>
+                            <div class="hero-stat-label">Rating</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-image-wrap">
+                    <div class="hero-img-bg">
+                        <img src="images/products/featured_1.jpg" alt="Fresh Groceries" class="hero-img">
+
+                        <div class="hero-floating-badge hero-badge-1">
+                            <div class="hero-floating-badge-icon" style="background:#E8F5E9;">🥬</div>
+                            <div>
+                                <div style="font-size:0.72rem;color:#666;font-weight:600;">Fresh Today</div>
+                                <div>Organic Veggies</div>
+                            </div>
+                        </div>
+
+                        <div class="hero-floating-badge hero-badge-2">
+                            <div class="hero-floating-badge-icon" style="background:#FFF3E0;">🚚</div>
+                            <div>
+                                <div style="font-size:0.72rem;color:#666;font-weight:600;">Same-day</div>
+                                <div>Free Delivery</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marquee Strip -->
+    <div class="marquee-strip">
+        <div class="marquee-content">
+            <span>🥦 Fresh Vegetables Daily</span>
+            <span>🍎 Organic Fruits</span>
+            <span>🥛 Farm Dairy</span>
+            <span>🍗 Fresh Meat & Fish</span>
+            <span>🌾 Local Grains & Rice</span>
+            <span>🛒 Free Delivery Above Rs.500</span>
+            <span>⚡ Same-day Delivery KTM Valley</span>
+            <span>🌿 100% Natural Products</span>
+            <span>🥦 Fresh Vegetables Daily</span>
+            <span>🍎 Organic Fruits</span>
+            <span>🥛 Farm Dairy</span>
+            <span>🍗 Fresh Meat & Fish</span>
+            <span>🌾 Local Grains & Rice</span>
+            <span>🛒 Free Delivery Above Rs.500</span>
+            <span>⚡ Same-day Delivery KTM Valley</span>
+            <span>🌿 100% Natural Products</span>
+        </div>
+    </div>
+
+    <!-- Trust Badges -->
+    <section class="home-section-sm" style="background:var(--surface);border-bottom:1px solid var(--border-light);">
+        <div class="container">
+            <div class="trust-badges">
+                <div class="trust-badge">
+                    <div class="trust-badge-icon green"><i class="fa-solid fa-leaf"></i></div>
+                    <div class="trust-badge-text">
+                        <strong>100% Organic</strong>
+                        <span>Sourced from certified local farms</span>
+                    </div>
+                </div>
+                <div class="trust-badge">
+                    <div class="trust-badge-icon orange"><i class="fa-solid fa-truck-fast"></i></div>
+                    <div class="trust-badge-text">
+                        <strong>Same-Day Delivery</strong>
+                        <span>Order before 2 PM — receive by evening</span>
+                    </div>
+                </div>
+                <div class="trust-badge">
+                    <div class="trust-badge-icon yellow"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="trust-badge-text">
+                        <strong>Secure Payment</strong>
+                        <span>COD & eSewa — always safe</span>
+                    </div>
+                </div>
+                <div class="trust-badge">
+                    <div class="trust-badge-icon blue"><i class="fa-solid fa-rotate-left"></i></div>
+                    <div class="trust-badge-text">
+                        <strong>Easy Returns</strong>
+                        <span>Not happy? We'll fix it instantly</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <main class="container">
-        <section class="hero">
-            <div class="hero-content">
-                <h1 class="hero-title">Fresh Groceries <br>Delivered Daily.</h1>
-                <p class="hero-text">Get organic, farm-fresh products delivered straight to your doorstep within hours. Shop smart, live healthy.</p>
-                <div class="search-bar" style="display: flex; margin-bottom: 20px; max-width: 450px; background: var(--card-bg); border-radius: 50px; padding: 5px; box-shadow: var(--shadow-sm);">
-                    <input type="text" id="heroSearchInput" placeholder="Search for groceries..." style="flex: 1; border: none; background: transparent; padding: 10px 20px; outline: none; color: var(--text-dark); font-size: 1rem;">
-                    <button onclick="handleHeroSearch()" class="btn btn-primary" style="border-radius: 50px; padding: 10px 25px;"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+
+        <!-- Shop by Category -->
+        <section id="categories" class="home-section">
+            <div class="section-header reveal">
+                <div>
+                    <div class="section-label"><i class="fa-solid fa-grid-2"></i> Shop by Category</div>
+                    <h2 class="section-title">What are you looking for?</h2>
                 </div>
-                <script>
-                    function handleHeroSearch() {
-                        const query = document.getElementById('heroSearchInput').value.trim();
-                        if(query) {
-                            window.location.href = 'products.html?search=' + encodeURIComponent(query);
-                        } else {
-                            window.location.href = 'products.html';
-                        }
-                    }
-                    
-                    document.getElementById('heroSearchInput').addEventListener('keypress', function(e) {
-                         if(e.key === 'Enter') handleHeroSearch();
-                    });
-                </script>
-                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                    <a href="products.html" class="btn btn-primary">Shop Now</a>
-                    <a href="#features" class="btn btn-outline">Explore Features</a>
+                <a href="products.html" class="btn btn-outline btn-sm">View All <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            <div class="category-grid reveal">
+                <a href="products.html?category=vegetables" class="category-card">
+                    <div class="category-card-icon" style="background:#E8F5E9;">🥦</div>
+                    <span>Vegetables</span>
+                </a>
+                <a href="products.html?category=fruits" class="category-card">
+                    <div class="category-card-icon" style="background:#FFF3E0;">🍎</div>
+                    <span>Fruits</span>
+                </a>
+                <a href="products.html?category=dairy" class="category-card">
+                    <div class="category-card-icon" style="background:#E3F2FD;">🥛</div>
+                    <span>Dairy</span>
+                </a>
+                <a href="products.html?category=meat" class="category-card">
+                    <div class="category-card-icon" style="background:#FCE4EC;">🍗</div>
+                    <span>Meat & Fish</span>
+                </a>
+                <a href="products.html?category=grains" class="category-card">
+                    <div class="category-card-icon" style="background:#FFF8E1;">🌾</div>
+                    <span>Grains & Rice</span>
+                </a>
+                <a href="products.html?category=pulses" class="category-card">
+                    <div class="category-card-icon" style="background:#F3E5F5;">🫘</div>
+                    <span>Pulses & Dal</span>
+                </a>
+                <a href="products.html?category=spices" class="category-card">
+                    <div class="category-card-icon" style="background:#FBE9E7;">🌶️</div>
+                    <span>Spices</span>
+                </a>
+                <a href="products.html?category=snacks" class="category-card">
+                    <div class="category-card-icon" style="background:#FFFDE7;">🍪</div>
+                    <span>Snacks</span>
+                </a>
+                <a href="products.html?category=beverages" class="category-card">
+                    <div class="category-card-icon" style="background:#E0F7FA;">☕</div>
+                    <span>Beverages</span>
+                </a>
+                <a href="products.html?category=household" class="category-card">
+                    <div class="category-card-icon" style="background:#F1F8E9;">🧴</div>
+                    <span>Household</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- Promo Banners -->
+        <section class="home-section-sm reveal">
+            <div class="promo-grid">
+                <div class="promo-card promo-card-1">
+                    <div>
+                        <div class="promo-card-discount">50% OFF</div>
+                        <div class="promo-card-title">Fresh Fruits Today</div>
+                        <p class="promo-card-desc">Organic fruits directly from local hill farms. Limited offer!</p>
+                        <a href="products.html?category=fruits" class="btn btn-white btn-sm">Shop Fruits</a>
+                    </div>
+                    <img src="images/products/featured_2.jpg" alt="Fresh Fruits" class="promo-card-img">
+                </div>
+                <div class="promo-card promo-card-2">
+                    <div>
+                        <div class="promo-card-discount">30% OFF</div>
+                        <div class="promo-card-title">Dairy & Eggs</div>
+                        <p class="promo-card-desc">Fresh A-grade dairy delivered cold every morning.</p>
+                        <a href="products.html?category=dairy" class="btn btn-white btn-sm">Shop Dairy</a>
+                    </div>
+                    <img src="images/products/Milk.avif" alt="Fresh Dairy" class="promo-card-img">
                 </div>
             </div>
-            <!-- Using a standard illustration as placeholder. I can update with an AI generated beautiful food basket if needed -->
-            <img src="images/products/featured_1.jpg" alt="Fresh Groceries Basket" class="hero-image" style="border-radius: 20px; box-shadow: var(--shadow-md);">
         </section>
 
-        <section id="features" class="features">
-            <div class="feature-card">
-                <i class="fa-solid fa-leaf feature-icon"></i>
-                <h3>100% Organic</h3>
-                <p style="color: var(--text-light); margin-top: 10px;">Sourced directly from local sustainable farms.</p>
+        <!-- Featured Products -->
+        <section class="home-section">
+            <div class="section-header reveal">
+                <div>
+                    <div class="section-label"><i class="fa-solid fa-fire-flame-curved"></i> Popular Picks</div>
+                    <h2 class="section-title">Featured Products</h2>
+                </div>
+                <a href="products.html" class="btn btn-outline btn-sm">View All Products <i class="fa-solid fa-arrow-right"></i></a>
             </div>
-            <div class="feature-card">
-                <i class="fa-solid fa-truck-fast feature-icon"></i>
-                <h3>Fast Delivery</h3>
-                <p style="color: var(--text-light); margin-top: 10px;">Same-day delivery for all your essential needs.</p>
-            </div>
-            <div class="feature-card">
-                <i class="fa-solid fa-shield-halved feature-icon"></i>
-                <h3>Secure Payment</h3>
-                <p style="color: var(--text-light); margin-top: 10px;">We ensure your payment details are heavily protected.</p>
+
+            <div class="product-grid reveal" id="featuredProductGrid">
+                <!-- Product Card Template -->
+                <div class="product-card" data-id="16" data-name="Banana" data-price="60" data-image="images/products/Banana.jpeg" data-category="fruits" data-unit="darjan">
+                    <div class="product-card-img-wrap">
+                        <img src="images/products/Banana.jpeg" alt="Banana" class="product-img">
+                        <div class="product-card-badges"><span class="badge badge-green">Fresh</span></div>
+                        <div class="product-card-actions">
+                            <button class="product-action-btn" title="Quick View"><i class="fa-solid fa-eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="product-card-body">
+                        <div class="product-category">Fruits</div>
+                        <h3 class="product-name">Fresh Banana</h3>
+                        <div class="product-price-row">
+                            <div class="product-price">Rs. 60 <span class="price-unit">/Darjan</span></div>
+                        </div>
+                        <button class="btn-add-cart" onclick="addFeaturedToCart(this)">
+                            <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                        </button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-id="7" data-name="Carrot" data-price="50" data-image="images/products/Carrot.jpg" data-category="vegetables" data-unit="kg">
+                    <div class="product-card-img-wrap">
+                        <img src="images/products/Carrot.jpg" alt="Carrot" class="product-img">
+                        <div class="product-card-badges"><span class="badge badge-orange">Organic</span></div>
+                        <div class="product-card-actions">
+                            <button class="product-action-btn" title="Quick View"><i class="fa-solid fa-eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="product-card-body">
+                        <div class="product-category">Vegetables</div>
+                        <h3 class="product-name">Fresh Carrot</h3>
+                        <div class="product-price-row">
+                            <div class="product-price">Rs. 50 <span class="price-unit">/KG</span></div>
+                        </div>
+                        <button class="btn-add-cart" onclick="addFeaturedToCart(this)">
+                            <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                        </button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-id="47" data-name="Milk" data-price="75" data-image="images/products/Milk.avif" data-category="dairy" data-unit="litre">
+                    <div class="product-card-img-wrap">
+                        <img src="images/products/Milk.avif" alt="Milk" class="product-img">
+                        <div class="product-card-badges"><span class="badge badge-green">Farm Fresh</span></div>
+                        <div class="product-card-actions">
+                            <button class="product-action-btn" title="Quick View"><i class="fa-solid fa-eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="product-card-body">
+                        <div class="product-category">Dairy</div>
+                        <h3 class="product-name">Full Cream Milk</h3>
+                        <div class="product-price-row">
+                            <div class="product-price">Rs. 75 <span class="price-unit">/Litre</span></div>
+                        </div>
+                        <button class="btn-add-cart" onclick="addFeaturedToCart(this)">
+                            <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                        </button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-id="66" data-name="Bread" data-price="55" data-image="images/products/bread.webp" data-category="snacks" data-unit="pack">
+                    <div class="product-card-img-wrap">
+                        <img src="images/products/bread.webp" alt="Bread" class="product-img">
+                        <div class="product-card-badges"><span class="badge badge-yellow">Bakery</span></div>
+                        <div class="product-card-actions">
+                            <button class="product-action-btn" title="Quick View"><i class="fa-solid fa-eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="product-card-body">
+                        <div class="product-category">Bakery</div>
+                        <h3 class="product-name">Sandwich Bread</h3>
+                        <div class="product-price-row">
+                            <div class="product-price">Rs. 55 <span class="price-unit">/Pack</span></div>
+                        </div>
+                        <button class="btn-add-cart" onclick="addFeaturedToCart(this)">
+                            <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                        </button>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- Shop by Category Section -->
-        <h2 class="section-title">Shop by Category</h2>
-        <section class="categories">
-            <a href="products.html?category=fruits" class="category-card">
-                <i class="fa-solid fa-apple-whole category-icon"></i>
-                <h3>Fruits</h3>
-            </a>
-            <a href="products.html?category=vegetables" class="category-card">
-                <i class="fa-solid fa-carrot category-icon"></i>
-                <h3>Vegetables</h3>
-            </a>
-            <a href="products.html?category=dairy" class="category-card">
-                <i class="fa-solid fa-cheese category-icon"></i>
-                <h3>Dairy</h3>
-            </a>
-            <a href="products.html?category=snacks" class="category-card">
-                <i class="fa-solid fa-bread-slice category-icon"></i>
-                <h3>Snacks & Bakery</h3>
-            </a>
-            <a href="products.html?category=meat" class="category-card">
-                <i class="fa-solid fa-drumstick-bite category-icon"></i>
-                <h3>Meat</h3>
-            </a>
+        <!-- Newsletter -->
+        <section class="home-section reveal">
+            <div class="newsletter-section">
+                <div style="position:relative;z-index:1;">
+                    <div class="section-label" style="justify-content:center;color:#60BB46;margin-bottom:16px;"><i class="fa-solid fa-envelope-open-text"></i> Stay Updated</div>
+                    <h2 class="newsletter-title">Get Fresh Deals in Your Inbox</h2>
+                    <p class="newsletter-desc">Subscribe for weekly deals, seasonal offers, and new arrivals — no spam, ever.</p>
+                    <div class="newsletter-form">
+                        <input type="email" id="newsletterEmail" placeholder="Enter your email address…">
+                        <button onclick="handleNewsletterSignup()"><i class="fa-solid fa-paper-plane"></i> Subscribe</button>
+                    </div>
+                    <p style="margin-top:14px;font-size:0.78rem;color:#4A7050;">
+                        🔒 We respect your privacy. Unsubscribe anytime.
+                    </p>
+                </div>
+            </div>
         </section>
-
-        <!-- Promo Banner Section -->
-        <section class="promo-banner">
-            <div class="promo-content">
-                <h2>Fresh Deal of the Day!</h2>
-                <p>Get up to 50% off on all organic fruits. Hurry, limited time offer!</p>
-                <a href="products.html" class="btn btn-primary" style="background: #fff; color: #fda085; font-size: 1.1rem; padding: 12px 30px; border-radius: 50px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">Shop the Deal</a>
-            </div>
-            <img src="images/products/featured_2.jpg" alt="Fresh Fruits" class="promo-image">
-        </section>
-
-        <!-- Featured Products Section -->
-        <h2 class="section-title">Featured Products</h2>
-        <div class="product-grid">
-            <div class="product-card" data-id="16" data-name="Banana" data-price="60" data-image="images/products/Banana.jpeg" data-category="fruits" data-unit="darjan">
-                <img src="images/products/Banana.jpeg" alt="Bananas" class="product-img">
-                <p class="product-category">Fruits</p>
-                <h3 class="product-name">Banana</h3>
-                <p class="product-price">Rs. 60 <span class="price-unit">/Darjan</span></p>
-                <button class="btn btn-primary featured-add-btn" style="width: 100%; border-radius: 50px;" onclick="addFeaturedToCart(this)"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>
-            </div>
-            <div class="product-card" data-id="7" data-name="Carrot" data-price="50" data-image="images/products/Carrot.jpg" data-category="vegetables" data-unit="kg">
-                <img src="images/products/Carrot.jpg" alt="Carrots" class="product-img">
-                <p class="product-category">Vegetables</p>
-                <h3 class="product-name">Carrot</h3>
-                <p class="product-price">Rs. 50 <span class="price-unit">/KG</span></p>
-                <button class="btn btn-primary featured-add-btn" style="width: 100%; border-radius: 50px;" onclick="addFeaturedToCart(this)"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>
-            </div>
-            <div class="product-card" data-id="47" data-name="Milk" data-price="75" data-image="images/products/Milk.avif" data-category="dairy" data-unit="litre">
-                <img src="images/products/Milk.avif" alt="Milk" class="product-img">
-                <p class="product-category">Dairy</p>
-                <h3 class="product-name">Milk</h3>
-                <p class="product-price">Rs. 75 <span class="price-unit">/L</span></p>
-                <button class="btn btn-primary featured-add-btn" style="width: 100%; border-radius: 50px;" onclick="addFeaturedToCart(this)"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>
-            </div>
-            <div class="product-card" data-id="66" data-name="Bread" data-price="55" data-image="images/products/bread.webp" data-category="snacks" data-unit="pack">
-                <img src="images/products/bread.webp" alt="Bread" class="product-img">
-                <p class="product-category">Bakery</p>
-                <h3 class="product-name">Bread</h3>
-                <p class="product-price">Rs. 55 <span class="price-unit">/Pack</span></p>
-                <button class="btn btn-primary featured-add-btn" style="width: 100%; border-radius: 50px;" onclick="addFeaturedToCart(this)"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>
-            </div>
-        </div>
-        <div style="text-align: center; margin-top: 40px;">
-            <a href="products.html" class="btn btn-outline" style="border-radius: 50px; padding: 12px 30px;">View All Products <i class="fa-solid fa-arrow-right"></i></a>
-        </div>
-
-        <script>
-            function addFeaturedToCart(btn) {
-                const card = btn.closest('.product-card');
-                const product = {
-                    id: parseInt(card.dataset.id),
-                    name: card.dataset.name,
-                    price: parseFloat(card.dataset.price),
-                    image: card.dataset.image,
-                    category: card.dataset.category
-                };
-
-                let cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
-                const existingIndex = cart.findIndex(item => item.id === product.id);
-
-                // Determine default step/quantity based on unit
-                const unitType = card.dataset.unit || 'kg';
-                const step = ['kg', 'litre', 'darjan'].includes(unitType) ? 0.5 : 1;
-
-                if (existingIndex >= 0) {
-                    cart[existingIndex].quantity += step;
-                    cart[existingIndex].quantity = Math.round(cart[existingIndex].quantity * 100) / 100;
-                    cart[existingIndex].unit = unitType;
-                } else {
-                    cart.push({ ...product, quantity: step, unit: unitType });
-                }
-
-                localStorage.setItem('freshcart', JSON.stringify(cart));
-
-                if (typeof updateGlobalCartCount === 'function') {
-                    updateGlobalCartCount();
-                }
-
-                // Visual feedback
-                const oldHTML = btn.innerHTML;
-                btn.innerHTML = '<i class="fa-solid fa-check"></i> Added!';
-                btn.style.backgroundColor = '#27ae60';
-                btn.disabled = true;
-                setTimeout(() => {
-                    btn.innerHTML = oldHTML;
-                    btn.style.backgroundColor = '';
-                    btn.disabled = false;
-                }, 1200);
-            }
-        </script>
 
     </main>
 
@@ -230,6 +782,63 @@
 
     <script src="js/products.js"></script>
     <script src="js/main.js"></script>
+    <script>
+        // Hero search
+        function handleHeroSearch() {
+            const q = document.getElementById('heroSearchInput').value.trim();
+            window.location.href = q ? `products.html?search=${encodeURIComponent(q)}` : 'products.html';
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const inp = document.getElementById('heroSearchInput');
+            if (inp) inp.addEventListener('keypress', e => { if (e.key === 'Enter') handleHeroSearch(); });
+        });
+
+        // Add to cart from featured section
+        function addFeaturedToCart(btn) {
+            const card = btn.closest('.product-card');
+            const product = {
+                id: parseInt(card.dataset.id),
+                name: card.dataset.name,
+                price: parseFloat(card.dataset.price),
+                image: card.dataset.image,
+                category: card.dataset.category
+            };
+            let cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
+            const existingIndex = cart.findIndex(item => item.id === product.id);
+            const unitType = card.dataset.unit || 'kg';
+            const step = ['kg', 'litre', 'darjan'].includes(unitType) ? 0.5 : 1;
+
+            if (existingIndex >= 0) {
+                cart[existingIndex].quantity = Math.round((cart[existingIndex].quantity + step) * 100) / 100;
+                cart[existingIndex].unit = unitType;
+            } else {
+                cart.push({ ...product, quantity: step, unit: unitType });
+            }
+
+            localStorage.setItem('freshcart', JSON.stringify(cart));
+            if (typeof updateGlobalCartCount === 'function') updateGlobalCartCount();
+
+            const oldHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Added!';
+            btn.classList.add('added');
+            btn.disabled = true;
+            setTimeout(() => {
+                btn.innerHTML = oldHTML;
+                btn.classList.remove('added');
+                btn.disabled = false;
+            }, 1400);
+        }
+
+        // Newsletter
+        function handleNewsletterSignup() {
+            const email = document.getElementById('newsletterEmail')?.value?.trim();
+            if (!email || !email.includes('@')) {
+                alert('Please enter a valid email address.');
+                return;
+            }
+            alert(`✅ Thank you! "${email}" subscribed successfully. Watch for FreshCart deals soon!`);
+            document.getElementById('newsletterEmail').value = '';
+        }
+    </script>
 </body>
 </html>
-

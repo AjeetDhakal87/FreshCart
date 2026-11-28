@@ -3,45 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Products - FreshCart</title>
+    <title>Products - FreshCart | Fresh Groceries Nepal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/components.css">
-    <style>
-        .page-header {
-            margin-bottom: 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .page-title {
-            font-size: 2.5rem;
-            font-weight: 700;
-        }
-        .filter-select {
-            padding: 10px 15px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            background: var(--card-bg);
-            color: var(--text-dark);
-            font-family: inherit;
-            cursor: pointer;
-        }
-    </style>
 </head>
 <body>
+    <div class="top-bar">
+        🚚 <strong>Free Delivery</strong> on orders above Rs. 500 &nbsp;|&nbsp; 🌿 100% Fresh & Organic
+    </div>
     <nav class="navbar document-navbar"></nav>
 
+    <!-- Category nav bar -->
+    <div class="category-nav">
+        <div class="container">
+            <div class="category-nav-inner">
+                <a href="products.html?category=all" class="cat-nav-item" data-cat="all">
+                    <i class="fa-solid fa-border-all"></i> All
+                </a>
+                <a href="products.html?category=vegetables" class="cat-nav-item" data-cat="vegetables">
+                    🥦 Vegetables
+                </a>
+                <a href="products.html?category=fruits" class="cat-nav-item" data-cat="fruits">
+                    🍎 Fruits
+                </a>
+                <a href="products.html?category=dairy" class="cat-nav-item" data-cat="dairy">
+                    🥛 Dairy
+                </a>
+                <a href="products.html?category=meat" class="cat-nav-item" data-cat="meat">
+                    🍗 Meat & Fish
+                </a>
+                <a href="products.html?category=grains" class="cat-nav-item" data-cat="grains">
+                    🌾 Grains
+                </a>
+                <a href="products.html?category=pulses" class="cat-nav-item" data-cat="pulses">
+                    🫘 Pulses
+                </a>
+                <a href="products.html?category=spices" class="cat-nav-item" data-cat="spices">
+                    🌶️ Spices
+                </a>
+                <a href="products.html?category=snacks" class="cat-nav-item" data-cat="snacks">
+                    🍪 Snacks
+                </a>
+                <a href="products.html?category=beverages" class="cat-nav-item" data-cat="beverages">
+                    ☕ Beverages
+                </a>
+                <a href="products.html?category=household" class="cat-nav-item" data-cat="household">
+                    🧴 Household
+                </a>
+            </div>
+        </div>
+    </div>
+
     <main class="container">
-        <div class="page-header" style="flex-wrap: wrap; gap: 15px;">
-            <h1 class="page-title">All Products</h1>
-            <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
-                <div class="search-bar" style="display: flex; background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border-color); padding: 5px; flex: 1; min-width: 250px;">
-                    <i class="fa-solid fa-magnifying-glass" style="padding: 10px; color: var(--text-light);"></i>
-                    <input type="text" id="productSearchInput" placeholder="Search products..." style="flex: 1; border: none; background: transparent; padding: 5px 10px 5px 0; outline: none; color: var(--text-dark);">
+        <div class="products-page-header">
+            <div>
+                <h1 class="products-page-title" id="pageTitle">All Products</h1>
+                <p class="products-count" id="productsCountLabel"></p>
+            </div>
+            <div class="products-filter-bar">
+                <div class="search-bar-product">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="productSearchInput" placeholder="Search products…">
                 </div>
                 <select class="filter-select" id="category-filter">
                     <option value="all">All Categories</option>
@@ -53,19 +79,65 @@
                     <option value="dairy">Dairy Products</option>
                     <option value="meat">Meat & Protein</option>
                     <option value="beverages">Beverages</option>
-                    <option value="snacks">Snacks & Packaged Foods</option>
+                    <option value="snacks">Snacks & Packaged</option>
                     <option value="household">Household Items</option>
+                </select>
+                <select class="filter-select" id="sort-filter">
+                    <option value="default">Sort: Default</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="name-asc">Name: A–Z</option>
                 </select>
             </div>
         </div>
 
-        <!-- Rendered by JS -->
+        <!-- Product Grid -->
         <div class="product-grid" id="productGrid"></div>
+
+        <!-- Empty State -->
+        <div id="emptyState" style="display:none;text-align:center;padding:80px 20px;color:var(--text-muted);">
+            <i class="fa-solid fa-box-open" style="font-size:4rem;margin-bottom:20px;color:var(--border);display:block;"></i>
+            <h3 style="font-size:1.3rem;color:var(--text-heading);margin-bottom:10px;">No products found</h3>
+            <p>Try a different search term or category.</p>
+            <button onclick="resetFilters()" class="btn btn-primary" style="margin-top:20px;">
+                <i class="fa-solid fa-rotate-left"></i> Reset Filters
+            </button>
+        </div>
     </main>
 
     <footer class="document-footer"></footer>
 
     <script src="js/main.js"></script>
     <script src="js/products.js"></script>
+    <script>
+        // Highlight active category nav
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const cat = params.get('category') || 'all';
+            document.querySelectorAll('.cat-nav-item').forEach(item => {
+                if (item.dataset.cat === cat) item.classList.add('active');
+            });
+
+            // Sort handler
+            const sortFilter = document.getElementById('sort-filter');
+            if (sortFilter) {
+                sortFilter.addEventListener('change', () => {
+                    if (typeof window.sortProducts === 'function') {
+                        window.sortProducts(sortFilter.value);
+                    }
+                });
+            }
+        });
+
+        function resetFilters() {
+            const catFilter = document.getElementById('category-filter');
+            const searchInput = document.getElementById('productSearchInput');
+            const sortFilter = document.getElementById('sort-filter');
+            if (catFilter) catFilter.value = 'all';
+            if (searchInput) searchInput.value = '';
+            if (sortFilter) sortFilter.value = 'default';
+            if (typeof renderProducts === 'function') renderProducts();
+        }
+    </script>
 </body>
 </html>

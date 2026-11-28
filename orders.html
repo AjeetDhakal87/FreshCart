@@ -7,13 +7,21 @@
     <meta name="description" content="View your order history, track order status, and check estimated delivery dates for your FreshCart grocery orders.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/components.css">
     <style>
-        .page-header { text-align: center; margin: 40px 0; }
-        .page-title { font-size: 2.5rem; font-weight: 800; color: var(--text-dark); margin-bottom: 10px; }
+        :root {
+            --primary-color: var(--primary);
+            --secondary-color: var(--surface-2);
+            --card-bg: var(--surface);
+            --bg-color: var(--bg);
+            --border-color: var(--border-light);
+            --text-dark: var(--text-heading);
+        }
+        .page-header { text-align: center; margin: 36px 0 28px; }
+        .page-title { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 800; color: var(--text-heading); margin-bottom: 8px; font-family: var(--font-heading); }
         
         /* Order Filters */
         .order-filters {

@@ -213,6 +213,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (grid) {
         let currentCategory = 'all';
         let currentSearch = '';
+        let currentSort = 'default';
 
         // Attempt dynamic load
         await fetchProductsFromDatabase();
@@ -234,14 +235,43 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         const filterProducts = () => {
-            let filtered = products;
+            let filtered = [...products];
             if (currentCategory !== 'all') {
                 filtered = filtered.filter(p => p.category === currentCategory);
             }
             if (currentSearch) {
                 filtered = filtered.filter(p => p.name.toLowerCase().includes(currentSearch));
             }
+            if (currentSort === 'price-asc') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (currentSort === 'price-desc') {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if (currentSort === 'name-asc') {
+                filtered.sort((a, b) => a.name.localeCompare(b.name));
+            }
+
+            const countLabel = document.getElementById('productsCountLabel');
+            if (countLabel) {
+                countLabel.textContent = `Showing ${filtered.length} product${filtered.length !== 1 ? 's' : ''}`;
+            }
+            const pageTitle = document.getElementById('pageTitle');
+            if (pageTitle) {
+                const catNames = {
+                    all: 'All Products', vegetables: 'Fresh Vegetables', fruits: 'Organic Fruits',
+                    grains: 'Grains & Staples', pulses: 'Pulses & Legumes', spices: 'Spices & Seasonings',
+                    dairy: 'Dairy Products', meat: 'Meat & Protein', beverages: 'Beverages',
+                    snacks: 'Snacks & Bakery', household: 'Household Items'
+                };
+                pageTitle.textContent = currentSearch
+                    ? `Search: "${currentSearch}"`
+                    : (catNames[currentCategory] || 'All Products');
+            }
             renderProducts(filtered);
+        };
+
+        window.sortProducts = (sortVal) => {
+            currentSort = sortVal || 'default';
+            filterProducts();
         };
 
         // Initial render
@@ -265,14 +295,24 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 function renderProducts(items) {
     const grid = document.getElementById('productGrid');
+    const emptyState = document.getElementById('emptyState');
+    if (!grid) return;
+
+    const list = items || products;
     grid.innerHTML = '';
-    
-    if (items.length === 0) {
-        grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-light);">No products found matching your search.</div>';
+
+    if (list.length === 0) {
+        if (emptyState) {
+            emptyState.style.display = 'block';
+        } else {
+            grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-muted);">No products found matching your search.</div>';
+        }
         return;
     }
 
-    items.forEach(item => {
+    if (emptyState) emptyState.style.display = 'none';
+
+    list.forEach(item => {
         const div = document.createElement('div');
         div.className = 'product-card';
 
@@ -289,25 +329,38 @@ function renderProducts(items) {
         switch (unitType) {
             case 'kg':     priceUnit = '/KG'; break;
             case 'litre':  priceUnit = '/L'; break;
-            case 'darjan': priceUnit = '/pc'; break;
+            case 'darjan': priceUnit = '/Darjan'; break;
             case 'pcs':    priceUnit = '/pc'; break;
             case 'pack':   priceUnit = '/Pack'; break;
         }
 
+        const badgeLabel = item.category === 'vegetables' || item.category === 'fruits' ? 'Farm Fresh' : 'Quality';
+
         div.innerHTML = `
-            <img src="${item.image}" alt="${item.name}" class="product-img" onerror="this.onerror=null;this.src='';this.style.cssText='display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#a8edea,#fed6e3);color:#555;font-size:2.5rem;font-weight:700;width:100%;height:200px;';this.alt='${item.name[0].toUpperCase()}';">
-            <div class="product-category" style="text-transform: capitalize;">${item.category}</div>
-            <h3 class="product-name">${item.name}</h3>
-            <div class="product-price">Rs. ${item.price.toFixed(2)} <span class="price-unit">${priceUnit}</span></div>
-            <div class="product-qty">
-                <button class="qty-btn" onclick="adjustProductQty(${item.id}, -1)">-</button>
-                <div class="qty-input-wrapper">
-                    <input type="number" id="qty-${item.id}" value="${defaultValue}" min="0.1" step="${step}" class="qty-number-input">
-                    <span class="qty-unit-label">${unitSuffix}</span>
+            <div class="product-card-img-wrap">
+                <img src="${item.image}" alt="${item.name}" class="product-img" onerror="this.onerror=null;this.src='';this.style.cssText='display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e8f7e3,#c8ecc0);color:#2D4A35;font-size:2.5rem;font-weight:800;width:100%;height:200px;';this.alt='${item.name[0].toUpperCase()}';">
+                <div class="product-card-badges">
+                    <span class="badge badge-green">${badgeLabel}</span>
                 </div>
-                <button class="qty-btn" onclick="adjustProductQty(${item.id}, 1)">+</button>
             </div>
-            <button class="btn btn-outline" style="width: 100%;" onclick="addToCart(${item.id}, event)">Add to Cart</button>
+            <div class="product-card-body">
+                <div class="product-category">${item.category}</div>
+                <h3 class="product-name">${item.name}</h3>
+                <div class="product-price-row">
+                    <div class="product-price">Rs. ${item.price.toFixed(2)} <span class="price-unit">${priceUnit}</span></div>
+                </div>
+                <div class="product-qty">
+                    <button class="qty-btn" onclick="adjustProductQty(${item.id}, -1)">−</button>
+                    <div class="qty-input-wrapper">
+                        <input type="number" id="qty-${item.id}" value="${defaultValue}" min="0.1" step="${step}" class="qty-number-input">
+                        <span class="qty-unit-label">${unitSuffix}</span>
+                    </div>
+                    <button class="qty-btn" onclick="adjustProductQty(${item.id}, 1)">+</button>
+                </div>
+                <button class="btn-add-cart" onclick="addToCart(${item.id}, event)">
+                    <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                </button>
+            </div>
         `;
         grid.appendChild(div);
     });
@@ -349,18 +402,16 @@ window.addToCart = function(productId, event) {
         updateGlobalCartCount();
     }
     
-    // Optional: Show toast or feedback
-    if (event && event.target) {
-        const btn = event.target;
-        const oldText = btn.textContent;
-        btn.textContent = 'Added!';
-        btn.style.backgroundColor = 'var(--primary-color)';
-        btn.style.color = 'white';
+    // Show added feedback
+    if (event && event.currentTarget) {
+        const btn = event.currentTarget;
+        const oldHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Added!';
+        btn.classList.add('added');
         setTimeout(() => {
-            btn.textContent = oldText;
-            btn.style.backgroundColor = 'transparent';
-            btn.style.color = 'var(--primary-color)';
-        }, 1000);
+            btn.innerHTML = oldHTML;
+            btn.classList.remove('added');
+        }, 1200);
     }
 }
 

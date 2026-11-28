@@ -1,6 +1,6 @@
 // Global script for shared components and interactions
 
-// Auto-load supabase.js if not already present and not already in document
+// Auto-load supabase.js if not already present
 if (!window.supabase && !document.querySelector('script[src="js/supabase.js"]')) {
     const script = document.createElement('script');
     script.src = 'js/supabase.js';
@@ -8,82 +8,192 @@ if (!window.supabase && !document.querySelector('script[src="js/supabase.js"]'))
     document.head.appendChild(script);
 }
 
+/* ============================================================
+   NAVBAR HTML — Professional FreshCart v3
+   ============================================================ */
 const NAVBAR_HTML = `
-    <a href="index.html" class="logo">
-        <i class="fa-solid fa-leaf"></i> FreshCart
-    </a>
-    <div class="nav-links" id="navLinks">
-        <a href="index.html">Home</a>
-        <a href="products.html">Products</a>
-        <a href="cart.html">Cart</a>
-    </div>
-    <div class="nav-icons">
-        <button class="icon-btn" id="themeToggle" title="Toggle Dark Mode">
+    <div class="container">
+      <div class="navbar-inner">
+        <a href="index.html" class="logo">
+          <div class="logo-icon"><i class="fa-solid fa-leaf"></i></div>
+          Fresh<span>Cart</span>
+        </a>
+
+        <div class="nav-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="navSearchInput" placeholder="Search fresh groceries…" autocomplete="off">
+          <button class="nav-search-btn" onclick="handleNavSearch()">Search</button>
+        </div>
+
+        <nav class="nav-links" id="navLinks">
+          <a href="index.html"><i class="fa-solid fa-house"></i> Home</a>
+          <a href="products.html"><i class="fa-solid fa-store"></i> Products</a>
+          <a href="cart.html"><i class="fa-solid fa-cart-arrow-down"></i> Cart</a>
+        </nav>
+
+        <div class="nav-icons">
+          <button class="icon-btn" id="themeToggle" title="Toggle Dark Mode">
             <i class="fa-solid fa-moon"></i>
-        </button>
-        <div class="user-menu-container" id="userMenuContainer" style="position: relative; display: inline-block;">
+          </button>
+          <div class="user-menu-container" id="userMenuContainer" style="position:relative;display:inline-block;">
             <a href="login.html" class="icon-btn" id="loginNavBtn" title="Login">
-                <i class="fa-regular fa-user"></i>
+              <i class="fa-regular fa-user"></i>
             </a>
             <div class="user-dropdown" id="userDropdown">
-                <p id="userDropdownName" style="font-weight: 600; margin-bottom: 5px; color: var(--text-dark);"></p>
-                <p id="userDropdownRole" style="font-size: 0.8rem; color: var(--primary-color); text-transform: uppercase; font-weight: bold; margin-bottom: 10px;"></p>
-                <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 10px 0;">
-                <a href="orders.html" style="display: flex; color: var(--text-dark); padding: 8px 0; font-weight: 500; font-size: 0.95rem; align-items: center; gap: 8px; margin-bottom: 5px;"><i class="fa-solid fa-box"></i> My Orders</a>
-                <a href="admin.html" id="adminDropdownLink" style="display: none; color: var(--text-dark); padding: 8px 0; font-weight: 500; font-size: 0.95rem; align-items: center; gap: 8px; margin-bottom: 5px;"><i class="fa-solid fa-gauge"></i> Admin Dashboard</a>
-                <hr id="adminDropdownHr" style="display: none; border: 0; border-top: 1px solid var(--border-color); margin: 10px 0;">
-                <button id="signOutBtn" class="btn btn-outline" style="width: 100%; padding: 6px 12px; font-size: 0.9rem; border-radius: 5px; border-width: 1px;">Sign Out</button>
+              <p id="userDropdownName" style="font-weight:800;margin-bottom:2px;color:var(--text-heading);font-family:var(--font-heading);font-size:1rem;"></p>
+              <p id="userDropdownRole" style="font-size:0.75rem;color:var(--primary);text-transform:uppercase;font-weight:700;margin-bottom:14px;"></p>
+              <hr style="border:0;border-top:1px solid var(--border-light);margin:0 0 12px;">
+              <a href="orders.html" style="display:flex;color:var(--text-body);padding:9px 10px;font-weight:600;font-size:0.9rem;align-items:center;gap:10px;border-radius:var(--radius-sm);transition:var(--ease);" onmouseover="this.style.background='var(--primary-light)'" onmouseout="this.style.background=''"><i class="fa-solid fa-box" style="color:var(--primary);"></i> My Orders</a>
+              <a href="admin.html" id="adminDropdownLink" style="display:none;color:var(--text-body);padding:9px 10px;font-weight:600;font-size:0.9rem;align-items:center;gap:10px;border-radius:var(--radius-sm);transition:var(--ease);" onmouseover="this.style.background='var(--primary-light)'" onmouseout="this.style.background=''"><i class="fa-solid fa-gauge" style="color:var(--primary);"></i> Admin Dashboard</a>
+              <hr id="adminDropdownHr" style="display:none;border:0;border-top:1px solid var(--border-light);margin:12px 0;">
+              <button id="signOutBtn" class="btn btn-outline btn-sm" style="width:100%;border-radius:var(--radius-md);margin-top:4px;"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
             </div>
-        </div>
-        <a href="#" class="icon-btn cart-icon-container" id="openCartBtn" title="Cart">
+          </div>
+          <a href="#" class="icon-btn cart-icon-container" id="openCartBtn" title="Cart">
             <i class="fa-solid fa-cart-shopping"></i>
             <span class="cart-count" id="globalCartCount">0</span>
-        </a>
-        <button class="hamburger" id="hamburgerBtn">
+          </a>
+          <button class="hamburger" id="hamburgerBtn">
             <i class="fa-solid fa-bars"></i>
-        </button>
+          </button>
+        </div>
+      </div>
     </div>
 `;
 
+/* ============================================================
+   FOOTER HTML — Professional FreshCart v3
+   ============================================================ */
 const FOOTER_HTML = `
-    <p>&copy; 2026 FreshCart E-commerce. All rights reserved.</p>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-logo">
+          <i class="fa-solid fa-leaf"></i> FreshCart
+        </div>
+        <p class="footer-desc">Nepal's most loved online grocery store. Farm-fresh produce, dairy, meat & daily essentials delivered to your doorstep across the Kathmandu Valley and beyond.</p>
+        <div class="footer-social">
+          <a href="#" class="social-btn" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="#" class="social-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#" class="social-btn" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+          <a href="#" class="social-btn" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-heading">Quick Links</h4>
+        <div class="footer-links">
+          <a href="index.html"><i class="fa-solid fa-chevron-right"></i> Home</a>
+          <a href="products.html"><i class="fa-solid fa-chevron-right"></i> Shop</a>
+          <a href="cart.html"><i class="fa-solid fa-chevron-right"></i> Cart</a>
+          <a href="orders.html"><i class="fa-solid fa-chevron-right"></i> My Orders</a>
+          <a href="login.html"><i class="fa-solid fa-chevron-right"></i> Login / Sign Up</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-heading">Categories</h4>
+        <div class="footer-links">
+          <a href="products.html?category=vegetables"><i class="fa-solid fa-chevron-right"></i> Vegetables</a>
+          <a href="products.html?category=fruits"><i class="fa-solid fa-chevron-right"></i> Fruits</a>
+          <a href="products.html?category=dairy"><i class="fa-solid fa-chevron-right"></i> Dairy</a>
+          <a href="products.html?category=meat"><i class="fa-solid fa-chevron-right"></i> Meat & Fish</a>
+          <a href="products.html?category=grains"><i class="fa-solid fa-chevron-right"></i> Grains & Rice</a>
+          <a href="products.html?category=snacks"><i class="fa-solid fa-chevron-right"></i> Snacks</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-heading">Contact Us</h4>
+        <div class="footer-contact-item">
+          <i class="fa-solid fa-location-dot"></i>
+          <span>Thamel, Kathmandu<br>Bagmati Province, Nepal</span>
+        </div>
+        <div class="footer-contact-item">
+          <i class="fa-solid fa-phone"></i>
+          <span>+977 98-0000-0000</span>
+        </div>
+        <div class="footer-contact-item">
+          <i class="fa-regular fa-envelope"></i>
+          <span>support@freshcart.com.np</span>
+        </div>
+        <div class="footer-contact-item">
+          <i class="fa-regular fa-clock"></i>
+          <span>Mon–Sat: 7 AM – 8 PM<br>Sun: 9 AM – 6 PM</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;width:100%;">
+      <span>&copy; 2026 FreshCart E-commerce. All rights reserved. Made with <i class="fa-solid fa-heart" style="color:var(--primary);"></i> in Nepal.</span>
+      <div class="footer-bottom-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Refund Policy</a>
+      </div>
+    </div>
+  </div>
 `;
 
+/* ============================================================
+   INIT
+   ============================================================ */
 document.addEventListener('DOMContentLoaded', () => {
-    // Inject components
+    // Inject Navbar
     const navbars = document.querySelectorAll('.document-navbar');
-    navbars.forEach(nav => nav.innerHTML = NAVBAR_HTML);
-    
+    navbars.forEach(nav => {
+        nav.innerHTML = NAVBAR_HTML;
+        nav.style.position = 'sticky';
+        nav.style.top = '0';
+        nav.style.zIndex = '200';
+    });
+
+    // Inject Footer
     const footers = document.querySelectorAll('.document-footer');
     footers.forEach(footer => footer.innerHTML = FOOTER_HTML);
 
-    // Initialize Theme
+    // Navbar search
+    const navInput = document.getElementById('navSearchInput');
+    if (navInput) {
+        navInput.addEventListener('keypress', e => {
+            if (e.key === 'Enter') handleNavSearch();
+        });
+    }
+
+    // Scroll-shrink navbar
+    window.addEventListener('scroll', () => {
+        const navbar = document.querySelector('.navbar');
+        if (navbar) {
+            if (window.scrollY > 60) {
+                navbar.style.boxShadow = '0 4px 20px rgba(0,0,0,0.12)';
+            } else {
+                navbar.style.boxShadow = '';
+            }
+        }
+    });
+
+    // Scroll reveal
+    initScrollReveal();
+
     initTheme();
-    
-    // Initialize Mobile Menu
     initMobileMenu();
-
-    // Initialize Cart Sidebar
     initCartSidebar();
-
-    // Update global cart counter
     updateGlobalCartCount();
-
-    // Initialize User Menu Dropdown Toggle
     initUserDropdown();
-
-    // Initial Auth Check
     setTimeout(checkAuthOnLoad, 500);
 });
 
-// Listen to auth changes
+function handleNavSearch() {
+    const input = document.getElementById('navSearchInput');
+    if (!input) return;
+    const q = input.value.trim();
+    window.location.href = q ? `products.html?search=${encodeURIComponent(q)}` : 'products.html';
+}
+
+// Auth changed listener
 window.addEventListener('auth-changed', (e) => {
     const { session, profile } = e.detail;
     if (session) {
         localStorage.setItem('freshcart_session', JSON.stringify(session));
-        if (profile) {
-            localStorage.setItem('freshcart_profile', JSON.stringify(profile));
-        }
+        if (profile) localStorage.setItem('freshcart_profile', JSON.stringify(profile));
     } else {
         localStorage.removeItem('freshcart_session');
         localStorage.removeItem('freshcart_profile');
@@ -91,6 +201,9 @@ window.addEventListener('auth-changed', (e) => {
     updateNavbarAuthUI(session, profile);
 });
 
+/* ============================================================
+   THEME
+   ============================================================ */
 function initTheme() {
     const themeBtn = document.getElementById('themeToggle');
     const root = document.documentElement;
@@ -117,6 +230,9 @@ function initTheme() {
     }
 }
 
+/* ============================================================
+   MOBILE MENU
+   ============================================================ */
 function initMobileMenu() {
     const hamburgerBtn = document.getElementById('hamburgerBtn');
     const navLinks = document.getElementById('navLinks');
@@ -125,9 +241,19 @@ function initMobileMenu() {
         hamburgerBtn.addEventListener('click', () => {
             navLinks.classList.toggle('active');
         });
+
+        // Close on outside click
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.navbar-inner')) {
+                navLinks.classList.remove('active');
+            }
+        });
     }
 }
 
+/* ============================================================
+   USER DROPDOWN
+   ============================================================ */
 function initUserDropdown() {
     const loginBtn = document.getElementById('loginNavBtn');
     const dropdown = document.getElementById('userDropdown');
@@ -137,13 +263,11 @@ function initUserDropdown() {
         loginBtn.addEventListener('click', (e) => {
             const session = localStorage.getItem('freshcart_session');
             if (session) {
-                // If logged in, prevent redirect to login.html and toggle dropdown
                 e.preventDefault();
                 dropdown.classList.toggle('active');
             }
         });
 
-        // Close dropdown when clicking outside
         document.addEventListener('click', (e) => {
             if (!e.target.closest('#userMenuContainer')) {
                 dropdown.classList.remove('active');
@@ -154,11 +278,8 @@ function initUserDropdown() {
     if (signOutBtn) {
         signOutBtn.addEventListener('click', async () => {
             if (window.authHelpers) {
-                try {
-                    await window.authHelpers.signOut();
-                } catch (err) {
-                    console.error("Sign out failed:", err);
-                }
+                try { await window.authHelpers.signOut(); }
+                catch (err) { console.error('Sign out failed:', err); }
             }
         });
     }
@@ -171,151 +292,144 @@ async function checkAuthOnLoad() {
             if (session) {
                 localStorage.setItem('freshcart_session', JSON.stringify(session));
                 const profile = await window.authHelpers.getCurrentProfile();
-                if (profile) {
-                    localStorage.setItem('freshcart_profile', JSON.stringify(profile));
-                }
+                if (profile) localStorage.setItem('freshcart_profile', JSON.stringify(profile));
                 updateNavbarAuthUI(session, profile);
             } else {
                 localStorage.removeItem('freshcart_session');
                 localStorage.removeItem('freshcart_profile');
                 updateNavbarAuthUI(null, null);
             }
-        } catch (err) {
-            console.error("Error in checkAuthOnLoad:", err);
-        }
+        } catch (err) { console.error('Error in checkAuthOnLoad:', err); }
     }
 }
 
 function updateNavbarAuthUI(session, profile) {
-    const loginBtn = document.getElementById('loginNavBtn');
-    const dropdown = document.getElementById('userDropdown');
-    const dropdownName = document.getElementById('userDropdownName');
-    const dropdownRole = document.getElementById('userDropdownRole');
-    const adminLink = document.getElementById('adminDropdownLink');
-    const adminHr = document.getElementById('adminDropdownHr');
-    const navLinks = document.getElementById('navLinks');
+    const loginBtn    = document.getElementById('loginNavBtn');
+    const dropdown    = document.getElementById('userDropdown');
+    const dName       = document.getElementById('userDropdownName');
+    const dRole       = document.getElementById('userDropdownRole');
+    const adminLink   = document.getElementById('adminDropdownLink');
+    const adminHr     = document.getElementById('adminDropdownHr');
+    const navLinks    = document.getElementById('navLinks');
 
     if (!loginBtn) return;
 
     if (session && session.user) {
-        // Logged in
-        loginBtn.innerHTML = `<i class="fa-solid fa-circle-user" style="color: var(--primary-color); font-size: 1.3rem;"></i>`;
-        loginBtn.title = "Account Menu";
+        loginBtn.innerHTML = `<i class="fa-solid fa-circle-user" style="color:var(--primary);font-size:1.2rem;"></i>`;
+        loginBtn.title = 'Account Menu';
         loginBtn.setAttribute('href', '#');
 
-        if (dropdownName) {
+        if (dName) {
             const name = profile ? profile.full_name : (session.user.user_metadata?.full_name || session.user.email.split('@')[0]);
-            dropdownName.textContent = name;
+            dName.textContent = name;
+        }
+        if (dRole) {
+            dRole.textContent = profile ? profile.role : 'Member';
         }
 
-        if (dropdownRole) {
-            const role = profile ? profile.role : 'user';
-            dropdownRole.textContent = role;
-        }
-
-        // Handle Admin Access
         const isAdmin = profile && profile.role === 'admin';
         if (isAdmin) {
             if (adminLink) adminLink.style.display = 'flex';
-            if (adminHr) adminHr.style.display = 'block';
-
-            // Add Admin link to navLinks if not already there
+            if (adminHr)   adminHr.style.display = 'block';
             if (navLinks && !document.getElementById('navAdminLink')) {
-                const adminNavLink = document.createElement('a');
-                adminNavLink.href = 'admin.html';
-                adminNavLink.id = 'navAdminLink';
-                adminNavLink.style.color = '#e74c3c'; // Distinct admin color
-                adminNavLink.style.fontWeight = 'bold';
-                adminNavLink.innerHTML = `<i class="fa-solid fa-gauge-high"></i> Admin`;
-                navLinks.appendChild(adminNavLink);
+                const a = document.createElement('a');
+                a.href = 'admin.html';
+                a.id = 'navAdminLink';
+                a.style.color = '#e74c3c';
+                a.style.fontWeight = 'bold';
+                a.innerHTML = `<i class="fa-solid fa-gauge-high"></i> Admin`;
+                navLinks.appendChild(a);
             }
         } else {
             if (adminLink) adminLink.style.display = 'none';
-            if (adminHr) adminHr.style.display = 'none';
-            const existingAdminLink = document.getElementById('navAdminLink');
-            if (existingAdminLink) existingAdminLink.remove();
+            if (adminHr)   adminHr.style.display = 'none';
+            const eAdmin = document.getElementById('navAdminLink');
+            if (eAdmin) eAdmin.remove();
         }
     } else {
-        // Logged out
         loginBtn.innerHTML = `<i class="fa-regular fa-user"></i>`;
-        loginBtn.title = "Login";
+        loginBtn.title = 'Login';
         loginBtn.setAttribute('href', 'login.html');
         if (dropdown) dropdown.classList.remove('active');
-
-        const existingAdminLink = document.getElementById('navAdminLink');
-        if (existingAdminLink) existingAdminLink.remove();
+        const eAdmin = document.getElementById('navAdminLink');
+        if (eAdmin) eAdmin.remove();
     }
 }
 
-// Checkout Security Check
+/* ============================================================
+   CHECKOUT SECURITY CHECK
+   ============================================================ */
 window.checkoutCheck = function(e) {
     const session = localStorage.getItem('freshcart_session');
     if (!session) {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-        alert("Please Log In or Sign Up to complete your purchase!");
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        alert('Please Log In or Sign Up to complete your purchase!');
         const currentLoc = window.location.pathname.split('/').pop() || 'index.html';
-        window.location.href = "login.html?redirect=" + encodeURIComponent(currentLoc);
+        window.location.href = 'login.html?redirect=' + encodeURIComponent(currentLoc);
         return false;
     }
     return true;
 };
 
+/* ============================================================
+   CART COUNT
+   ============================================================ */
 function updateGlobalCartCount() {
-    const cartCountEl = document.getElementById('globalCartCount');
-    const floatingCountEl = document.getElementById('floatingCartCount');
-    if (cartCountEl || floatingCountEl) {
+    const cartCountEl   = document.getElementById('globalCartCount');
+    const floatingCount = document.getElementById('floatingCartCount');
+    if (cartCountEl || floatingCount) {
         const cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
         const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-        if (cartCountEl) cartCountEl.textContent = totalItems;
-        if (floatingCountEl) floatingCountEl.textContent = totalItems;
-        
+        if (cartCountEl)   cartCountEl.textContent   = totalItems > 99 ? '99+' : totalItems;
+        if (floatingCount) floatingCount.textContent = totalItems;
+
         const floatingBtn = document.getElementById('floatingCartBtn');
-        if (floatingBtn) {
-            floatingBtn.style.display = totalItems > 0 ? 'flex' : 'none';
+        if (floatingBtn) floatingBtn.style.display = totalItems > 0 ? 'flex' : 'none';
+
+        // Update count color
+        if (cartCountEl) {
+            cartCountEl.style.display = totalItems > 0 ? '' : 'none';
         }
     }
 }
 
+/* ============================================================
+   CART SIDEBAR
+   ============================================================ */
 function initCartSidebar() {
-    // Inject cart HTML
     const cartHTML = `
         <div class="cart-overlay" id="cartOverlay"></div>
         <div class="cart-sidebar" id="cartSidebar">
             <div class="cart-header">
-                <h2>Your Cart</h2>
+                <h2><i class="fa-solid fa-cart-shopping"></i> Your Cart</h2>
                 <button class="close-cart" id="closeCartBtn"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="cart-items" id="sidebarCartItems">
-                <!-- Items will be injected here -->
-            </div>
-            <div class="cart-footer" id="sidebarCartFooter">
-                <!-- Bill Summary will be injected here -->
-            </div>
+            <div class="cart-items" id="sidebarCartItems"></div>
+            <div class="cart-footer" id="sidebarCartFooter"></div>
         </div>
-        <button class="floating-cart-btn" id="floatingCartBtn">
-            <i class="fa-solid fa-cart-shopping"></i> View Bill (<span id="floatingCartCount">0</span>)
+        <button class="floating-cart-btn" id="floatingCartBtn" style="display:none;">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Cart</span>
+            <span style="background:rgba(255,255,255,0.25);border-radius:999px;padding:1px 8px;font-size:0.85rem;" id="floatingCartCount">0</span>
         </button>
     `;
-    
-    // Prevent duplicate insertion
+
     if (!document.getElementById('cartSidebar')) {
         document.body.insertAdjacentHTML('beforeend', cartHTML);
     }
 
-    const openBtns = document.querySelectorAll('#openCartBtn');
+    const openBtns   = document.querySelectorAll('#openCartBtn');
     const floatingBtn = document.getElementById('floatingCartBtn');
-    const closeBtn = document.getElementById('closeCartBtn');
-    const overlay = document.getElementById('cartOverlay');
-    const sidebar = document.getElementById('cartSidebar');
+    const closeBtn    = document.getElementById('closeCartBtn');
+    const overlay     = document.getElementById('cartOverlay');
+    const sidebar     = document.getElementById('cartSidebar');
 
     const openSidebar = (e) => {
         if (e) e.preventDefault();
         renderSidebarCart();
         overlay.classList.add('active');
         sidebar.classList.add('active');
+        document.body.style.overflow = 'hidden';
     };
 
     openBtns.forEach(btn => btn.addEventListener('click', openSidebar));
@@ -324,23 +438,32 @@ function initCartSidebar() {
     const closeCart = () => {
         overlay.classList.remove('active');
         sidebar.classList.remove('active');
+        document.body.style.overflow = '';
     };
 
     if (closeBtn) closeBtn.addEventListener('click', closeCart);
-    if (overlay) overlay.addEventListener('click', closeCart);
+    if (overlay)  overlay.addEventListener('click', closeCart);
 }
 
 window.renderSidebarCart = function() {
     const container = document.getElementById('sidebarCartItems');
-    const footerEl = document.getElementById('sidebarCartFooter');
+    const footerEl  = document.getElementById('sidebarCartFooter');
     if (!container || !footerEl) return;
 
     let cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
     container.innerHTML = '';
-    
+
     if (cart.length === 0) {
-        container.innerHTML = '<p style="text-align:center; color:var(--text-light); margin-top:20px;">Your cart is empty.</p>';
-        footerEl.innerHTML = '';
+        container.innerHTML = `
+            <div style="text-align:center;padding:50px 20px;color:var(--text-muted);">
+                <i class="fa-solid fa-cart-shopping" style="font-size:3rem;margin-bottom:16px;color:var(--border);display:block;"></i>
+                <p style="font-weight:600;color:var(--text-heading);margin-bottom:8px;">Your cart is empty</p>
+                <p style="font-size:0.85rem;">Add some fresh products to get started!</p>
+            </div>`;
+        footerEl.innerHTML = `
+            <a href="products.html" class="btn btn-primary" style="width:100%;justify-content:center;">
+                <i class="fa-solid fa-store"></i> Browse Products
+            </a>`;
         return;
     }
 
@@ -349,10 +472,9 @@ window.renderSidebarCart = function() {
         total += item.price * item.quantity;
         const div = document.createElement('div');
         div.className = 'cart-item';
-
-        const unitType = item.unit || 'kg';
-        const unitSuffix = (typeof unitSuffixes !== 'undefined') ? (unitSuffixes[unitType] || 'KG') : 'KG';
-        const step = ['kg', 'litre', 'darjan'].includes(unitType) ? 0.5 : 1;
+        const unitType   = item.unit || 'kg';
+        const unitSuffix = (typeof unitSuffixes !== 'undefined') ? (unitSuffixes[unitType] || 'KG') : unitType.toUpperCase();
+        const step       = ['kg','litre','darjan'].includes(unitType) ? 0.5 : 1;
 
         div.innerHTML = `
             <img src="${item.image}" alt="${item.name}">
@@ -360,38 +482,31 @@ window.renderSidebarCart = function() {
                 <div class="cart-item-title">${item.name}</div>
                 <div class="cart-item-price">Rs. ${(item.price * item.quantity).toFixed(2)}</div>
                 <div class="cart-qty-controls">
-                    <button class="qty-btn" onclick="updateSidebarCartQty(${item.id}, -1)">-</button>
+                    <button class="qty-btn" onclick="updateSidebarCartQty(${item.id}, -1)">−</button>
                     <div class="qty-input-wrapper sidebar-qty-wrapper">
                         <input type="number" value="${item.quantity}" min="0.1" step="${step}" class="qty-number-input sidebar-qty-input" onchange="updateSidebarCartInput(${item.id}, this.value)">
                         <span class="qty-unit-label">${unitSuffix}</span>
                     </div>
                     <button class="qty-btn" onclick="updateSidebarCartQty(${item.id}, 1)">+</button>
-                    <button class="remove-item" onclick="removeSidebarCartItem(${item.id})"><i class="fa-solid fa-trash"></i></button>
+                    <button class="remove-item" onclick="removeSidebarCartItem(${item.id})"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             </div>
         `;
         container.appendChild(div);
     });
 
-    let deliveryFee = total > 0 ? 50 : 0;
-    let finalTotal = total + deliveryFee;
+    const deliveryFee = total > 0 ? 50 : 0;
+    const finalTotal  = total + deliveryFee;
 
     footerEl.innerHTML = `
         <div class="bill-summary">
-            <div class="bill-row">
-                <span>Subtotal:</span>
-                <span>Rs. ${total.toFixed(2)}</span>
-            </div>
-            <div class="bill-row">
-                <span>Delivery Fee:</span>
-                <span>Rs. ${deliveryFee.toFixed(2)}</span>
-            </div>
-            <div class="bill-total-row">
-                <span>Total Amount:</span>
-                <span>Rs. ${finalTotal.toFixed(2)}</span>
-            </div>
+            <div class="bill-row"><span>Subtotal</span><span>Rs. ${total.toFixed(2)}</span></div>
+            <div class="bill-row"><span>Delivery Fee</span><span>Rs. ${deliveryFee.toFixed(2)}</span></div>
+            <div class="bill-total-row"><span>Total</span><span>Rs. ${finalTotal.toFixed(2)}</span></div>
         </div>
-        <button class="btn btn-primary" style="width: 100%; background-color: #60BB46;" onclick="if(checkoutCheck(event)) window.location.href='checkout.html'">Proceed to Checkout</button>
+        <button class="btn btn-primary" style="width:100%;" onclick="if(checkoutCheck(event)) window.location.href='checkout.html'">
+            <i class="fa-solid fa-lock"></i> Proceed to Checkout
+        </button>
     `;
 };
 
@@ -400,12 +515,9 @@ window.updateSidebarCartQty = function(id, direction) {
     const index = cart.findIndex(item => item.id === id);
     if (index >= 0) {
         const item = cart[index];
-        const step = ['kg', 'litre', 'darjan'].includes(item.unit) ? 0.5 : 1;
-        item.quantity += direction * step;
-        item.quantity = Math.round(item.quantity * 100) / 100;
-        if (item.quantity <= 0) {
-            cart.splice(index, 1);
-        }
+        const step = ['kg','litre','darjan'].includes(item.unit) ? 0.5 : 1;
+        item.quantity = Math.round((item.quantity + direction * step) * 100) / 100;
+        if (item.quantity <= 0) cart.splice(index, 1);
         localStorage.setItem('freshcart', JSON.stringify(cart));
         renderSidebarCart();
         updateGlobalCartCount();
@@ -416,7 +528,7 @@ window.updateSidebarCartInput = function(id, newValue) {
     let cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
     const index = cart.findIndex(item => item.id === id);
     if (index >= 0) {
-        let parsed = parseFloat(newValue);
+        const parsed = parseFloat(newValue);
         if (isNaN(parsed) || parsed <= 0) {
             cart.splice(index, 1);
         } else {
@@ -436,3 +548,18 @@ window.removeSidebarCartItem = function(id) {
     updateGlobalCartCount();
 };
 
+/* ============================================================
+   SCROLL REVEAL
+   ============================================================ */
+function initScrollReveal() {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
