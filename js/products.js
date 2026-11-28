@@ -97,8 +97,8 @@ const products = [
 
     // Pulses & Legumes — prices in NPR
     { id: 32, name: 'Lentils (Dal)',          category: 'pulses', price: 180, unit: 'kg', image: 'images/products/Lentils.jpg' },
-    { id: 33, name: 'Chickpeas (Chana)',      category: 'pulses', price: 130, unit: 'kg', image: 'images/products/Chickpeas (Chana).png' },
-    { id: 34, name: 'Kidney beans (Rajma)',   category: 'pulses', price: 150, unit: 'kg', image: 'images/products/Kidney beans (Rajma).png' },
+    { id: 33, name: 'Chickpeas (Chana)',      category: 'pulses', price: 130, unit: 'kg', image: 'images/products/Chickpeas (Chana).webp' },
+    { id: 34, name: 'Kidney beans (Rajma)',   category: 'pulses', price: 150, unit: 'kg', image: 'images/products/Kidney beans (Rajma).webp' },
     { id: 35, name: 'Black gram (Urad dal)',  category: 'pulses', price: 160, unit: 'kg', image: 'images/products/Black gram (Urad dal).jpg' },
     { id: 36, name: 'Green gram (Moong dal)', category: 'pulses', price: 140, unit: 'kg', image: 'images/products/Green gram (Moong dal).jpg' },
     { id: 37, name: 'Peas',                   category: 'pulses', price: 80,  unit: 'kg', image: 'images/products/Peas.avif' },
@@ -335,12 +335,18 @@ function renderProducts(items) {
         }
 
         const badgeLabel = item.category === 'vegetables' || item.category === 'fruits' ? 'Farm Fresh' : 'Quality';
+        const wishlist = JSON.parse(localStorage.getItem('freshcart_wishlist') || '[]');
+        const isWished = wishlist.includes(item.id);
 
         div.innerHTML = `
             <div class="product-card-img-wrap skeleton">
                 <img src="${item.image}" alt="${item.name}" class="product-img" loading="lazy" decoding="async" onload="this.parentElement.classList.remove('skeleton');this.style.opacity='1';" style="opacity:0;transition:opacity 0.3s ease,transform 0.4s ease;" onerror="this.onerror=null;this.parentElement.classList.remove('skeleton');this.src='';this.style.cssText='opacity:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e8f7e3,#c8ecc0);color:#2D4A35;font-size:2.5rem;font-weight:800;width:100%;height:200px;';this.alt='${item.name[0].toUpperCase()}';">
                 <div class="product-card-badges">
                     <span class="badge badge-green">${badgeLabel}</span>
+                </div>
+                <div class="product-card-actions">
+                    <button type="button" class="product-action-btn" title="Quick View" onclick="event.stopPropagation(); if(typeof openQuickView==='function') openQuickView(${item.id});"><i class="fa-solid fa-eye"></i></button>
+                    <button type="button" class="product-action-btn ${isWished ? 'wished' : ''}" title="Save to Wishlist" onclick="event.stopPropagation(); if(typeof toggleWishlist==='function') toggleWishlist(${item.id}, this);"><i class="fa-${isWished ? 'solid' : 'regular'} fa-heart"></i></button>
                 </div>
             </div>
             <div class="product-card-body">

@@ -614,7 +614,7 @@ function renderOrders(orders, searchQuery = '') {
                 ${itemsHtml}
             </div>
 
-            <div class="order-footer">
+            <div class="order-footer" style="flex-wrap:wrap;gap:12px;">
                 <div>
                     <span class="info-label" style="display:inline-block; margin-right: 10px;">Payment:</span>
                     <span style="font-weight: 600; color: ${order.payment_status === 'Paid' ? '#166534' : 'var(--text-light)'}">
@@ -622,9 +622,22 @@ function renderOrders(orders, searchQuery = '') {
                         ${order.payment_status || 'Pending'} (${order.payment_method})
                     </span>
                 </div>
-                <div class="order-status-badge ${statusClass}">
-                    <i class="fa-solid ${statusIcon}"></i>
-                    ${order.status}
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" style="padding:5px 12px;font-size:0.8rem;" onclick="printCustomerReceipt(${order.id})">
+                        <i class="fa-solid fa-print"></i> Receipt
+                    </button>
+                    <button type="button" class="btn btn-outline btn-sm" style="padding:5px 12px;font-size:0.8rem;" onclick="reorderItems(${order.id})">
+                        <i class="fa-solid fa-rotate-right"></i> Reorder
+                    </button>
+                    ${order.status === 'Pending' ? `
+                        <button type="button" class="btn btn-sm" style="padding:5px 12px;font-size:0.8rem;background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;" onclick="cancelCustomerOrder(${order.id})">
+                            <i class="fa-solid fa-ban"></i> Cancel
+                        </button>
+                    ` : ''}
+                    <div class="order-status-badge ${statusClass}">
+                        <i class="fa-solid ${statusIcon}"></i>
+                        ${order.status}
+                    </div>
                 </div>
             </div>
         `;
@@ -641,412 +654,73 @@ window.toggleOrderBody = function(btn) {
 };
 
 
-function formatDuration(ms) {
-    if (isNaN(ms) || ms < 0) ms = 0;
-    const totalSeconds = Math.floor(ms / 1000);
-    const totalMinutes = Math.floor(totalSeconds / 60);
-    const totalHours = Math.floor(totalMinutes / 60);
-    const days = Math.floor(totalHours / 24);
-    const remainingHours = totalHours % 24;
-    const remainingMinutes = totalMinutes % 60;
 
-    if (days >= 1) {
-        if (remainingHours > 0) return `${days} day${days > 1 ? 's' : ''} ${remainingHours} hr${remainingHours > 1 ? 's' : ''}`;
-        return `${days} day${days > 1 ? 's' : ''}`;
-    }
-    if (totalHours >= 1) {
-        if (remainingMinutes > 0) return `${totalHours} hr${totalHours > 1 ? 's' : ''} ${remainingMinutes} min`;
-        return `${totalHours} hour${totalHours > 1 ? 's' : ''}`;
-    }
-    if (totalMinutes >= 1) return `${totalMinutes} min${totalMinutes > 1 ? 's' : ''}`;
-    return '< 1 min';
-}
-
-function getOrderAge(order, now = new Date()) {
-    if (!order || !order.created_at) return { text: 'N/A' };
-    const diff = Math.max(0, now - new Date(order.created_at));
-    return { text: formatDuration(diff) };
-}
-
-function getStatusDurationInfo(order, now = new Date()) {
-    if (!order) return { label: 'Status', durationText: 'N/A' };
-    const status = order.status || 'Pending';
-    const created = new Date(order.created_at);
-
-    if (status === 'Delivered') {
-        const delivered = order.delivered_at ? new Date(order.delivered_at) : (order.current_status_started_at ? new Date(order.current_status_started_at) : now);
-        const fulfillmentMs = Math.max(0, delivered - created);
-        return {
-            label: 'Delivered in',
-            durationText: formatDuration(fulfillmentMs)
-        };
-    }
-
-    if (status === 'Cancelled') {
-        const cancelled = order.cancelled_at ? new Date(order.cancelled_at) : (order.current_status_started_at ? new Date(order.current_status_started_at) : now);
-        const cancelledAfterMs = Math.max(0, cancelled - created);
-        return {
-            label: 'Cancelled after',
-            durationText: formatDuration(cancelledAfterMs)
-        };
-    }
-
-    const statusStart = order.current_status_started_at ? new Date(order.current_status_started_at) : created;
-    const diff = Math.max(0, now - statusStart);
-    const displayStatus = (status === 'Shipped' || status === 'Shipping') ? 'Shipping' : status;
-
-    return {
-        label: `In ${displayStatus}`,
-        durationText: formatDuration(diff)
-    };
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-    initOrdersPage();
-});
-
-async function initOrdersPage() {
-    // Wait for Supabase to be initialized
-    let dbLoaded = false;
-    for (let i = 0; i < 30; i++) {
-        if (window.supabase && window.authHelpers) {
-            dbLoaded = true;
-            break;
-        }
-        await new Promise(resolve => setTimeout(resolve, 100));
-    }
-
-    if (!dbLoaded) {
-        document.getElementById('loadingOrders').innerHTML = "Failed to connect to database. Please refresh.";
-        return;
-    }
-
+// Customer Actions: Cancel Pending Order, Reorder, Print Receipt
+window.cancelCustomerOrder = async function(orderId) {
+    if (!confirm(`Cancel Order #FC-${orderId}?`)) return;
+    if (!window.supabase) return;
     try {
-        const session = await window.authHelpers.getCurrentSession();
-        if (!session) {
-            window.location.href = 'login.html?redirect=orders.html';
-            return;
-        }
-
-        const userId = session.user.id;
-        await fetchUserOrders(userId);
-
-    } catch (err) {
-        console.error("Auth error:", err);
-        document.getElementById('loadingOrders').innerHTML = "Authentication error. Please log in again.";
-    }
-}
-
-async function fetchUserOrders(userId) {
-    try {
-        const { data: orders, error } = await window.supabase
+        const { error } = await window.supabase
             .from('orders')
-            .select('*')
-            .eq('user_id', userId)
-            .order('created_at', { ascending: false });
-
+            .update({ status: 'Cancelled', cancelled_at: new Date().toISOString() })
+            .eq('id', orderId);
         if (error) throw error;
-
-        document.getElementById('loadingOrders').style.display = 'none';
-
-        if (!orders || orders.length === 0) {
-            document.getElementById('noOrders').style.display = 'block';
-            return;
-        }
-
-        allUserOrders = orders;
-        
-        // Show filters and stats
-        document.getElementById('orderFilters').style.display = 'flex';
-        document.getElementById('ordersStats').style.display = 'grid';
-        
-        renderOrderStats(orders);
-        renderOrders(orders);
-
+        if (typeof showToast === 'function') showToast(`Order #FC-${orderId} cancelled.`, 'info');
+        if (typeof initOrdersPage === 'function') initOrdersPage();
     } catch (err) {
-        console.error("Failed to fetch orders:", err);
-        document.getElementById('loadingOrders').innerHTML = "Failed to load orders. Please try again.";
+        if (typeof showToast === 'function') showToast('Could not cancel order: ' + err.message, 'error');
     }
-}
-
-function renderOrderStats(orders) {
-    const statsEl = document.getElementById('ordersStats');
-    if (!statsEl) return;
-
-    const totalOrders = orders.length;
-    const totalSpent = orders.reduce((sum, o) => sum + parseFloat(o.total || 0), 0);
-    const activeOrders = orders.filter(o => ['Pending', 'Processing', 'Shipped'].includes(o.status)).length;
-    const deliveredOrders = orders.filter(o => o.status === 'Delivered').length;
-
-    statsEl.innerHTML = `
-        <div class="stat-card">
-            <div class="stat-value">${totalOrders}</div>
-            <div class="stat-label">Total Orders</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value" style="color: var(--primary-color);">Rs. ${totalSpent.toFixed(0)}</div>
-            <div class="stat-label">Total Spent</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value" style="color: #1e40af;">${activeOrders}</div>
-            <div class="stat-label">Active Orders</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value" style="color: #166534;">${deliveredOrders}</div>
-            <div class="stat-label">Delivered</div>
-        </div>
-    `;
-}
-
-// Filter orders by status
-window.filterOrders = function(filter, chipEl) {
-    currentFilter = filter;
-    
-    // Update chip UI
-    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-    if (chipEl) chipEl.classList.add('active');
-
-    const filtered = filter === 'all' 
-        ? allUserOrders 
-        : allUserOrders.filter(o => o.status === filter);
-
-    renderOrders(filtered);
 };
 
-function getStatusIcon(status) {
-    const icons = {
-        'Pending': 'fa-clock',
-        'Processing': 'fa-gears',
-        'Shipped': 'fa-truck-fast',
-        'Delivered': 'fa-circle-check',
-        'Cancelled': 'fa-circle-xmark'
-    };
-    return icons[status] || 'fa-circle-question';
-}
-
-function buildTrackerHTML(status) {
-    const steps = ['Pending', 'Processing', 'Shipped', 'Delivered'];
-    const stepIcons = {
-        'Pending': 'fa-clock',
-        'Processing': 'fa-gears',
-        'Shipped': 'fa-truck-fast',
-        'Delivered': 'fa-circle-check'
-    };
-
-    if (status === 'Cancelled') {
-        return `
-            <div class="order-tracker" style="background: linear-gradient(135deg, rgba(231,76,60,0.03), rgba(231,76,60,0.06));">
-                <div class="tracker-title"><i class="fa-solid fa-route"></i> Order Status</div>
-                <div class="tracker-steps">
-                    ${steps.map((step, i) => {
-                        if (i === 0) {
-                            return `<div class="tracker-step completed">
-                                <div class="step-icon"><i class="fa-solid ${stepIcons[step]}"></i></div>
-                                <span class="step-label">${step}</span>
-                            </div>`;
-                        }
-                        if (step === 'Delivered') {
-                            return `<div class="tracker-step cancelled">
-                                <div class="step-icon"><i class="fa-solid fa-xmark"></i></div>
-                                <span class="step-label">Cancelled</span>
-                            </div>`;
-                        }
-                        return `<div class="tracker-step">
-                            <div class="step-icon"><i class="fa-solid ${stepIcons[step]}"></i></div>
-                            <span class="step-label">${step}</span>
-                        </div>`;
-                    }).join('')}
-                </div>
-            </div>
-        `;
-    }
-
-    const currentIndex = steps.indexOf(status);
-
-    return `
-        <div class="order-tracker">
-            <div class="tracker-title"><i class="fa-solid fa-route"></i> Order Tracking</div>
-            <div class="tracker-steps">
-                ${steps.map((step, i) => {
-                    let cls = '';
-                    if (i < currentIndex) cls = 'completed';
-                    else if (i === currentIndex) cls = status === 'Delivered' ? 'completed' : 'active';
-                    
-                    return `<div class="tracker-step ${cls}">
-                        <div class="step-icon"><i class="fa-solid ${stepIcons[step]}"></i></div>
-                        <span class="step-label">${step}</span>
-                    </div>`;
-                }).join('')}
-            </div>
-        </div>
-    `;
-}
-
-function renderOrders(orders) {
-    const listEl = document.getElementById('ordersList');
-    listEl.innerHTML = '';
-
-    if (orders.length === 0) {
-        listEl.innerHTML = `
-            <div style="text-align: center; padding: 40px; color: var(--text-light);">
-                <i class="fa-solid fa-filter-circle-xmark" style="font-size: 2.5rem; margin-bottom: 15px; display: block; color: var(--border-color);"></i>
-                <p style="font-weight: 600;">No orders found for this filter.</p>
-                <p style="font-size: 0.9rem;">Try a different status filter above.</p>
-            </div>
-        `;
-        return;
-    }
-
-    orders.forEach((order, idx) => {
-        const dateStr = new Date(order.created_at).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-        });
-
-        const timeStr = new Date(order.created_at).toLocaleTimeString('en-US', {
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-
-        const deliveryDateStr = order.delivery_date ? new Date(order.delivery_date).toLocaleDateString('en-US', {
-            weekday: 'long',
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-        }) : null;
-
-        // Calculate days until delivery
-        let deliveryInfo = '';
-        if (order.delivery_date && order.status !== 'Delivered' && order.status !== 'Cancelled') {
-            const now = new Date();
-            const delDate = new Date(order.delivery_date);
-            const diffDays = Math.ceil((delDate - now) / (1000 * 60 * 60 * 24));
-            if (diffDays > 0) {
-                deliveryInfo = `(in ${diffDays} day${diffDays > 1 ? 's' : ''})`;
-            } else if (diffDays === 0) {
-                deliveryInfo = '(Today!)';
-            } else {
-                deliveryInfo = `(${Math.abs(diffDays)} day${Math.abs(diffDays) > 1 ? 's' : ''} ago)`;
-            }
+window.reorderItems = function(orderId) {
+    const order = (allUserOrders || []).find(o => o.id === orderId);
+    if (!order || !Array.isArray(order.items)) return;
+    let cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
+    order.items.forEach(item => {
+        const idx = cart.findIndex(c => c.id === item.id);
+        if (idx >= 0) {
+            cart[idx].quantity = Math.round((cart[idx].quantity + (item.quantity || 1)) * 100) / 100;
+        } else {
+            cart.push({ ...item });
         }
-
-        const itemsHtml = order.items.map(item => {
-            const unitLabel = (typeof getUnitLabel === 'function') ? getUnitLabel(item.unit || 'kg', item.quantity) : `Qty: ${item.quantity}`;
-            return `
-            <div class="order-item">
-                <img src="${item.image}" alt="${item.name}" class="item-img" onerror="this.src='images/products/product_1.jpg'">
-                <div class="item-details">
-                    <div class="item-name">${item.name}</div>
-                    <div class="item-meta">${unitLabel} × Rs. ${parseFloat(item.price).toFixed(2)}</div>
-                </div>
-                <div class="item-price">Rs. ${(item.price * item.quantity).toFixed(2)}</div>
-            </div>
-        `}).join('');
-
-        const statusClass = `status-${(order.status || 'pending').toLowerCase()}`;
-        const statusIcon = getStatusIcon(order.status);
-
-        // Build delivery date highlight bar
-        let deliveryBar = '';
-        if (order.status === 'Delivered') {
-            deliveryBar = `
-                <div class="delivery-highlight" style="background: linear-gradient(135deg, rgba(22,101,52,0.06), rgba(22,101,52,0.1)); border-color: #166534; margin: 0 20px 0;">
-                    <i class="fa-solid fa-circle-check" style="color: #166534;"></i>
-                    <div class="delivery-text">
-                        Delivered${deliveryDateStr ? ' on <span class="delivery-date-val" style="color: #166534;">' + deliveryDateStr + '</span>' : ''}
-                    </div>
-                </div>
-            `;
-        } else if (deliveryDateStr && order.status !== 'Cancelled') {
-            deliveryBar = `
-                <div class="delivery-highlight">
-                    <i class="fa-solid fa-calendar-check"></i>
-                    <div class="delivery-text">
-                        Expected Delivery: <span class="delivery-date-val">${deliveryDateStr}</span> 
-                        <span style="font-size: 0.8rem; color: var(--text-light); font-weight: 500;">${deliveryInfo}</span>
-                    </div>
-                </div>
-            `;
-        } else if (!deliveryDateStr && order.status !== 'Cancelled' && order.status !== 'Delivered') {
-            deliveryBar = `
-                <div class="delivery-highlight" style="border-color: var(--border-color); background: var(--secondary-color);">
-                    <i class="fa-solid fa-clock" style="color: var(--text-light);"></i>
-                    <div class="delivery-text" style="color: var(--text-light);">
-                        Delivery date will be assigned soon
-                    </div>
-                </div>
-            `;
-        }
-
-        const orderAge = getOrderAge(order);
-        const durationInfo = getStatusDurationInfo(order);
-
-        const card = document.createElement('div');
-        card.className = 'order-card';
-        card.innerHTML = `
-            <div class="order-header">
-                <div class="order-header-info">
-                    <div class="info-group">
-                        <span class="info-label">Order ID</span>
-                        <span class="info-value" style="font-family: monospace; letter-spacing: 0.5px;">#FC-${order.id}</span>
-                    </div>
-                    <div class="info-group">
-                        <span class="info-label">Order Placed</span>
-                        <span class="info-value">${dateStr}</span>
-                    </div>
-                    <div class="info-group">
-                        <span class="info-label">Order Age</span>
-                        <span class="info-value" style="color: var(--text-dark);"><i class="fa-regular fa-clock" style="font-size:0.8rem; margin-right:3px;"></i> ${orderAge.text}</span>
-                    </div>
-                    <div class="info-group">
-                        <span class="info-label">${durationInfo.label}</span>
-                        <span class="info-value" style="color: var(--primary-color);">${durationInfo.durationText}</span>
-                    </div>
-                    <div class="info-group">
-                        <span class="info-label">Total Amount</span>
-                        <span class="info-value" style="color: var(--primary-color); font-weight: 800;">Rs. ${parseFloat(order.total).toFixed(2)}</span>
-                    </div>
-                    <div class="info-group">
-                        <span class="info-label">Items</span>
-                        <span class="info-value">${order.items.length} product${order.items.length > 1 ? 's' : ''}</span>
-                    </div>
-                </div>
-            </div>
-
-            ${buildTrackerHTML(order.status)}
-
-            ${deliveryBar}
-
-            <button class="order-body-toggle" onclick="toggleOrderBody(this)">
-                <i class="fa-solid fa-chevron-down"></i> View Order Items (${order.items.length})
-            </button>
-            <div class="order-body collapsed">
-                ${itemsHtml}
-            </div>
-
-            <div class="order-footer">
-                <div>
-                    <span class="info-label" style="display:inline-block; margin-right: 10px;">Payment:</span>
-                    <span style="font-weight: 600; color: ${order.payment_status === 'Paid' ? '#166534' : 'var(--text-light)'}">
-                        <i class="fa-solid ${order.payment_status === 'Paid' ? 'fa-circle-check' : 'fa-clock'}" style="margin-right: 4px;"></i>
-                        ${order.payment_status || 'Pending'} (${order.payment_method})
-                    </span>
-                </div>
-                <div class="order-status-badge ${statusClass}">
-                    <i class="fa-solid ${statusIcon}"></i>
-                    ${order.status}
-                </div>
-            </div>
-        `;
-        
-        listEl.appendChild(card);
     });
-}
+    localStorage.setItem('freshcart', JSON.stringify(cart));
+    if (typeof updateGlobalCartCount === 'function') updateGlobalCartCount();
+    if (typeof showToast === 'function') showToast(`Items from #FC-${orderId} added to cart!`, 'success');
+    const openBtn = document.getElementById('openCartBtn');
+    if (openBtn) openBtn.click();
+};
 
-// Toggle order items visibility
-window.toggleOrderBody = function(btn) {
-    const body = btn.nextElementSibling;
-    btn.classList.toggle('expanded');
-    body.classList.toggle('collapsed');
+window.printCustomerReceipt = function(orderId) {
+    const order = (allUserOrders || []).find(o => o.id === orderId);
+    if (!order) return;
+    const rows = (order.items || []).map(i => `
+        <tr>
+            <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${i.name}</td>
+            <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:center;">${i.quantity} ${i.unit || 'kg'}</td>
+            <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;">Rs. ${(i.price * i.quantity).toFixed(2)}</td>
+        </tr>
+    `).join('');
+    const w = window.open('', '_blank', 'width=720,height=800');
+    w.document.write(`
+        <!DOCTYPE html><html><head><title>Receipt #FC-${order.id}</title></head>
+        <body style="font-family:Inter,Arial,sans-serif;padding:36px;color:#0D1F13;">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #60BB46;padding-bottom:16px;margin-bottom:24px;">
+                <div><h1 style="margin:0;color:#60BB46;">FreshCart Nepal</h1><p style="margin:4px 0 0;font-size:12px;color:#666;">Thamel, Kathmandu • +977 98-0000-0000</p></div>
+                <div style="text-align:right;"><strong>ORDER RECEIPT</strong><br><span>#FC-${order.id}</span><br><span style="font-size:12px;color:#666;">${new Date(order.created_at).toLocaleString()}</span></div>
+            </div>
+            <p><strong>Customer:</strong> ${order.full_name || 'Customer'}<br><strong>Phone:</strong> ${order.phone || 'N/A'}<br><strong>Address:</strong> ${order.shipping_address || 'N/A'}<br><strong>Payment:</strong> ${order.payment_method} (${order.payment_status || 'Pending'})</p>
+            <table style="width:100%;border-collapse:collapse;margin:20px 0;">
+                <thead><tr style="background:#f3f7f4;"><th style="padding:10px;text-align:left;">Item</th><th style="padding:10px;text-align:center;">Qty</th><th style="padding:10px;text-align:right;">Amount</th></tr></thead>
+                <tbody>${rows}</tbody>
+            </table>
+            <div style="text-align:right;font-size:14px;line-height:1.8;">
+                <div>Subtotal: <strong>Rs. ${parseFloat(order.subtotal || order.total).toFixed(2)}</strong></div>
+                <div>Delivery Fee: <strong>Rs. ${parseFloat(order.delivery_fee || 0).toFixed(2)}</strong></div>
+                <div style="font-size:18px;color:#60BB46;margin-top:6px;">Total Paid/Due: <strong>Rs. ${parseFloat(order.total).toFixed(2)}</strong></div>
+            </div>
+            <script>window.onload=function(){window.print();}</script>
+        </body></html>
+    `);
+    w.document.close();
 };

@@ -11,6 +11,161 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/components.css">
     <style>
+        .auth-split-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .auth-split-card {
+            width: 100%;
+            max-width: 980px;
+            background: var(--surface);
+            border-radius: 26px;
+            overflow: hidden;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.45);
+            display: grid;
+            grid-template-columns: 1fr 1.08fr;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            animation: authCardEnter 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes authCardEnter {
+            from { opacity: 0; transform: translateY(22px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Left Showcase Panel */
+        .auth-showcase {
+            background: linear-gradient(155deg, #0D1F13 0%, #194226 55%, #235c34 100%);
+            color: #ffffff;
+            padding: 44px 38px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        .auth-showcase::before {
+            content: '';
+            position: absolute;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(96, 187, 70, 0.25) 0%, transparent 70%);
+            top: -90px;
+            right: -90px;
+            animation: floatBlob 7s ease-in-out infinite;
+        }
+        .auth-showcase::after {
+            content: '';
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 107, 53, 0.16) 0%, transparent 70%);
+            bottom: -70px;
+            left: -70px;
+            animation: floatBlob 9s ease-in-out infinite reverse;
+        }
+        @keyframes floatBlob {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50%      { transform: translate(12px, -16px) scale(1.06); }
+        }
+        .showcase-top { position: relative; z-index: 1; }
+        .showcase-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-heading);
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 28px;
+        }
+        .showcase-brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            box-shadow: 0 8px 20px rgba(96, 187, 70, 0.4);
+        }
+        .showcase-title {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1.2;
+            color: #EDFAE8;
+            margin-bottom: 14px;
+        }
+        .showcase-title span { color: #60BB46; }
+        .showcase-desc {
+            color: #A7CEAE;
+            font-size: 0.92rem;
+            line-height: 1.65;
+            margin-bottom: 28px;
+        }
+        .showcase-perks {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            position: relative;
+            z-index: 1;
+        }
+        .showcase-perk {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 12px 15px;
+            backdrop-filter: blur(8px);
+            transition: transform 0.25s ease, background 0.25s ease;
+        }
+        .showcase-perk:hover {
+            transform: translateX(6px);
+            background: rgba(255, 255, 255, 0.12);
+        }
+        .showcase-perk-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(96, 187, 70, 0.22);
+            color: #7ee063;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .showcase-perk strong { display: block; font-size: 0.88rem; color: #EDFAE8; }
+        .showcase-perk span { font-size: 0.76rem; color: #9ec4a5; }
+        .showcase-footer {
+            position: relative;
+            z-index: 1;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #A7CEAE;
+        }
+
+        /* Right Form Panel */
+        .auth-panel-right {
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+        }
         .auth-alert {
             display: none;
             align-items: center;
@@ -19,18 +174,10 @@
             border-radius: var(--radius-md);
             font-size: 0.88rem;
             font-weight: 600;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
-        .auth-alert.error {
-            background: #fde8e8;
-            color: #c0392b;
-            border: 1px solid #f8b4b4;
-        }
-        .auth-alert.success {
-            background: var(--primary-light);
-            color: var(--primary-dark);
-            border: 1px solid #c2f0d5;
-        }
+        .auth-alert.error   { background: #fde8e8; color: #c0392b; border: 1px solid #f8b4b4; }
+        .auth-alert.success { background: var(--primary-light); color: var(--primary-dark); border: 1px solid #c2f0d5; }
         .welcome-perk {
             background: var(--primary-light);
             border: 1px dashed var(--primary);
@@ -42,7 +189,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
         .back-to-login {
             display: inline-flex;
@@ -52,184 +199,249 @@
             font-weight: 600;
             color: var(--text-muted);
             cursor: pointer;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             background: none;
             border: none;
             padding: 0;
         }
         .back-to-login:hover { color: var(--primary); }
+        .pwd-toggle-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            padding: 4px;
+            font-size: 0.95rem;
+        }
+        .pwd-toggle-btn:hover { color: var(--primary); }
+        .input-icon-group.has-toggle .form-control { padding-right: 40px; }
+
+        @media (max-width: 900px) {
+            .auth-split-card { grid-template-columns: 1fr; max-width: 480px; }
+            .auth-showcase { padding: 28px 24px; }
+            .showcase-perks, .showcase-footer { display: none; }
+            .showcase-title { font-size: 1.5rem; margin-bottom: 6px; }
+            .showcase-desc { margin-bottom: 0; font-size: 0.85rem; }
+            .showcase-brand { margin-bottom: 14px; }
+        }
     </style>
 </head>
 <body class="auth-page-bg">
     <nav class="navbar document-navbar"></nav>
 
-    <div class="auth-wrapper">
-        <div class="auth-card">
-            <div class="auth-card-header">
-                <div class="auth-card-logo">
-                    <i class="fa-solid fa-leaf"></i> FreshCart
+    <div class="auth-split-wrapper">
+        <div class="auth-split-card">
+            <!-- Left Animated Brand Showcase -->
+            <div class="auth-showcase">
+                <div class="showcase-top">
+                    <div class="showcase-brand">
+                        <div class="showcase-brand-icon"><i class="fa-solid fa-leaf"></i></div>
+                        FreshCart
+                    </div>
+                    <h2 class="showcase-title">Farm-Fresh Groceries, <span>Delivered Fast.</span></h2>
+                    <p class="showcase-desc">Join thousands of families across Kathmandu Valley getting organic produce, dairy, and daily essentials delivered to their door.</p>
                 </div>
-                <p class="auth-card-tagline">Nepal's Freshest Online Grocery Store</p>
+
+                <div class="showcase-perks">
+                    <div class="showcase-perk">
+                        <div class="showcase-perk-icon"><i class="fa-solid fa-ticket"></i></div>
+                        <div>
+                            <strong>10% Welcome Coupon</strong>
+                            <span>Instant unique code sent on signup</span>
+                        </div>
+                    </div>
+                    <div class="showcase-perk">
+                        <div class="showcase-perk-icon"><i class="fa-solid fa-truck-fast"></i></div>
+                        <div>
+                            <strong>Free Delivery Above Rs. 500</strong>
+                            <span>Same-day delivery across KTM Valley</span>
+                        </div>
+                    </div>
+                    <div class="showcase-perk">
+                        <div class="showcase-perk-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div>
+                            <strong>Live Order Tracking</strong>
+                            <span>Real-time status updates & easy reorder</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="showcase-footer">
+                    <span><i class="fa-solid fa-star" style="color:#FFC107;"></i> 4.9 / 5 Customer Rating</span>
+                    <span>10,000+ Orders Delivered</span>
+                </div>
             </div>
 
-            <div class="auth-tabs" id="authTabsBar">
-                <div class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Log In</div>
-                <div class="auth-tab" id="tabSignup" onclick="switchTab('signup')">Sign Up</div>
-            </div>
-
-            <div class="auth-body">
-                <!-- Error & Success Alerts -->
-                <div id="errorAlert" class="auth-alert error">
-                    <i class="fa-solid fa-circle-exclamation"></i>
-                    <span id="errorMsg">An error occurred</span>
-                </div>
-                <div id="successAlert" class="auth-alert success">
-                    <i class="fa-solid fa-circle-check"></i>
-                    <span id="successMsg">Success! Redirecting...</span>
+            <!-- Right Auth Forms Panel -->
+            <div class="auth-panel-right">
+                <div class="auth-tabs" id="authTabsBar">
+                    <div class="auth-tab active" id="tabLogin" onclick="switchTab('login')"><i class="fa-solid fa-right-to-bracket"></i> Log In</div>
+                    <div class="auth-tab" id="tabSignup" onclick="switchTab('signup')"><i class="fa-solid fa-user-plus"></i> Sign Up</div>
                 </div>
 
-                <!-- Login Form -->
-                <div class="auth-form active" id="loginFormContainer">
-                    <h2 class="form-title">Welcome Back</h2>
-                    <p class="form-subtitle">Log in for faster checkout, order tracking & member deals.</p>
-
-                    <form id="loginForm" onsubmit="handleLoginSubmit(event)">
-                        <div class="form-group">
-                            <label for="loginEmail">Email Address</label>
-                            <div class="input-icon-group">
-                                <i class="fa-regular fa-envelope"></i>
-                                <input type="email" id="loginEmail" class="form-control" placeholder="you@example.com" required>
-                            </div>
-                        </div>
-                        <div class="form-group" style="margin-bottom: 10px;">
-                            <label for="loginPassword">Password</label>
-                            <div class="input-icon-group">
-                                <i class="fa-solid fa-lock"></i>
-                                <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
-                            </div>
-                        </div>
-                        <a href="#" class="forgot-link" onclick="switchTab('forgot'); return false;" style="margin-bottom: 22px;">Forgot Password?</a>
-
-                        <button type="submit" id="loginBtn" class="btn btn-primary" style="width: 100%;">
-                            <span id="loginBtnText"><i class="fa-solid fa-right-to-bracket"></i> Log In</span>
-                            <span id="loginBtnSpinner" style="display: none;"><i class="fa-solid fa-spinner fa-spin"></i> Processing...</span>
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Signup Form -->
-                <div class="auth-form" id="signupFormContainer">
-                    <h2 class="form-title">Create Account</h2>
-                    <p class="form-subtitle">Join FreshCart today & get an exclusive 10% first-order coupon!</p>
-
-                    <div class="welcome-perk">
-                        <i class="fa-solid fa-gift"></i>
-                        <span>Get a unique 10% OFF coupon sent to your email upon sign up!</span>
+                <div class="auth-body">
+                    <!-- Error & Success Alerts -->
+                    <div id="errorAlert" class="auth-alert error">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span id="errorMsg">An error occurred</span>
+                    </div>
+                    <div id="successAlert" class="auth-alert success">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span id="successMsg">Success! Redirecting...</span>
                     </div>
 
-                    <form id="signupForm" onsubmit="handleSignupSubmit(event)">
-                        <div class="form-row">
+                    <!-- Login Form -->
+                    <div class="auth-form active" id="loginFormContainer">
+                        <h2 class="form-title">Welcome Back</h2>
+                        <p class="form-subtitle">Log in for faster checkout, order tracking & member deals.</p>
+
+                        <form id="loginForm" onsubmit="handleLoginSubmit(event)">
                             <div class="form-group">
-                                <label for="signupFirstName">First Name</label>
+                                <label for="loginEmail">Email Address</label>
                                 <div class="input-icon-group">
-                                    <i class="fa-regular fa-user"></i>
-                                    <input type="text" id="signupFirstName" class="form-control" placeholder="Ajeet" required>
+                                    <i class="fa-regular fa-envelope"></i>
+                                    <input type="email" id="loginEmail" class="form-control" placeholder="you@example.com" required>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label for="signupLastName">Last Name</label>
-                                <div class="input-icon-group">
-                                    <i class="fa-regular fa-user"></i>
-                                    <input type="text" id="signupLastName" class="form-control" placeholder="Dhakal" required>
+                            <div class="form-group" style="margin-bottom: 10px;">
+                                <label for="loginPassword">Password</label>
+                                <div class="input-icon-group has-toggle">
+                                    <i class="fa-solid fa-lock"></i>
+                                    <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+                                    <button type="button" class="pwd-toggle-btn" onclick="togglePwd('loginPassword', this)" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
                                 </div>
                             </div>
+                            <a href="#" class="forgot-link" onclick="switchTab('forgot'); return false;" style="margin-bottom: 22px;">Forgot Password?</a>
+
+                            <button type="submit" id="loginBtn" class="btn btn-primary" style="width: 100%;">
+                                <span id="loginBtnText"><i class="fa-solid fa-right-to-bracket"></i> Log In</span>
+                                <span id="loginBtnSpinner" style="display: none;"><i class="fa-solid fa-spinner fa-spin"></i> Processing...</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Signup Form -->
+                    <div class="auth-form" id="signupFormContainer">
+                        <h2 class="form-title">Create Account</h2>
+                        <p class="form-subtitle">Join FreshCart today & unlock your first-order discount.</p>
+
+                        <div class="welcome-perk">
+                            <i class="fa-solid fa-gift"></i>
+                            <span>Get a unique 10% OFF coupon sent to your email upon sign up!</span>
                         </div>
 
-                        <div class="form-group">
-                            <label for="signupEmail">Email Address</label>
-                            <div class="input-icon-group">
-                                <i class="fa-regular fa-envelope"></i>
-                                <input type="email" id="signupEmail" class="form-control" placeholder="you@example.com" required>
+                        <form id="signupForm" onsubmit="handleSignupSubmit(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="signupFirstName">First Name</label>
+                                    <div class="input-icon-group">
+                                        <i class="fa-regular fa-user"></i>
+                                        <input type="text" id="signupFirstName" class="form-control" placeholder="Ajeet" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="signupLastName">Last Name</label>
+                                    <div class="input-icon-group">
+                                        <i class="fa-regular fa-user"></i>
+                                        <input type="text" id="signupLastName" class="form-control" placeholder="Dhakal" required>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="form-group">
-                            <label for="signupPhone">Contact Number</label>
-                            <div class="input-icon-group">
-                                <i class="fa-solid fa-phone"></i>
-                                <input type="tel" id="signupPhone" class="form-control" placeholder="98XXXXXXXX" pattern="[0-9+ ]{10,15}" title="Enter a valid mobile contact number" required>
+                            <div class="form-group">
+                                <label for="signupEmail">Email Address</label>
+                                <div class="input-icon-group">
+                                    <i class="fa-regular fa-envelope"></i>
+                                    <input type="email" id="signupEmail" class="form-control" placeholder="you@example.com" required>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="form-group">
-                            <label for="signupPassword">Password</label>
-                            <div class="input-icon-group">
-                                <i class="fa-solid fa-lock"></i>
-                                <input type="password" id="signupPassword" class="form-control" placeholder="At least 6 characters" minlength="6" required>
+                            <div class="form-group">
+                                <label for="signupPhone">Contact Number</label>
+                                <div class="input-icon-group">
+                                    <i class="fa-solid fa-phone"></i>
+                                    <input type="tel" id="signupPhone" class="form-control" placeholder="98XXXXXXXX" pattern="[0-9+ ]{10,15}" title="Enter a valid mobile contact number" required>
+                                </div>
                             </div>
-                        </div>
-                        <div class="form-group" style="margin-bottom: 24px;">
-                            <label for="signupConfirmPassword">Confirm Password</label>
-                            <div class="input-icon-group">
-                                <i class="fa-solid fa-shield-halved"></i>
-                                <input type="password" id="signupConfirmPassword" class="form-control" placeholder="Confirm your password" required>
+
+                            <div class="form-group">
+                                <label for="signupPassword">Password</label>
+                                <div class="input-icon-group has-toggle">
+                                    <i class="fa-solid fa-lock"></i>
+                                    <input type="password" id="signupPassword" class="form-control" placeholder="At least 6 characters" minlength="6" required>
+                                    <button type="button" class="pwd-toggle-btn" onclick="togglePwd('signupPassword', this)" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+                                </div>
                             </div>
-                        </div>
-                        <button type="submit" id="signupBtn" class="btn btn-primary" style="width: 100%;">
-                            <span id="signupBtnText"><i class="fa-solid fa-user-plus"></i> Create Account</span>
-                            <span id="signupBtnSpinner" style="display: none;"><i class="fa-solid fa-spinner fa-spin"></i> Registering...</span>
+                            <div class="form-group" style="margin-bottom: 22px;">
+                                <label for="signupConfirmPassword">Confirm Password</label>
+                                <div class="input-icon-group has-toggle">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                    <input type="password" id="signupConfirmPassword" class="form-control" placeholder="Confirm your password" required>
+                                    <button type="button" class="pwd-toggle-btn" onclick="togglePwd('signupConfirmPassword', this)" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+                                </div>
+                            </div>
+                            <button type="submit" id="signupBtn" class="btn btn-primary" style="width: 100%;">
+                                <span id="signupBtnText"><i class="fa-solid fa-user-plus"></i> Create Account</span>
+                                <span id="signupBtnSpinner" style="display: none;"><i class="fa-solid fa-spinner fa-spin"></i> Registering...</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Forgot Password Form -->
+                    <div class="auth-form" id="forgotFormContainer">
+                        <button type="button" class="back-to-login" onclick="switchTab('login')">
+                            <i class="fa-solid fa-arrow-left"></i> Back to Log In
                         </button>
-                    </form>
-                </div>
+                        <h2 class="form-title">Reset Password</h2>
+                        <p class="form-subtitle">Enter your email address and FreshCart will send you a password reset link & code.</p>
 
-                <!-- Forgot Password Form -->
-                <div class="auth-form" id="forgotFormContainer">
-                    <button type="button" class="back-to-login" onclick="switchTab('login')">
-                        <i class="fa-solid fa-arrow-left"></i> Back to Log In
-                    </button>
-                    <h2 class="form-title">Reset Password</h2>
-                    <p class="form-subtitle">Enter your email address and FreshCart will send you a password reset link & code.</p>
-
-                    <form id="forgotForm" onsubmit="handleForgotSubmit(event)">
-                        <div class="form-group" style="margin-bottom: 24px;">
-                            <label for="forgotEmail">Email Address</label>
-                            <div class="input-icon-group">
-                                <i class="fa-regular fa-envelope"></i>
-                                <input type="email" id="forgotEmail" class="form-control" placeholder="you@example.com" required>
+                        <form id="forgotForm" onsubmit="handleForgotSubmit(event)">
+                            <div class="form-group" style="margin-bottom: 22px;">
+                                <label for="forgotEmail">Email Address</label>
+                                <div class="input-icon-group">
+                                    <i class="fa-regular fa-envelope"></i>
+                                    <input type="email" id="forgotEmail" class="form-control" placeholder="you@example.com" required>
+                                </div>
                             </div>
-                        </div>
-                        <button type="submit" id="forgotBtn" class="btn btn-primary" style="width: 100%;">
-                            <span id="forgotBtnText"><i class="fa-solid fa-paper-plane"></i> Send Reset Link</span>
-                            <span id="forgotBtnSpinner" style="display: none;"><i class="fa-solid fa-spinner fa-spin"></i> Sending...</span>
-                        </button>
-                    </form>
-                </div>
+                            <button type="submit" id="forgotBtn" class="btn btn-primary" style="width: 100%;">
+                                <span id="forgotBtnText"><i class="fa-solid fa-paper-plane"></i> Send Reset Link</span>
+                                <span id="forgotBtnSpinner" style="display: none;"><i class="fa-solid fa-spinner fa-spin"></i> Sending...</span>
+                            </button>
+                        </form>
+                    </div>
 
-                <!-- Set New Password Form (shown on recovery redirect) -->
-                <div class="auth-form" id="resetFormContainer">
-                    <h2 class="form-title">Set New Password</h2>
-                    <p class="form-subtitle">Choose a strong new password for your FreshCart account.</p>
+                    <!-- Set New Password Form -->
+                    <div class="auth-form" id="resetFormContainer">
+                        <h2 class="form-title">Set New Password</h2>
+                        <p class="form-subtitle">Choose a strong new password for your FreshCart account.</p>
 
-                    <form id="resetForm" onsubmit="handleResetPasswordSubmit(event)">
-                        <div class="form-group">
-                            <label for="newPassword">New Password</label>
-                            <div class="input-icon-group">
-                                <i class="fa-solid fa-lock"></i>
-                                <input type="password" id="newPassword" class="form-control" placeholder="At least 6 characters" minlength="6" required>
+                        <form id="resetForm" onsubmit="handleResetPasswordSubmit(event)">
+                            <div class="form-group">
+                                <label for="newPassword">New Password</label>
+                                <div class="input-icon-group has-toggle">
+                                    <i class="fa-solid fa-lock"></i>
+                                    <input type="password" id="newPassword" class="form-control" placeholder="At least 6 characters" minlength="6" required>
+                                    <button type="button" class="pwd-toggle-btn" onclick="togglePwd('newPassword', this)" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+                                </div>
                             </div>
-                        </div>
-                        <div class="form-group" style="margin-bottom: 24px;">
-                            <label for="confirmNewPassword">Confirm New Password</label>
-                            <div class="input-icon-group">
-                                <i class="fa-solid fa-shield-halved"></i>
-                                <input type="password" id="confirmNewPassword" class="form-control" placeholder="Confirm new password" required>
+                            <div class="form-group" style="margin-bottom: 22px;">
+                                <label for="confirmNewPassword">Confirm New Password</label>
+                                <div class="input-icon-group has-toggle">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                    <input type="password" id="confirmNewPassword" class="form-control" placeholder="Confirm new password" required>
+                                    <button type="button" class="pwd-toggle-btn" onclick="togglePwd('confirmNewPassword', this)" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+                                </div>
                             </div>
-                        </div>
-                        <button type="submit" id="resetBtn" class="btn btn-primary" style="width: 100%;">
-                            <span id="resetBtnText"><i class="fa-solid fa-check"></i> Update Password</span>
-                            <span id="resetBtnSpinner" style="display: none;"><i class="fa-solid fa-spinner fa-spin"></i> Updating...</span>
-                        </button>
-                    </form>
+                            <button type="submit" id="resetBtn" class="btn btn-primary" style="width: 100%;">
+                                <span id="resetBtnText"><i class="fa-solid fa-check"></i> Update Password</span>
+                                <span id="resetBtnSpinner" style="display: none;"><i class="fa-solid fa-spinner fa-spin"></i> Updating...</span>
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -241,8 +453,15 @@
     <script>
         let isRecoveryMode = false;
 
+        function togglePwd(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const isHidden = inp.type === 'password';
+            inp.type = isHidden ? 'text' : 'password';
+            btn.innerHTML = `<i class="fa-regular fa-${isHidden ? 'eye-slash' : 'eye'}"></i>`;
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
-            // Detect password recovery callback from email link
             if (window.location.hash && window.location.hash.includes('type=recovery')) {
                 isRecoveryMode = true;
                 switchTab('reset');

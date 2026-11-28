@@ -131,9 +131,9 @@ const FOOTER_HTML = `
     <div class="container" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;width:100%;">
       <span>&copy; 2026 FreshCart E-commerce. All rights reserved. Made with <i class="fa-solid fa-heart" style="color:var(--primary);"></i> in Nepal.</span>
       <div class="footer-bottom-links">
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms of Service</a>
-        <a href="#">Refund Policy</a>
+        <a href="#" onclick="openPolicyModal('privacy'); return false;">Privacy Policy</a>
+        <a href="#" onclick="openPolicyModal('terms'); return false;">Terms of Service</a>
+        <a href="#" onclick="openPolicyModal('refund'); return false;">Refund Policy</a>
       </div>
     </div>
   </div>
@@ -654,3 +654,161 @@ function initScrollReveal() {
 
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 }
+
+
+/* ============================================================
+   TOASTS, QUICK VIEW, WISHLIST & POLICY MODALS
+   ============================================================ */
+window.showToast = function(message, type = 'success') {
+    let container = document.getElementById('fcToastContainer');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'fcToastContainer';
+        container.className = 'fc-toast-container';
+        document.body.appendChild(container);
+    }
+    const toast = document.createElement('div');
+    toast.className = `fc-toast ${type}`;
+    const icon = type === 'error' ? 'fa-circle-exclamation' : (type === 'info' ? 'fa-circle-info' : 'fa-circle-check');
+    const color = type === 'error' ? '#ef4444' : (type === 'info' ? '#3b82f6' : 'var(--primary)');
+    toast.innerHTML = `<i class="fa-solid ${icon}" style="color:${color};font-size:1.1rem;"></i><span>${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(20px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+    }, 3200);
+};
+
+window.toggleWishlist = function(productId, btn) {
+    let wishlist = JSON.parse(localStorage.getItem('freshcart_wishlist') || '[]');
+    const idx = wishlist.indexOf(productId);
+    let added = false;
+    if (idx >= 0) {
+        wishlist.splice(idx, 1);
+    } else {
+        wishlist.push(productId);
+        added = true;
+    }
+    localStorage.setItem('freshcart_wishlist', JSON.stringify(wishlist));
+    if (btn) {
+        btn.classList.toggle('wished', added);
+        btn.innerHTML = `<i class="fa-${added ? 'solid' : 'regular'} fa-heart"></i>`;
+    }
+    showToast(added ? 'Added to your wishlist!' : 'Removed from wishlist.', added ? 'success' : 'info');
+};
+
+window.openQuickView = function(productId) {
+    const list = (typeof products !== 'undefined' && Array.isArray(products)) ? products : [];
+    const item = list.find(p => p.id === productId);
+    if (!item) return;
+
+    let modal = document.getElementById('fcQuickViewModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'fcQuickViewModal';
+        modal.className = 'fc-modal-backdrop';
+        modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('active'); });
+        document.body.appendChild(modal);
+    }
+
+    const unitType = item.unit || 'kg';
+    const unitSuffix = (typeof unitSuffixes !== 'undefined') ? (unitSuffixes[unitType] || 'KG') : unitType.toUpperCase();
+    const isDecimal = ['kg', 'litre', 'darjan'].includes(unitType);
+    const step = isDecimal ? 0.5 : 1;
+    const defVal = isDecimal ? 0.5 : 1;
+
+    modal.innerHTML = `
+        <div class="fc-modal-card">
+            <button type="button" onclick="document.getElementById('fcQuickViewModal').classList.remove('active')" style="position:absolute;top:14px;right:14px;z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text-heading);cursor:pointer;display:flex;align-items:center;justify-content:center;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="qv-grid">
+                <div style="background:var(--surface-2);display:flex;align-items:center;justify-content:center;padding:24px;">
+                    <img src="${item.image}" alt="${item.name}" style="width:100%;max-height:280px;object-fit:cover;border-radius:var(--radius-lg);">
+                </div>
+                <div style="padding:28px;display:flex;flex-direction:column;justify-content:center;">
+                    <span class="badge badge-green" style="align-self:flex-start;margin-bottom:10px;text-transform:capitalize;">${item.category}</span>
+                    <h2 style="font-size:1.5rem;margin-bottom:8px;font-family:var(--font-heading);">${item.name}</h2>
+                    <div style="font-size:1.5rem;font-weight:800;color:var(--primary-dark);margin-bottom:12px;">
+                        Rs. ${parseFloat(item.price).toFixed(2)} <span style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">/ ${unitSuffix}</span>
+                    </div>
+                    <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:20px;line-height:1.6;">
+                        Farm-fresh ${item.name.toLowerCase()} sourced from trusted local Nepali farms & suppliers. Same-day delivery in Kathmandu Valley.
+                    </p>
+                    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+                        <button type="button" class="qty-btn" onclick="const i=document.getElementById('qvQtyInput');i.value=Math.max(0.1,Math.round((parseFloat(i.value)-${step})*100)/100);">−</button>
+                        <div class="qty-input-wrapper">
+                            <input type="number" id="qvQtyInput" value="${defVal}" min="0.1" step="${step}" class="qty-number-input">
+                            <span class="qty-unit-label">${unitSuffix}</span>
+                        </div>
+                        <button type="button" class="qty-btn" onclick="const i=document.getElementById('qvQtyInput');i.value=Math.round((parseFloat(i.value)+${step})*100)/100;">+</button>
+                    </div>
+                    <button type="button" class="btn btn-primary" style="width:100%;" onclick="addQuickViewToCart(${item.id})">
+                        <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    modal.classList.add('active');
+};
+
+window.addQuickViewToCart = function(productId) {
+    const list = (typeof products !== 'undefined' && Array.isArray(products)) ? products : [];
+    const product = list.find(p => p.id === productId);
+    if (!product) return;
+    const qty = parseFloat(document.getElementById('qvQtyInput')?.value) || 1;
+    let cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
+    const idx = cart.findIndex(i => i.id === productId);
+    if (idx >= 0) {
+        cart[idx].quantity = Math.round((cart[idx].quantity + qty) * 100) / 100;
+        cart[idx].unit = product.unit || 'kg';
+    } else {
+        cart.push({ ...product, quantity: qty, unit: product.unit || 'kg' });
+    }
+    localStorage.setItem('freshcart', JSON.stringify(cart));
+    updateGlobalCartCount();
+    document.getElementById('fcQuickViewModal')?.classList.remove('active');
+    showToast(`Added ${product.name} to cart!`, 'success');
+};
+
+window.openPolicyModal = function(type) {
+    const policies = {
+        privacy: {
+            title: 'Privacy Policy',
+            body: 'FreshCart Nepal respects your privacy. We collect only the details needed to deliver your groceries (name, email, phone, and delivery address) and send order updates via Brevo. We never sell your data to third parties.'
+        },
+        terms: {
+            title: 'Terms of Service',
+            body: 'Orders placed before 2:00 PM in Kathmandu Valley qualify for same-day delivery. Free delivery applies automatically on orders of Rs. 500 or above. First-order welcome coupons apply once per customer.'
+        },
+        refund: {
+            title: 'Refund & Return Policy',
+            body: 'If any fresh produce or grocery item arrives damaged or below quality standards, contact us at +977 98-0000-0000 or support@freshcart.com.np within 24 hours for an instant replacement or full refund.'
+        }
+    };
+    const p = policies[type] || policies.privacy;
+    let modal = document.getElementById('fcPolicyModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'fcPolicyModal';
+        modal.className = 'fc-modal-backdrop';
+        modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('active'); });
+        document.body.appendChild(modal);
+    }
+    modal.innerHTML = `
+        <div class="fc-modal-card" style="max-width:500px;padding:28px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <h2 style="font-size:1.3rem;font-family:var(--font-heading);">${p.title}</h2>
+                <button type="button" onclick="document.getElementById('fcPolicyModal').classList.remove('active')" style="width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--surface-2);cursor:pointer;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p style="font-size:0.92rem;color:var(--text-body);line-height:1.7;margin-bottom:20px;">${p.body}</p>
+            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('fcPolicyModal').classList.remove('active')">Got It</button>
+        </div>
+    `;
+    modal.classList.add('active');
+};

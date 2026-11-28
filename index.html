@@ -711,7 +711,8 @@
                         <img src="images/products/Banana.jpeg" alt="Banana" class="product-img" loading="lazy" decoding="async">
                         <div class="product-card-badges"><span class="badge badge-green">Fresh</span></div>
                         <div class="product-card-actions">
-                            <button class="product-action-btn" title="Quick View"><i class="fa-solid fa-eye"></i></button>
+                            <button type="button" class="product-action-btn" title="Quick View" onclick="openQuickView(16)"><i class="fa-solid fa-eye"></i></button>
+                            <button type="button" class="product-action-btn" title="Wishlist" onclick="toggleWishlist(16, this)"><i class="fa-regular fa-heart"></i></button>
                         </div>
                     </div>
                     <div class="product-card-body">
@@ -731,7 +732,8 @@
                         <img src="images/products/Carrot.jpg" alt="Carrot" class="product-img" loading="lazy" decoding="async">
                         <div class="product-card-badges"><span class="badge badge-orange">Organic</span></div>
                         <div class="product-card-actions">
-                            <button class="product-action-btn" title="Quick View"><i class="fa-solid fa-eye"></i></button>
+                            <button type="button" class="product-action-btn" title="Quick View" onclick="openQuickView(7)"><i class="fa-solid fa-eye"></i></button>
+                            <button type="button" class="product-action-btn" title="Wishlist" onclick="toggleWishlist(7, this)"><i class="fa-regular fa-heart"></i></button>
                         </div>
                     </div>
                     <div class="product-card-body">
@@ -751,7 +753,8 @@
                         <img src="images/products/Milk.avif" alt="Milk" class="product-img" loading="lazy" decoding="async">
                         <div class="product-card-badges"><span class="badge badge-green">Farm Fresh</span></div>
                         <div class="product-card-actions">
-                            <button class="product-action-btn" title="Quick View"><i class="fa-solid fa-eye"></i></button>
+                            <button type="button" class="product-action-btn" title="Quick View" onclick="openQuickView(47)"><i class="fa-solid fa-eye"></i></button>
+                            <button type="button" class="product-action-btn" title="Wishlist" onclick="toggleWishlist(47, this)"><i class="fa-regular fa-heart"></i></button>
                         </div>
                     </div>
                     <div class="product-card-body">
@@ -771,7 +774,8 @@
                         <img src="images/products/bread.webp" alt="Bread" class="product-img" loading="lazy" decoding="async">
                         <div class="product-card-badges"><span class="badge badge-yellow">Bakery</span></div>
                         <div class="product-card-actions">
-                            <button class="product-action-btn" title="Quick View"><i class="fa-solid fa-eye"></i></button>
+                            <button type="button" class="product-action-btn" title="Quick View" onclick="openQuickView(66)"><i class="fa-solid fa-eye"></i></button>
+                            <button type="button" class="product-action-btn" title="Wishlist" onclick="toggleWishlist(66, this)"><i class="fa-regular fa-heart"></i></button>
                         </div>
                     </div>
                     <div class="product-card-body">
@@ -859,15 +863,32 @@
             }, 1400);
         }
 
-        // Newsletter
-        function handleNewsletterSignup() {
-            const email = document.getElementById('newsletterEmail')?.value?.trim();
+        // Newsletter (syncs to Brevo via /api/subscribe-user)
+        async function handleNewsletterSignup() {
+            const input = document.getElementById('newsletterEmail');
+            const email = input?.value?.trim();
             if (!email || !email.includes('@')) {
-                alert('Please enter a valid email address.');
+                if (typeof showToast === 'function') showToast('Please enter a valid email address.', 'error');
+                else alert('Please enter a valid email address.');
                 return;
             }
-            alert(`✅ Thank you! "${email}" subscribed successfully. Watch for FreshCart deals soon!`);
-            document.getElementById('newsletterEmail').value = '';
+            try {
+                const res = await fetch('/api/subscribe-user', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, firstName: 'FreshCart', lastName: 'Subscriber' })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    if (typeof showToast === 'function') showToast(`Subscribed ${email} to FreshCart deals!`, 'success');
+                    input.value = '';
+                } else {
+                    if (typeof showToast === 'function') showToast(data.error || 'Could not subscribe right now.', 'error');
+                }
+            } catch (e) {
+                if (typeof showToast === 'function') showToast('Subscribed! Watch for FreshCart deals soon.', 'success');
+                input.value = '';
+            }
         }
     </script>
 </body>

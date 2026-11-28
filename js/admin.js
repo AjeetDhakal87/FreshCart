@@ -288,6 +288,7 @@ window.switchView = function(view, element) {
             dashboard: 'Dashboard Overview',
             products: 'Manage Store Catalog',
             orders: 'Manage Customer Orders',
+            accounting: 'Accounting & Financial Ledger',
             users: 'Manage Customers & Roles'
         };
         viewTitle.textContent = titles[view] || 'Admin Dashboard';
@@ -307,6 +308,8 @@ async function renderActiveView() {
         renderProductsView(container);
     } else if (activeView === 'orders') {
         renderOrdersView(container);
+    } else if (activeView === 'accounting') {
+        renderAccountingView(container);
     } else if (activeView === 'users') {
         renderUsersView(container);
     }
@@ -813,6 +816,9 @@ function renderOrdersView(container) {
                                                 </select>
                                                 <button class="btn btn-outline btn-sm" onclick="viewOrderHistory(${order.id})" title="View Complete Status Audit Trail" style="padding: 5px 10px; white-space: nowrap;">
                                                     <i class="fa-solid fa-clock-rotate-left"></i> Timeline
+                                                </button>
+                                                <button class="btn btn-outline btn-sm" onclick="printAdminInvoice(${order.id})" title="Print Tax Invoice" style="padding: 5px 10px; white-space: nowrap;">
+                                                    <i class="fa-solid fa-print"></i> Invoice
                                                 </button>
                                             </div>
                                             ${(order.status === 'Delivered' && adminProfile && adminProfile.role === 'admin') ? `
@@ -1617,3 +1623,231 @@ window.addEventListener('beforeunload', () => {
         clearInterval(notifPollingInterval);
     }
 });
+
+
+// ----------------- ACCOUNTING & FINANCIAL LEDGER -----------------
+function parseOrderDiscount(order) {
+    if (order.discount_amount) return parseFloat(order.discount_amount) || 0;
+    const addr = order.shipping_address || '';
+    const m = addr.match(/\[Coupon Applied:[^\]]*-Rs\.\s*([0-9.]+)\]/i);
+    return m ? parseFloat(m[1]) || 0 : 0;
+}
+
+function renderAccountingView(container) {
+    const activeOrders = allOrders.filter(o => o.status !== 'Cancelled');
+    const cancelledOrders = allOrders.filter(o => o.status === 'Cancelled');
+
+    let grossSubtotal = 0;
+    let totalDiscounts = 0;
+    let totalDelivery = 0;
+    let netTotal = 0;
+    let collectedCash = 0;
+    let codReceivable = 0;
+    let cancelledTotal = 0;
+    let codTotal = 0;
+    let esewaTotal = 0;
+
+    activeOrders.forEach(o => {
+        const sub = parseFloat(o.subtotal || o.total || 0);
+        const del = parseFloat(o.delivery_fee || 0);
+        const disc = parseOrderDiscount(o);
+        const tot = parseFloat(o.total || 0);
+        grossSubtotal += sub;
+        totalDiscounts += disc;
+        totalDelivery += del;
+        netTotal += tot;
+
+        const isPaid = o.payment_status === 'Paid' || o.status === 'Delivered';
+        if (isPaid) collectedCash += tot;
+        else codReceivable += tot;
+
+        if ((o.payment_method || '').toLowerCase() === 'esewa') esewaTotal += tot;
+        else codTotal += tot;
+    });
+
+    cancelledOrders.forEach(o => { cancelledTotal += parseFloat(o.total || 0); });
+    const estimatedVat = netTotal - (netTotal / 1.13);
+
+    container.innerHTML = `
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-info">
+                    <h3>Net Revenue (Active)</h3>
+                    <div class="metric-value">Rs. ${netTotal.toFixed(2)}</div>
+                </div>
+                <div class="metric-icon bg-green-light"><i class="fa-solid fa-sack-dollar"></i></div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-info">
+                    <h3>Collected (Paid/Deliv.)</h3>
+                    <div class="metric-value" style="color:#16a34a;">Rs. ${collectedCash.toFixed(2)}</div>
+                </div>
+                <div class="metric-icon bg-blue-light"><i class="fa-solid fa-circle-check"></i></div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-info">
+                    <h3>COD Receivable</h3>
+                    <div class="metric-value" style="color:#d97706;">Rs. ${codReceivable.toFixed(2)}</div>
+                </div>
+                <div class="metric-icon bg-orange-light"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-info">
+                    <h3>Coupon Discounts</h3>
+                    <div class="metric-value" style="color:#dc2626;">-Rs. ${totalDiscounts.toFixed(2)}</div>
+                </div>
+                <div class="metric-icon bg-purple-light"><i class="fa-solid fa-ticket"></i></div>
+            </div>
+        </div>
+
+        <div class="panel" style="margin-top: 20px;">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title"><i class="fa-solid fa-file-invoice-dollar"></i> Financial Summary & Bookkeeping</h2>
+                    <p style="font-size:0.85rem;color:var(--text-light);margin-top:4px;">Breakdown across ${activeOrders.length} active orders and ${cancelledOrders.length} cancelled orders</p>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="exportAccountingCSV()">
+                    <i class="fa-solid fa-file-csv"></i> Export CSV Ledger
+                </button>
+            </div>
+            <div class="aging-summary-grid">
+                <div class="aging-card">
+                    <div class="aging-card-title">Gross Item Sales</div>
+                    <div class="aging-card-count" style="font-size:1.35rem;">Rs. ${grossSubtotal.toFixed(2)}</div>
+                    <div class="aging-card-sub">Before discounts & delivery</div>
+                </div>
+                <div class="aging-card">
+                    <div class="aging-card-title">Delivery Fees</div>
+                    <div class="aging-card-count" style="font-size:1.35rem;">Rs. ${totalDelivery.toFixed(2)}</div>
+                    <div class="aging-card-sub">Orders under Rs. 500</div>
+                </div>
+                <div class="aging-card">
+                    <div class="aging-card-title">Est. 13% VAT Portion</div>
+                    <div class="aging-card-count" style="font-size:1.35rem;">Rs. ${estimatedVat.toFixed(2)}</div>
+                    <div class="aging-card-sub">Tax-inclusive estimate</div>
+                </div>
+                <div class="aging-card">
+                    <div class="aging-card-title">COD vs eSewa</div>
+                    <div class="aging-card-count" style="font-size:1.1rem;">Rs. ${codTotal.toFixed(0)} / Rs. ${esewaTotal.toFixed(0)}</div>
+                    <div class="aging-card-sub">COD / Digital split</div>
+                </div>
+                <div class="aging-card">
+                    <div class="aging-card-title" style="color:#dc2626;">Cancelled Value</div>
+                    <div class="aging-card-count" style="font-size:1.35rem;color:#dc2626;">Rs. ${cancelledTotal.toFixed(2)}</div>
+                    <div class="aging-card-sub">Excluded from net revenue</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel" style="margin-top: 20px;">
+            <div class="panel-header">
+                <h2 class="panel-title"><i class="fa-solid fa-book"></i> Order Ledger</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Subtotal</th>
+                            <th>Discount</th>
+                            <th>Delivery</th>
+                            <th>Net Total</th>
+                            <th>Payment</th>
+                            <th style="text-align:right;">Invoice</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${allOrders.map(o => {
+                            const disc = parseOrderDiscount(o);
+                            const dateStr = new Date(o.created_at).toLocaleDateString('en-CA');
+                            return `
+                                <tr>
+                                    <td style="font-weight:700;">FC-${o.id}</td>
+                                    <td>${dateStr}</td>
+                                    <td>${o.full_name || 'Customer'}</td>
+                                    <td>Rs. ${parseFloat(o.subtotal || o.total || 0).toFixed(2)}</td>
+                                    <td style="color:#dc2626;">${disc > 0 ? '-Rs. ' + disc.toFixed(2) : '—'}</td>
+                                    <td>Rs. ${parseFloat(o.delivery_fee || 0).toFixed(2)}</td>
+                                    <td style="font-weight:800;color:var(--primary-color);">Rs. ${parseFloat(o.total || 0).toFixed(2)}</td>
+                                    <td>
+                                        <span class="badge ${o.payment_status === 'Paid' ? 'badge-delivered' : 'badge-pending'}">${o.payment_status || 'Pending'}</span>
+                                        <small style="display:block;color:var(--text-light);">${o.payment_method || 'COD'}</small>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <button class="btn btn-outline btn-sm" onclick="printAdminInvoice(${o.id})" style="padding:5px 10px;">
+                                            <i class="fa-solid fa-print"></i> Print
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+window.exportAccountingCSV = function() {
+    const headers = ['Order ID', 'Date', 'Customer', 'Phone', 'Status', 'Payment Method', 'Payment Status', 'Subtotal', 'Discount', 'Delivery Fee', 'Net Total'];
+    const rows = allOrders.map(o => [
+        `FC-${o.id}`,
+        new Date(o.created_at).toISOString(),
+        `"${(o.full_name || '').replace(/"/g, '""')}"`,
+        `"${(o.phone || '').replace(/"/g, '""')}"`,
+        o.status || 'Pending',
+        o.payment_method || 'COD',
+        o.payment_status || 'Pending',
+        parseFloat(o.subtotal || o.total || 0).toFixed(2),
+        parseOrderDiscount(o).toFixed(2),
+        parseFloat(o.delivery_fee || 0).toFixed(2),
+        parseFloat(o.total || 0).toFixed(2)
+    ]);
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `freshcart-ledger-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Accounting CSV exported!', 'success');
+};
+
+window.printAdminInvoice = function(orderId) {
+    const order = allOrders.find(o => o.id === orderId);
+    if (!order) return;
+    const disc = parseOrderDiscount(order);
+    const rows = (order.items || []).map(i => `
+        <tr>
+            <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${i.name}</td>
+            <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:center;">${i.quantity} ${i.unit || 'kg'}</td>
+            <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;">Rs. ${(parseFloat(i.price || 0) * (i.quantity || 1)).toFixed(2)}</td>
+        </tr>
+    `).join('');
+    const w = window.open('', '_blank', 'width=760,height=840');
+    w.document.write(`
+        <!DOCTYPE html><html><head><title>Tax Invoice #FC-${order.id}</title></head>
+        <body style="font-family:Inter,Arial,sans-serif;padding:40px;color:#0D1F13;">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #60BB46;padding-bottom:16px;margin-bottom:24px;">
+                <div><h1 style="margin:0;color:#60BB46;">FreshCart Nepal</h1><p style="margin:4px 0 0;font-size:12px;color:#555;">Thamel, Kathmandu • +977 98-0000-0000</p></div>
+                <div style="text-align:right;"><strong>INVOICE</strong><br><span>#FC-${order.id}</span><br><span style="font-size:12px;color:#666;">${new Date(order.created_at).toLocaleString()}</span></div>
+            </div>
+            <p><strong>Billed To:</strong> ${order.full_name || 'Customer'}<br><strong>Phone:</strong> ${order.phone || 'N/A'}<br><strong>Shipping Address:</strong> ${order.shipping_address || 'N/A'}<br><strong>Payment:</strong> ${order.payment_method || 'COD'} — ${order.payment_status || 'Pending'}</p>
+            <table style="width:100%;border-collapse:collapse;margin:20px 0;">
+                <thead><tr style="background:#f3f7f4;"><th style="padding:10px;text-align:left;">Item</th><th style="padding:10px;text-align:center;">Qty</th><th style="padding:10px;text-align:right;">Line Total</th></tr></thead>
+                <tbody>${rows}</tbody>
+            </table>
+            <div style="text-align:right;font-size:14px;line-height:1.8;">
+                <div>Subtotal: <strong>Rs. ${parseFloat(order.subtotal || order.total).toFixed(2)}</strong></div>
+                ${disc > 0 ? `<div style="color:#dc2626;">Discount: <strong>-Rs. ${disc.toFixed(2)}</strong></div>` : ''}
+                <div>Delivery Fee: <strong>Rs. ${parseFloat(order.delivery_fee || 0).toFixed(2)}</strong></div>
+                <div style="font-size:19px;color:#60BB46;margin-top:8px;">Net Total: <strong>Rs. ${parseFloat(order.total).toFixed(2)}</strong></div>
+            </div>
+            <script>window.onload=function(){window.print();}</script>
+        </body></html>
+    `);
+    w.document.close();
+};
