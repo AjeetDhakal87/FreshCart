@@ -70,7 +70,7 @@
 </head>
 <body>
     <div class="top-bar">
-        🚚 <strong>Free Delivery</strong> on orders above Rs. 500 &nbsp;|&nbsp; 🌿 100% Fresh & Organic
+        🚚 <strong>Free Delivery</strong> above Rs. 500 <span class="top-bar-extra">&nbsp;|&nbsp; 🌿 100% Fresh & Organic</span>
     </div>
     <nav class="navbar document-navbar"></nav>
 
@@ -88,8 +88,11 @@
 
         <div class="cart-container">
             <div class="cart-items-panel">
-                <div class="cart-items-header">
-                    <i class="fa-solid fa-cart-shopping" style="color: var(--primary);"></i> Cart Items
+                <div class="cart-items-header" style="justify-content: space-between;">
+                    <span><i class="fa-solid fa-cart-shopping" style="color: var(--primary);"></i> Cart Items <span id="cartItemCountBadge" class="badge badge-green" style="margin-left:6px;">0</span></span>
+                    <button type="button" id="clearCartBtn" onclick="clearFullCart()" class="btn btn-ghost btn-sm" style="padding: 6px 12px; font-size: 0.78rem; display: none;">
+                        <i class="fa-solid fa-trash-can"></i> Clear Cart
+                    </button>
                 </div>
                 <div class="cart-items-body" id="cartItemsContainer">
                     <!-- Injected via JS -->
@@ -101,6 +104,7 @@
                     <i class="fa-solid fa-receipt" style="color: var(--primary);"></i> Order Summary
                 </div>
                 <div class="cart-summary-body">
+                    <div id="cartDeliveryProgress" style="display:none;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:18px;font-size:0.84rem;"></div>
                     <div class="summary-row">
                         <span>Subtotal</span>
                         <span id="subtotalAmount">Rs. 0.00</span>

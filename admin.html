@@ -787,40 +787,127 @@
         }
 
         /* Responsive */
+        .admin-mobile-menu-btn {
+            display: none;
+            background: var(--surface-2);
+            border: 1.5px solid var(--border);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-heading);
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+        .admin-sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(3px);
+            z-index: 95;
+        }
+        .admin-sidebar-backdrop.active { display: block; }
+        .admin-mobile-tabs {
+            display: none;
+        }
+        [data-theme='dark'] .aging-card.has-warning {
+            background: rgba(225, 29, 72, 0.12);
+            border-color: rgba(225, 29, 72, 0.4);
+        }
+
         @media(max-width: 992px) {
-            .admin-sidebar {
-                width: 70px;
+            .admin-mobile-menu-btn {
+                display: inline-flex;
             }
-            .admin-sidebar .sidebar-brand span, 
-            .admin-sidebar .menu-item span,
-            .admin-sidebar .sidebar-footer button span {
-                display: none;
+            .admin-sidebar {
+                left: -270px;
+                width: 260px;
+                z-index: 150;
+                box-shadow: 10px 0 30px rgba(0,0,0,0.25);
+            }
+            .admin-sidebar.open {
+                left: 0;
             }
             .admin-main {
-                margin-left: 70px;
-                width: calc(100% - 70px);
-                padding: 20px;
-            }
-            .sidebar-brand, .menu-item {
-                justify-content: center;
+                margin-left: 0;
+                width: 100%;
+                padding: 16px 16px 84px;
+                gap: 20px;
             }
             .notif-panel {
-                width: 320px;
-                right: -50px;
+                width: 310px;
+                right: -40px;
             }
+            .admin-mobile-tabs {
+                display: flex;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 62px;
+                background: var(--card-bg);
+                border-top: 1px solid var(--border-color);
+                box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+                z-index: 120;
+                justify-content: space-around;
+                align-items: center;
+                padding: 0 6px;
+            }
+            .admin-mobile-tab {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 3px;
+                font-size: 0.68rem;
+                font-weight: 700;
+                color: var(--text-muted);
+                background: none;
+                border: none;
+                cursor: pointer;
+                padding: 6px 4px;
+            }
+            .admin-mobile-tab i { font-size: 1.1rem; }
+            .admin-mobile-tab.active { color: var(--primary-color); }
         }
         @media(max-width: 768px) {
             .admin-header {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 15px;
+                padding: 14px 16px;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+            .header-title h1 {
+                font-size: 1.25rem;
             }
             .metrics-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+            .metric-card {
+                padding: 16px;
+            }
+            .metric-value {
+                font-size: 1.45rem;
+            }
+            .metric-icon {
+                width: 42px;
+                height: 42px;
+                font-size: 1.3rem;
+            }
+            .panel {
+                padding: 18px 14px;
             }
             .notif-panel {
-                width: 300px;
-                right: -80px;
+                width: calc(100vw - 24px);
+                right: -55px;
+            }
+        }
+        @media(max-width: 420px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -834,8 +921,11 @@
         <p style="color: #888;" id="overlayStatus">Checking authorization session...</p>
     </div>
 
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop" onclick="toggleAdminSidebar(false)"></div>
+
     <!-- Sidebar -->
-    <aside class="admin-sidebar">
+    <aside class="admin-sidebar" id="adminSidebar">
         <div class="sidebar-brand">
             <i class="fa-solid fa-leaf"></i> <span>FreshCart Admin</span>
         </div>
@@ -864,7 +954,10 @@
     <main class="admin-main">
         <!-- Top Header -->
         <header class="admin-header">
-            <div class="header-title">
+            <div class="header-title" style="display:flex;align-items:center;gap:12px;">
+                <button type="button" class="admin-mobile-menu-btn" onclick="toggleAdminSidebar()" aria-label="Toggle Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
                 <h1 id="viewTitle">Dashboard Overview</h1>
             </div>
             <div class="header-user">
@@ -985,9 +1078,63 @@
         <span id="toastMessage">Changes saved!</span>
     </div>
 
+    <!-- Mobile Bottom Admin Tabs -->
+    <nav class="admin-mobile-tabs" aria-label="Admin Mobile Navigation">
+        <button type="button" class="admin-mobile-tab active" data-view="dashboard" onclick="mobileAdminSwitch('dashboard', this)">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span>Dashboard</span>
+        </button>
+        <button type="button" class="admin-mobile-tab" data-view="products" onclick="mobileAdminSwitch('products', this)">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>Products</span>
+        </button>
+        <button type="button" class="admin-mobile-tab" data-view="orders" onclick="mobileAdminSwitch('orders', this)">
+            <i class="fa-solid fa-truck-ramp-box"></i>
+            <span>Orders</span>
+        </button>
+        <button type="button" class="admin-mobile-tab" data-view="users" onclick="mobileAdminSwitch('users', this)">
+            <i class="fa-solid fa-users"></i>
+            <span>Customers</span>
+        </button>
+    </nav>
+
     <!-- Script loading -->
     <script src="js/products.js"></script>
     <script src="js/main.js"></script> <!-- Will automatically load js/supabase.js and handle themes -->
     <script src="js/admin.js"></script>
+    <script>
+        function toggleAdminSidebar(forceState) {
+            const sidebar = document.getElementById('adminSidebar');
+            const backdrop = document.getElementById('adminSidebarBackdrop');
+            if (!sidebar) return;
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('open');
+            sidebar.classList.toggle('open', shouldOpen);
+            if (backdrop) backdrop.classList.toggle('active', shouldOpen);
+        }
+
+        function mobileAdminSwitch(viewName, btn) {
+            document.querySelectorAll('.admin-mobile-tab').forEach(t => t.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            const desktopMenuItem = document.querySelector(`.admin-sidebar .menu-item[onclick*="'${viewName}'"]`);
+            if (typeof switchView === 'function') {
+                switchView(viewName, desktopMenuItem);
+            }
+            toggleAdminSidebar(false);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.admin-sidebar .menu-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    if (window.innerWidth <= 992) toggleAdminSidebar(false);
+                    const match = (item.getAttribute('onclick') || '').match(/'([^']+)'/);
+                    if (match) {
+                        document.querySelectorAll('.admin-mobile-tab').forEach(t => {
+                            t.classList.toggle('active', t.dataset.view === match[1]);
+                        });
+                    }
+                });
+            });
+        });
+    </script>
 </body>
 </html>

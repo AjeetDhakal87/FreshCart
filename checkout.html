@@ -460,7 +460,7 @@
 <body>
 
     <div class="top-bar">
-        🚚 <strong>Free Delivery</strong> on orders above Rs. 500 &nbsp;|&nbsp; 🔒 100% Secure Checkout
+        🚚 <strong>Free Delivery</strong> above Rs. 500 <span class="top-bar-extra">&nbsp;|&nbsp; 🔒 100% Secure Checkout</span>
     </div>
     <nav class="navbar document-navbar"></nav>
 
@@ -999,11 +999,11 @@
                 if (discountRow) discountRow.style.display = 'none';
             }
 
-            const deliveryFee = subtotal > 0 ? 50 : 0;
+            const deliveryFee = subtotal >= 500 ? 0 : (subtotal > 0 ? 50 : 0);
             const finalTotal = Math.max(0, subtotal - discountAmount + deliveryFee);
             
             subtotalEl.textContent = `Rs. ${subtotal.toFixed(2)}`;
-            deliveryEl.textContent = `Rs. ${deliveryFee.toFixed(2)}`;
+            deliveryEl.innerHTML = deliveryFee === 0 ? '<strong style="color:var(--primary);">FREE</strong>' : `Rs. ${deliveryFee.toFixed(2)}`;
             totalEl.textContent = `Rs. ${finalTotal.toFixed(2)}`;
         }
 
@@ -1109,7 +1109,7 @@
             const cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
             let subtotal = 0;
             cart.forEach(item => subtotal += item.price * item.quantity);
-            const deliveryFee = subtotal > 0 ? 50 : 0;
+            const deliveryFee = subtotal >= 500 ? 0 : (subtotal > 0 ? 50 : 0);
             let discountAmount = 0;
             if (appliedCoupon && subtotal > 0) {
                 discountAmount = subtotal * (appliedCoupon.discountPercent / 100);

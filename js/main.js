@@ -26,9 +26,15 @@ const NAVBAR_HTML = `
         </div>
 
         <nav class="nav-links" id="navLinks">
+          <div class="nav-search mobile-nav-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="mobileNavSearchInput" placeholder="Search fresh groceries…" autocomplete="off">
+            <button class="nav-search-btn" onclick="handleMobileNavSearch()">Go</button>
+          </div>
           <a href="index.html"><i class="fa-solid fa-house"></i> Home</a>
           <a href="products.html"><i class="fa-solid fa-store"></i> Products</a>
           <a href="cart.html"><i class="fa-solid fa-cart-arrow-down"></i> Cart</a>
+          <a href="orders.html"><i class="fa-solid fa-box"></i> My Orders</a>
         </nav>
 
         <div class="nav-icons">
@@ -157,6 +163,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (e.key === 'Enter') handleNavSearch();
         });
     }
+    const mobileNavInput = document.getElementById('mobileNavSearchInput');
+    if (mobileNavInput) {
+        mobileNavInput.addEventListener('keypress', e => {
+            if (e.key === 'Enter') handleMobileNavSearch();
+        });
+    }
+
+    // Mobile Bottom Navigation Bar (storefront pages only)
+    initMobileBottomNav();
 
     // Scroll-shrink navbar
     window.addEventListener('scroll', () => {
@@ -186,6 +201,51 @@ function handleNavSearch() {
     if (!input) return;
     const q = input.value.trim();
     window.location.href = q ? `products.html?search=${encodeURIComponent(q)}` : 'products.html';
+}
+
+function handleMobileNavSearch() {
+    const input = document.getElementById('mobileNavSearchInput');
+    if (!input) return;
+    const q = input.value.trim();
+    window.location.href = q ? `products.html?search=${encodeURIComponent(q)}` : 'products.html';
+}
+
+function initMobileBottomNav() {
+    if (document.querySelector('.admin-sidebar') || document.getElementById('mobileBottomNav')) return;
+    const page = window.location.pathname.split('/').pop() || 'index.html';
+    const isHome = page === '' || page === 'index.html';
+    const isShop = page.includes('products');
+    const isCart = page.includes('cart');
+    const isOrders = page.includes('orders');
+    const isLogin = page.includes('login');
+
+    const bottomNavHTML = `
+        <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile Navigation">
+            <a href="index.html" class="mobile-bottom-item ${isHome ? 'active' : ''}">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </a>
+            <a href="products.html" class="mobile-bottom-item ${isShop ? 'active' : ''}">
+                <i class="fa-solid fa-store"></i>
+                <span>Shop</span>
+            </a>
+            <a href="cart.html" class="mobile-bottom-item ${isCart ? 'active' : ''}">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span class="mobile-bottom-badge" id="mobileBottomCartCount" style="display:none;">0</span>
+                <span>Cart</span>
+            </a>
+            <a href="orders.html" class="mobile-bottom-item ${isOrders ? 'active' : ''}">
+                <i class="fa-solid fa-box"></i>
+                <span>Orders</span>
+            </a>
+            <a href="login.html" class="mobile-bottom-item ${isLogin ? 'active' : ''}" id="mobileBottomAccountLink">
+                <i class="fa-regular fa-user"></i>
+                <span>Account</span>
+            </a>
+        </nav>
+    `;
+    document.body.insertAdjacentHTML('beforeend', bottomNavHTML);
+    document.body.classList.add('has-bottom-nav');
 }
 
 // Auth changed listener
@@ -375,21 +435,25 @@ window.checkoutCheck = function(e) {
    CART COUNT
    ============================================================ */
 function updateGlobalCartCount() {
-    const cartCountEl   = document.getElementById('globalCartCount');
-    const floatingCount = document.getElementById('floatingCartCount');
-    if (cartCountEl || floatingCount) {
+    const cartCountEl      = document.getElementById('globalCartCount');
+    const floatingCount    = document.getElementById('floatingCartCount');
+    const mobileBottomBadge = document.getElementById('mobileBottomCartCount');
+    if (cartCountEl || floatingCount || mobileBottomBadge) {
         const cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
-        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-        if (cartCountEl)   cartCountEl.textContent   = totalItems > 99 ? '99+' : totalItems;
-        if (floatingCount) floatingCount.textContent = totalItems;
+        const totalItems = Math.round(cart.reduce((sum, item) => sum + item.quantity, 0) * 100) / 100;
+        const badgeText = totalItems > 99 ? '99+' : totalItems;
+        if (cartCountEl) {
+            cartCountEl.textContent = badgeText;
+            cartCountEl.style.display = totalItems > 0 ? '' : 'none';
+        }
+        if (floatingCount) floatingCount.textContent = badgeText;
+        if (mobileBottomBadge) {
+            mobileBottomBadge.textContent = badgeText;
+            mobileBottomBadge.style.display = totalItems > 0 ? '' : 'none';
+        }
 
         const floatingBtn = document.getElementById('floatingCartBtn');
         if (floatingBtn) floatingBtn.style.display = totalItems > 0 ? 'flex' : 'none';
-
-        // Update count color
-        if (cartCountEl) {
-            cartCountEl.style.display = totalItems > 0 ? '' : 'none';
-        }
     }
 }
 
@@ -457,7 +521,7 @@ window.renderSidebarCart = function() {
         container.innerHTML = `
             <div style="text-align:center;padding:50px 20px;color:var(--text-muted);">
                 <i class="fa-solid fa-cart-shopping" style="font-size:3rem;margin-bottom:16px;color:var(--border);display:block;"></i>
-                <p style="font-weight:600;color:var(--text-heading);margin-bottom:8px;">Your cart is empty</p>
+                <p style="font-weight:700;color:var(--text-heading);margin-bottom:8px;">Your cart is empty</p>
                 <p style="font-size:0.85rem;">Add some fresh products to get started!</p>
             </div>`;
         footerEl.innerHTML = `
@@ -480,6 +544,7 @@ window.renderSidebarCart = function() {
             <img src="${item.image}" alt="${item.name}">
             <div class="cart-item-details">
                 <div class="cart-item-title">${item.name}</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Rs. ${parseFloat(item.price).toFixed(2)} / ${unitSuffix}</div>
                 <div class="cart-item-price">Rs. ${(item.price * item.quantity).toFixed(2)}</div>
                 <div class="cart-qty-controls">
                     <button class="qty-btn" onclick="updateSidebarCartQty(${item.id}, -1)">−</button>
@@ -488,26 +553,52 @@ window.renderSidebarCart = function() {
                         <span class="qty-unit-label">${unitSuffix}</span>
                     </div>
                     <button class="qty-btn" onclick="updateSidebarCartQty(${item.id}, 1)">+</button>
-                    <button class="remove-item" onclick="removeSidebarCartItem(${item.id})"><i class="fa-solid fa-trash-can"></i></button>
+                    <button class="remove-item" title="Remove item" onclick="removeSidebarCartItem(${item.id})"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             </div>
         `;
         container.appendChild(div);
     });
 
-    const deliveryFee = total > 0 ? 50 : 0;
+    const freeThreshold = 500;
+    const remainingForFree = Math.max(0, freeThreshold - total);
+    const progressPct = Math.min(100, Math.round((total / freeThreshold) * 100));
+    const deliveryFee = total >= freeThreshold ? 0 : (total > 0 ? 50 : 0);
     const finalTotal  = total + deliveryFee;
 
+    const progressBanner = `
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 12px;margin-bottom:12px;font-size:0.8rem;">
+            ${remainingForFree > 0
+                ? `🚚 Add <strong>Rs. ${remainingForFree.toFixed(0)}</strong> more for <strong>FREE Delivery</strong>`
+                : `🎉 You unlocked <strong>FREE Delivery!</strong>`}
+            <div class="cart-delivery-track"><div class="cart-delivery-fill" style="width:${progressPct}%;"></div></div>
+        </div>
+    `;
+
     footerEl.innerHTML = `
+        ${progressBanner}
         <div class="bill-summary">
-            <div class="bill-row"><span>Subtotal</span><span>Rs. ${total.toFixed(2)}</span></div>
-            <div class="bill-row"><span>Delivery Fee</span><span>Rs. ${deliveryFee.toFixed(2)}</span></div>
+            <div class="bill-row"><span>Subtotal (${cart.length} item${cart.length !== 1 ? 's' : ''})</span><span>Rs. ${total.toFixed(2)}</span></div>
+            <div class="bill-row"><span>Delivery Fee</span><span>${deliveryFee === 0 ? '<strong style="color:var(--primary);">FREE</strong>' : 'Rs. ' + deliveryFee.toFixed(2)}</span></div>
             <div class="bill-total-row"><span>Total</span><span>Rs. ${finalTotal.toFixed(2)}</span></div>
         </div>
-        <button class="btn btn-primary" style="width:100%;" onclick="if(checkoutCheck(event)) window.location.href='checkout.html'">
-            <i class="fa-solid fa-lock"></i> Proceed to Checkout
-        </button>
+        <div style="display:flex;gap:8px;">
+            <button class="btn btn-ghost btn-sm" onclick="clearSidebarCart()" title="Clear Cart" style="padding:12px 14px;border-radius:var(--radius-full);">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+            <button class="btn btn-primary" style="flex:1;" onclick="if(checkoutCheck(event)) window.location.href='checkout.html'">
+                <i class="fa-solid fa-lock"></i> Checkout
+            </button>
+        </div>
     `;
+};
+
+window.clearSidebarCart = function() {
+    if (!confirm('Clear all items from your cart?')) return;
+    localStorage.setItem('freshcart', '[]');
+    renderSidebarCart();
+    updateGlobalCartCount();
+    if (typeof renderCart === 'function') renderCart();
 };
 
 window.updateSidebarCartQty = function(id, direction) {
