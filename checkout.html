@@ -1195,17 +1195,32 @@
                                 });
                             }
 
-                            // Send confirmation email via Brevo
+                            // Send confirmation email via Brevo + Admin Alert + Contact Sync
+                            const orderId = data && data[0] ? data[0].id : null;
+                            const userEmail = session.user ? session.user.email : null;
+                            const fullOrderPayload = {
+                                ...orderData,
+                                order_id: orderId,
+                                discount_amount: discountAmount,
+                                coupon_code: appliedCoupon ? appliedCoupon.code : null
+                            };
                             if (typeof window.sendOrderEmail === 'function') {
-                                const orderId = data && data[0] ? data[0].id : null;
-                                const userEmail = session.user ? session.user.email : null;
-                                window.sendOrderEmail({
-                                    ...orderData,
-                                    order_id: orderId,
-                                    discount_amount: discountAmount,
-                                    coupon_code: appliedCoupon ? appliedCoupon.code : null
-                                }, userEmail, fullName);
+                                window.sendOrderEmail(fullOrderPayload, userEmail, fullName);
                             }
+                            if (typeof window.sendAdminNewOrderEmail === 'function') {
+                                window.sendAdminNewOrderEmail(fullOrderPayload, fullName);
+                            }
+                            if (userEmail && typeof window.syncBrevoContact === 'function') {
+                                window.syncBrevoContact({
+                                    email: userEmail,
+                                    firstName: fullName.split(' ')[0] || '',
+                                    lastName: fullName.split(' ').slice(1).join(' ') || '',
+                                    phone: phone || '',
+                                    source: 'checkout',
+                                    sendWelcomeEmail: false
+                                });
+                            }
+                            sessionStorage.removeItem('freshcart_abandoned_sent');
                         } catch (err) {
                             console.error("Order processing error:", err);
                         }

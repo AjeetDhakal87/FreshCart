@@ -1,5 +1,26 @@
-// Vercel Serverless Function: Brevo Transactional Email Handler
+// Vercel Serverless Function: Brevo Transactional Email & Automation Event Handler
 // Route: POST /api/send-email
+
+async function trackBrevoEvent(apiKey, eventName, email, eventProps = {}) {
+    if (!apiKey || !eventName || !email) return;
+    try {
+        await fetch('https://api.brevo.com/v3/events', {
+            method: 'POST',
+            headers: {
+                'api-key': apiKey,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+                event_name: eventName,
+                identifiers: { email_id: email.trim().toLowerCase() },
+                event_properties: eventProps
+            })
+        });
+    } catch (err) {
+        console.warn('Brevo event tracking non-blocking warning:', err);
+    }
+}
 
 export default async function handler(req, res) {
     // Handle CORS preflight
@@ -25,8 +46,8 @@ export default async function handler(req, res) {
     try {
         const { type = 'order_confirmation', to, name, order, adminEmail } = req.body || {};
 
-        if (!to && !adminEmail) {
-            return res.status(400).json({ success: false, error: 'Recipient email address (to) is required.' });
+        if (!to && !adminEmail && !(Array.isArray(req.body?.recipients) && req.body.recipients.length > 0)) {
+            return res.status(400).json({ success: false, error: 'Recipient email address (to or recipients) is required.' });
         }
 
         const senderName = process.env.BREVO_SENDER_NAME || 'FreshCart';
@@ -262,27 +283,147 @@ export default async function handler(req, res) {
             </body>
             </html>
             `;
+        } else if (type === 'order_status_update') {
+            const customerName = name || 'Valued Customer';
+            const orderId = order?.order_id || order?.id || 'FC-ORDER';
+            const newStatus = req.body.newStatus || order?.status || 'Processing';
+            const total = order?.total ? parseFloat(order.total).toFixed(2) : '0.00';
+
+            const statusMeta = {
+                Processing: { color: '#1d4ed8', bg: '#dbeafe', title: 'Your Order is Being Packed!', msg: 'Our team is carefully hand-picking your fresh groceries right now.' },
+                Shipped: { color: '#7e22ce', bg: '#f3e8ff', title: 'Your Order is Out for Delivery!', msg: 'Your FreshCart rider is on the way to your doorstep.' },
+                Shipping: { color: '#7e22ce', bg: '#f3e8ff', title: 'Your Order is Out for Delivery!', msg: 'Your FreshCart rider is on the way to your doorstep.' },
+                Delivered: { color: '#15803d', bg: '#dcfce7', title: 'Order Delivered! Enjoy Freshness', msg: 'Your order has been delivered. Thank you for choosing FreshCart!' },
+                Cancelled: { color: '#b91c1c', bg: '#fee2e2', title: 'Order Cancelled', msg: 'Your order has been cancelled. If you have questions, reply to this email.' }
+            };
+            const meta = statusMeta[newStatus] || statusMeta.Processing;
+
+            const deliveredBonusBlock = newStatus === 'Delivered' ? `
+                        <div style="background:#f0fdf4;border:2px dashed #60BB46;border-radius:12px;padding:18px;margin-bottom:20px;text-align:center;">
+                            <div style="font-size:12px;font-weight:800;color:#2b8a3e;text-transform:uppercase;letter-spacing:0.6px;">Thank You Gift • Next Order 10% OFF</div>
+                            <div style="font-size:22px;font-weight:900;color:#276749;letter-spacing:2px;margin:6px 0;font-family:monospace;">COMEBACK10</div>
+                            <div style="font-size:12px;color:#4a5568;">Loved your fresh groceries? Use <strong>COMEBACK10</strong> on your next basket!</div>
+                        </div>` : '';
+
+            subject = `Order #${orderId} Update: ${newStatus} - FreshCart`;
+            htmlContent = `
+            <!DOCTYPE html>
+            <html>
+            <head><meta charset="utf-8"></head>
+            <body style="margin:0;padding:20px;background:#f4f7f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#2d3748;">
+                <div style="max-width:580px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 4px 18px rgba(0,0,0,0.06);">
+                    <div style="background:linear-gradient(135deg,#60BB46,#489e32);padding:28px;text-align:center;color:#fff;">
+                        <h1 style="margin:0;font-size:24px;font-weight:800;">FreshCart</h1>
+                        <p style="margin:6px 0 0;font-size:14px;opacity:0.95;">Live Order Status Notification</p>
+                    </div>
+                    <div style="padding:30px 26px;">
+                        <span style="display:inline-block;background:${meta.bg};color:${meta.color};padding:5px 14px;border-radius:999px;font-size:12px;font-weight:800;text-transform:uppercase;">${newStatus}</span>
+                        <h2 style="margin:14px 0 8px;font-size:21px;color:#1a202c;">${meta.title}</h2>
+                        <p style="color:#4a5568;line-height:1.6;margin:0 0 18px;">Hi <strong>${customerName}</strong>, ${meta.msg}</p>
+                        <div style="background:#f8fafc;border:1px solid #edf2f7;border-radius:12px;padding:16px;margin-bottom:22px;">
+                            <div style="font-size:13px;color:#718096;margin-bottom:4px;"><strong>Order ID:</strong> ${orderId}</div>
+                            <div style="font-size:13px;color:#718096;"><strong>Order Total:</strong> Rs. ${total}</div>
+                        </div>
+                        ${deliveredBonusBlock}
+                        <div style="text-align:center;">
+                            <a href="https://freshcart-rust.vercel.app/orders.html" style="display:inline-block;background:#60BB46;color:#fff;text-decoration:none;padding:13px 28px;border-radius:999px;font-weight:700;font-size:14px;">${newStatus === 'Delivered' ? 'Shop Again' : 'Track Your Order'}</a>
+                        </div>
+                    </div>
+                    <div style="text-align:center;padding:18px;font-size:12px;color:#a0aec0;background:#f8fafc;border-top:1px solid #edf2f7;">
+                        © ${new Date().getFullYear()} FreshCart Store • Kathmandu Valley
+                    </div>
+                </div>
+            </body>
+            </html>`;
+        } else if (type === 'admin_new_order_alert') {
+            const customerName = name || order?.full_name || 'Customer';
+            const orderId = order?.order_id || order?.id || 'FC-NEW';
+            const total = order?.total ? parseFloat(order.total).toFixed(2) : '0.00';
+            const phone = order?.phone || 'N/A';
+            const address = order?.shipping_address || 'N/A';
+            const paymentMethod = order?.payment_method || 'COD';
+            const itemsCount = Array.isArray(order?.items) ? order.items.length : 0;
+
+            subject = `🛒 New Order #${orderId} (Rs. ${total}) - FreshCart Admin Alert`;
+            htmlContent = `
+            <!DOCTYPE html>
+            <html>
+            <head><meta charset="utf-8"></head>
+            <body style="margin:0;padding:20px;background:#f4f7f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#2d3748;">
+                <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;">
+                    <div style="background:#0D1F13;padding:22px 24px;color:#EDFAE8;">
+                        <h2 style="margin:0;font-size:20px;">New Order Received: #${orderId}</h2>
+                        <p style="margin:4px 0 0;font-size:13px;color:#7DAE83;">FreshCart Store Notification</p>
+                    </div>
+                    <div style="padding:24px;">
+                        <p style="margin:0 0 12px;"><strong>Customer:</strong> ${customerName} (${phone})</p>
+                        <p style="margin:0 0 12px;"><strong>Address:</strong> ${address}</p>
+                        <p style="margin:0 0 12px;"><strong>Items:</strong> ${itemsCount} item(s) • <strong>Payment:</strong> ${paymentMethod}</p>
+                        <p style="margin:0 0 20px;font-size:18px;color:#60BB46;"><strong>Total: Rs. ${total}</strong></p>
+                        <a href="https://freshcart-rust.vercel.app/admin.html" style="display:inline-block;background:#60BB46;color:#fff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:700;">Open Admin Dashboard</a>
+                    </div>
+                </div>
+            </body>
+            </html>`;
+        } else if (type === 'promotional_campaign') {
+            const campaignTitle = req.body.campaignTitle || 'Fresh Harvest Deals Are Live!';
+            const promoCode = req.body.promoCode || 'FRESH15';
+            const discountText = req.body.discountText || '15% OFF';
+            const bodyMsg = req.body.message || 'Enjoy farm-fresh vegetables, organic fruits, and daily dairy delivered to your doorstep in 2 hours.';
+            const ctaUrl = req.body.ctaUrl || 'https://freshcart-rust.vercel.app/products.html';
+
+            subject = req.body.subject || `${discountText} at FreshCart! ${campaignTitle}`;
+            htmlContent = `
+            <!DOCTYPE html>
+            <html>
+            <head><meta charset="utf-8"></head>
+            <body style="margin:0;padding:20px;background:#f4f7f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#2d3748;">
+                <div style="max-width:580px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 4px 20px rgba(0,0,0,0.06);">
+                    <div style="background:linear-gradient(135deg,#0D1F13,#1b432a);padding:34px 24px;text-align:center;color:#EDFAE8;">
+                        <span style="display:inline-block;background:#FF6B35;color:#fff;padding:4px 14px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:0.5px;margin-bottom:12px;">${discountText}</span>
+                        <h1 style="margin:0;font-size:25px;font-weight:900;">${campaignTitle}</h1>
+                        <p style="margin:8px 0 0;color:#A0BAA6;font-size:14px;">FreshCart Weekly Offers • Kathmandu Valley</p>
+                    </div>
+                    <div style="padding:30px 26px;text-align:center;">
+                        <p style="color:#4a5568;font-size:15px;line-height:1.65;margin:0 0 22px;">${bodyMsg}</p>
+                        ${promoCode ? `
+                        <div style="background:#f0fdf4;border:2px dashed #60BB46;border-radius:12px;padding:18px;margin-bottom:24px;">
+                            <div style="font-size:11px;text-transform:uppercase;color:#2b8a3e;font-weight:800;letter-spacing:1px;">Apply Coupon at Checkout</div>
+                            <div style="font-size:26px;font-weight:900;color:#276749;letter-spacing:3px;margin:6px 0;font-family:monospace;">${promoCode}</div>
+                        </div>` : ''}
+                        <a href="${ctaUrl}" style="display:inline-block;background:#60BB46;color:#fff;text-decoration:none;padding:14px 32px;border-radius:999px;font-weight:800;font-size:15px;">Shop Fresh Deals Now</a>
+                    </div>
+                    <div style="text-align:center;padding:18px;font-size:12px;color:#a0aec0;background:#f8fafc;border-top:1px solid #edf2f7;">
+                        © ${new Date().getFullYear()} FreshCart Store • Free Delivery above Rs. 500
+                    </div>
+                </div>
+            </body>
+            </html>`;
         } else {
             // Generic email format
             subject = req.body.subject || 'Notification from FreshCart';
             htmlContent = req.body.html || `<p>${req.body.message || 'You have a new message from FreshCart.'}</p>`;
         }
 
-        // Send transactional email via Brevo REST API v3
-        const brevoPayload = {
-            sender: {
-                name: senderName,
-                email: senderEmail
-            },
-            to: [
-                {
-                    email: to,
-                    name: name || to.split('@')[0]
-                }
-            ],
-            subject: subject,
-            htmlContent: htmlContent
-        };
+        const targetTo = to || adminEmail;
+        const recipientsList = Array.isArray(req.body.recipients) && req.body.recipients.length > 0
+            ? req.body.recipients.map(r => typeof r === 'string' ? { email: r, name: r.split('@')[0] } : { email: r.email, name: r.name || r.email.split('@')[0] })
+            : [{ email: targetTo, name: name || targetTo.split('@')[0] }];
+
+        // Use Brevo messageVersions when sending to multiple recipients so emails stay private
+        const brevoPayload = recipientsList.length > 1
+            ? {
+                sender: { name: senderName, email: senderEmail },
+                subject: subject,
+                htmlContent: htmlContent,
+                messageVersions: recipientsList.map(r => ({ to: [r] }))
+            }
+            : {
+                sender: { name: senderName, email: senderEmail },
+                to: recipientsList,
+                subject: subject,
+                htmlContent: htmlContent
+            };
 
         const brevoResponse = await fetch('https://api.brevo.com/v3/smtp/email', {
             method: 'POST',
@@ -302,6 +443,20 @@ export default async function handler(req, res) {
                 success: false,
                 error: data.message || 'Failed to send email via Brevo.',
                 details: data
+            });
+        }
+
+        // Fire Brevo behavioral automation event (non-blocking)
+        if (targetTo && ['order_confirmation', 'abandoned_cart', 'order_status_update'].includes(type)) {
+            const eventMap = {
+                order_confirmation: 'order_completed',
+                abandoned_cart: 'cart_abandoned',
+                order_status_update: 'order_status_updated'
+            };
+            await trackBrevoEvent(apiKey, eventMap[type], targetTo, {
+                order_id: String(order?.order_id || order?.id || ''),
+                total: parseFloat(order?.total || 0),
+                status: req.body.newStatus || order?.status || ''
             });
         }
 

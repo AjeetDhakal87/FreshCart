@@ -10,6 +10,269 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/components.css">
+    <style>
+        .catalog-hero {
+            background: linear-gradient(135deg, #0D1F13 0%, #163322 65%, #1d442b 100%);
+            color: #EDFAE8;
+            padding: 30px 0;
+            border-bottom: 1px solid rgba(96,187,70,0.2);
+        }
+        .catalog-hero-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .catalog-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            color: #7DAE83;
+            margin-bottom: 8px;
+        }
+        .catalog-breadcrumb a { color: #60BB46; text-decoration: none; font-weight: 600; }
+        .catalog-hero h1 {
+            font-size: clamp(1.6rem, 3vw, 2.2rem);
+            font-weight: 800;
+            color: #EDFAE8;
+            margin: 0 0 4px;
+            font-family: var(--font-heading);
+        }
+        .catalog-hero .products-count {
+            color: #A0BAA6;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        .delivery-tracker-card {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 14px;
+            padding: 14px 18px;
+            min-width: 280px;
+            max-width: 360px;
+            backdrop-filter: blur(8px);
+        }
+        .delivery-tracker-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            margin-bottom: 8px;
+            color: #EDFAE8;
+            font-weight: 600;
+        }
+        .delivery-progress-bg {
+            height: 8px;
+            background: rgba(255,255,255,0.14);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .delivery-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #60BB46, #9be15d);
+            border-radius: 999px;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+
+        /* Enhanced Filter Toolbar */
+        .catalog-toolbar {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            margin: 24px 0 14px;
+            box-shadow: var(--shadow-xs);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .toolbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .toolbar-left, .toolbar-right {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .price-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .price-pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text-body);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--ease);
+        }
+        .price-pill:hover { border-color: var(--primary); color: var(--primary); }
+        .price-pill.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+        .wishlist-filter-btn {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-heading);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--ease);
+        }
+        .wishlist-filter-btn.active {
+            background: #fef2f2;
+            border-color: #ef4444;
+            color: #dc2626;
+        }
+        [data-theme='dark'] .wishlist-filter-btn.active {
+            background: rgba(239,68,68,0.18);
+            color: #fca5a5;
+        }
+        .view-toggle-group {
+            display: inline-flex;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            background: var(--surface-2);
+        }
+        .view-toggle-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: var(--ease);
+        }
+        .view-toggle-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Active Filter Chips */
+        .active-chips-row {
+            display: none;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .active-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border: 1px solid rgba(96,187,70,0.3);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        .active-chip button {
+            background: none;
+            border: none;
+            color: inherit;
+            font-size: 1rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .clear-all-chips-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* List View Mode */
+        .product-grid.list-view {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+        .product-grid.list-view .product-card {
+            display: grid;
+            grid-template-columns: 190px 1fr;
+            align-items: center;
+        }
+        .product-grid.list-view .product-card-img-wrap {
+            height: 165px;
+        }
+        .product-grid.list-view .product-card-body {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            grid-template-rows: auto auto;
+            align-items: center;
+            gap: 8px 18px;
+            padding: 18px 22px;
+        }
+        .product-grid.list-view .product-category { grid-column: 1; }
+        .product-grid.list-view .product-name { grid-column: 1; margin: 0; }
+        .product-grid.list-view .product-price-row { grid-column: 1; margin: 0; }
+        .product-grid.list-view .product-qty { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+        .product-grid.list-view .btn-add-cart { grid-column: 3; grid-row: 1 / span 3; width: auto; padding: 11px 20px; }
+        @media (max-width: 720px) {
+            .product-grid.list-view .product-card { grid-template-columns: 1fr; }
+            .product-grid.list-view .product-card-body { display: flex; flex-direction: column; align-items: stretch; }
+        }
+
+        /* Recently Viewed Strip */
+        .recently-viewed-section {
+            margin: 48px 0 24px;
+            padding-top: 28px;
+            border-top: 1px solid var(--border-light);
+        }
+        .recently-viewed-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 14px;
+            margin-top: 14px;
+        }
+        .rv-card {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--ease);
+        }
+        .rv-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+        .rv-card img {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+    </style>
 </head>
 <body>
     <div class="top-bar">
@@ -58,38 +321,98 @@
         </div>
     </div>
 
-    <main class="container">
-        <div class="products-page-header">
-            <div>
-                <h1 class="products-page-title" id="pageTitle">All Products</h1>
-                <p class="products-count" id="productsCountLabel"></p>
-            </div>
-            <div class="products-filter-bar">
-                <div class="search-bar-product">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="productSearchInput" placeholder="Search products…">
+    <!-- Storefront Catalog Banner -->
+    <section class="catalog-hero">
+        <div class="container">
+            <div class="catalog-hero-inner">
+                <div>
+                    <div class="catalog-breadcrumb">
+                        <a href="index.html"><i class="fa-solid fa-house"></i> Home</a>
+                        <i class="fa-solid fa-chevron-right" style="font-size:0.65rem;"></i>
+                        <span>Fresh Catalog</span>
+                    </div>
+                    <h1 id="pageTitle">All Fresh Products</h1>
+                    <p class="products-count" id="productsCountLabel">Loading fresh groceries...</p>
                 </div>
-                <select class="filter-select" id="category-filter">
-                    <option value="all">All Categories</option>
-                    <option value="vegetables">Vegetables</option>
-                    <option value="fruits">Fruits</option>
-                    <option value="grains">Grains & Staples</option>
-                    <option value="pulses">Pulses & Legumes</option>
-                    <option value="spices">Spices & Seasonings</option>
-                    <option value="dairy">Dairy Products</option>
-                    <option value="meat">Meat & Protein</option>
-                    <option value="beverages">Beverages</option>
-                    <option value="snacks">Snacks & Packaged</option>
-                    <option value="household">Household Items</option>
-                </select>
-                <select class="filter-select" id="sort-filter">
-                    <option value="default">Sort: Default</option>
-                    <option value="price-asc">Price: Low to High</option>
-                    <option value="price-desc">Price: High to Low</option>
-                    <option value="name-asc">Name: A–Z</option>
-                </select>
+                <div class="delivery-tracker-card">
+                    <div class="delivery-tracker-top">
+                        <span><i class="fa-solid fa-truck-fast" style="color:#60BB46;"></i> Free Delivery Tracker</span>
+                        <span id="deliveryTrackerLabel">Add Rs. 500 for Free Delivery</span>
+                    </div>
+                    <div class="delivery-progress-bg">
+                        <div class="delivery-progress-fill" id="deliveryProgressFill"></div>
+                    </div>
+                </div>
             </div>
         </div>
+    </section>
+
+    <main class="container">
+        <!-- Enhanced Filter Toolbar -->
+        <div class="catalog-toolbar">
+            <div class="toolbar-row">
+                <div class="toolbar-left">
+                    <div class="search-bar-product">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="productSearchInput" placeholder="Search vegetables, fruits, dairy…">
+                    </div>
+                    <select class="filter-select" id="category-filter">
+                        <option value="all">All Categories</option>
+                        <option value="vegetables">Vegetables</option>
+                        <option value="fruits">Fruits</option>
+                        <option value="grains">Grains & Staples</option>
+                        <option value="pulses">Pulses & Legumes</option>
+                        <option value="spices">Spices & Seasonings</option>
+                        <option value="dairy">Dairy Products</option>
+                        <option value="meat">Meat & Protein</option>
+                        <option value="beverages">Beverages</option>
+                        <option value="snacks">Snacks & Packaged</option>
+                        <option value="household">Household Items</option>
+                    </select>
+                    <select class="filter-select" id="unit-filter">
+                        <option value="all">All Units</option>
+                        <option value="kg">Per KG</option>
+                        <option value="litre">Per Litre</option>
+                        <option value="darjan">Per Darjan</option>
+                        <option value="pack">Per Pack</option>
+                        <option value="pcs">Per Piece</option>
+                    </select>
+                </div>
+                <div class="toolbar-right">
+                    <button type="button" class="wishlist-filter-btn" id="wishlistFilterBtn" onclick="if(typeof toggleWishlistFilter==='function') toggleWishlistFilter(this)">
+                        <i class="fa-solid fa-heart" style="color:#ef4444;"></i>
+                        <span>Wishlist</span>
+                        <span id="productsWishlistCount" style="font-weight:800;">(0)</span>
+                    </button>
+                    <select class="filter-select" id="sort-filter">
+                        <option value="default">Sort: Featured</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                        <option value="name-asc">Name: A–Z</option>
+                    </select>
+                    <div class="view-toggle-group" role="group" aria-label="View mode">
+                        <button type="button" class="view-toggle-btn active" data-view="grid" onclick="if(typeof setProductViewMode==='function') setProductViewMode('grid')" title="Grid View">
+                            <i class="fa-solid fa-grip"></i>
+                        </button>
+                        <button type="button" class="view-toggle-btn" data-view="list" onclick="if(typeof setProductViewMode==='function') setProductViewMode('list')" title="List View">
+                            <i class="fa-solid fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="toolbar-row" style="border-top:1px solid var(--border-light);padding-top:12px;">
+                <div class="price-pills">
+                    <span style="font-size:0.8rem;font-weight:700;color:var(--text-muted);margin-right:4px;">Price:</span>
+                    <button type="button" class="price-pill active" data-range="all" onclick="if(typeof setPriceRange==='function') setPriceRange('all', this)">All</button>
+                    <button type="button" class="price-pill" data-range="under100" onclick="if(typeof setPriceRange==='function') setPriceRange('under100', this)">Under Rs. 100</button>
+                    <button type="button" class="price-pill" data-range="100to300" onclick="if(typeof setPriceRange==='function') setPriceRange('100to300', this)">Rs. 100 – 300</button>
+                    <button type="button" class="price-pill" data-range="over300" onclick="if(typeof setPriceRange==='function') setPriceRange('over300', this)">Rs. 300+</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Filter Chips -->
+        <div class="active-chips-row" id="activeFilterChips"></div>
 
         <!-- Product Grid -->
         <div class="product-grid" id="productGrid"></div>
@@ -98,11 +421,20 @@
         <div id="emptyState" style="display:none;text-align:center;padding:80px 20px;color:var(--text-muted);">
             <i class="fa-solid fa-box-open" style="font-size:4rem;margin-bottom:20px;color:var(--border);display:block;"></i>
             <h3 style="font-size:1.3rem;color:var(--text-heading);margin-bottom:10px;">No products found</h3>
-            <p>Try a different search term or category.</p>
+            <p>Try adjusting your search, price range, or category filters.</p>
             <button onclick="resetFilters()" class="btn btn-primary" style="margin-top:20px;">
-                <i class="fa-solid fa-rotate-left"></i> Reset Filters
+                <i class="fa-solid fa-rotate-left"></i> Reset All Filters
             </button>
         </div>
+
+        <!-- Recently Viewed Products -->
+        <section class="recently-viewed-section" id="recentlyViewedSection" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h3 style="font-size:1.15rem;color:var(--text-heading);margin:0;"><i class="fa-solid fa-clock-rotate-left" style="color:var(--primary);"></i> Recently Viewed</h3>
+                <button type="button" onclick="localStorage.removeItem('freshcart_recent'); document.getElementById('recentlyViewedSection').style.display='none';" style="background:none;border:none;color:var(--text-muted);font-size:0.8rem;cursor:pointer;">Clear</button>
+            </div>
+            <div class="recently-viewed-grid" id="recentlyViewedGrid"></div>
+        </section>
     </main>
 
     <footer class="document-footer"></footer>
@@ -110,6 +442,59 @@
     <script src="js/main.js"></script>
     <script src="js/products.js"></script>
     <script>
+        function updateDeliveryProgressBar() {
+            const cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
+            const total = cart.reduce((sum, i) => sum + (parseFloat(i.price) * parseFloat(i.quantity)), 0);
+            const pct = Math.min(100, Math.round((total / 500) * 100));
+            const fill = document.getElementById('deliveryProgressFill');
+            const label = document.getElementById('deliveryTrackerLabel');
+            if (fill) fill.style.width = pct + '%';
+            if (label) {
+                if (total >= 500) {
+                    label.innerHTML = '<span style="color:#9be15d;">🎉 Unlocked Free Delivery!</span>';
+                } else {
+                    const rem = Math.max(0, 500 - total).toFixed(0);
+                    label.textContent = `Rs. ${rem} away from Free Delivery`;
+                }
+            }
+        }
+
+        function updateProductsWishlistCount() {
+            const el = document.getElementById('productsWishlistCount');
+            if (!el) return;
+            const list = JSON.parse(localStorage.getItem('freshcart_wishlist') || '[]');
+            el.textContent = `(${list.length})`;
+        }
+
+        function recordRecentlyViewed(productId) {
+            let recent = JSON.parse(localStorage.getItem('freshcart_recent') || '[]');
+            recent = [productId, ...recent.filter(id => id !== productId)].slice(0, 6);
+            localStorage.setItem('freshcart_recent', JSON.stringify(recent));
+            renderRecentlyViewed();
+        }
+
+        function renderRecentlyViewed() {
+            const sec = document.getElementById('recentlyViewedSection');
+            const grid = document.getElementById('recentlyViewedGrid');
+            if (!sec || !grid || typeof products === 'undefined') return;
+            const recent = JSON.parse(localStorage.getItem('freshcart_recent') || '[]');
+            const items = recent.map(id => products.find(p => p.id === id)).filter(Boolean);
+            if (items.length === 0) {
+                sec.style.display = 'none';
+                return;
+            }
+            sec.style.display = 'block';
+            grid.innerHTML = items.map(it => `
+                <div class="rv-card" onclick="if(typeof openQuickView==='function') openQuickView(${it.id})">
+                    <img src="${it.image}" alt="${it.name}">
+                    <div style="min-width:0;">
+                        <div style="font-weight:700;font-size:0.88rem;color:var(--text-heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.name}</div>
+                        <div style="font-size:0.8rem;color:var(--primary-dark);font-weight:700;">Rs. ${it.price}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
         // Highlight active category nav
         document.addEventListener('DOMContentLoaded', () => {
             const params = new URLSearchParams(window.location.search);
@@ -127,9 +512,17 @@
                     }
                 });
             }
+
+            updateDeliveryProgressBar();
+            updateProductsWishlistCount();
+            renderRecentlyViewed();
         });
 
         function resetFilters() {
+            if (typeof window.resetAllProductFilters === 'function') {
+                window.resetAllProductFilters();
+                return;
+            }
             const catFilter = document.getElementById('category-filter');
             const searchInput = document.getElementById('productSearchInput');
             const sortFilter = document.getElementById('sort-filter');

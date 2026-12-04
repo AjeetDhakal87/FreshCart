@@ -214,6 +214,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         let currentCategory = 'all';
         let currentSearch = '';
         let currentSort = 'default';
+        let currentPriceRange = 'all';
+        let currentUnit = 'all';
+        let wishlistOnly = false;
+        let currentViewMode = localStorage.getItem('freshcart_view_mode') || 'grid';
 
         // Attempt dynamic load
         await fetchProductsFromDatabase();
@@ -234,13 +238,63 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
 
+        const unitSelect = document.getElementById('unit-filter');
+
+        const renderActiveFilterChips = () => {
+            const chipsEl = document.getElementById('activeFilterChips');
+            if (!chipsEl) return;
+            const chips = [];
+            if (currentCategory !== 'all') chips.push({ label: `Category: ${currentCategory}`, clear: () => { currentCategory = 'all'; if (filter) filter.value = 'all'; } });
+            if (currentSearch) chips.push({ label: `Search: "${currentSearch}"`, clear: () => { currentSearch = ''; if (searchInput) searchInput.value = ''; } });
+            if (currentPriceRange !== 'all') {
+                const labels = { under100: 'Under Rs. 100', '100to300': 'Rs. 100 – 300', over300: 'Rs. 300+' };
+                chips.push({ label: labels[currentPriceRange] || currentPriceRange, clear: () => { currentPriceRange = 'all'; document.querySelectorAll('.price-pill').forEach(b => b.classList.toggle('active', b.dataset.range === 'all')); } });
+            }
+            if (currentUnit !== 'all') chips.push({ label: `Unit: ${currentUnit.toUpperCase()}`, clear: () => { currentUnit = 'all'; if (unitSelect) unitSelect.value = 'all'; } });
+            if (wishlistOnly) chips.push({ label: 'Wishlist Only', clear: () => { wishlistOnly = false; document.getElementById('wishlistFilterBtn')?.classList.remove('active'); } });
+
+            if (chips.length === 0) {
+                chipsEl.innerHTML = '';
+                chipsEl.style.display = 'none';
+                return;
+            }
+            chipsEl.style.display = 'flex';
+            chipsEl.innerHTML = chips.map((c, idx) => `
+                <span class="active-chip">${c.label} <button type="button" onclick="window._clearFilterChip(${idx})" aria-label="Remove filter">&times;</button></span>
+            `).join('') + `<button type="button" class="clear-all-chips-btn" onclick="resetFilters()">Clear All</button>`;
+
+            window._clearFilterChip = (idx) => {
+                if (chips[idx]) {
+                    chips[idx].clear();
+                    filterProducts();
+                }
+            };
+        };
+
         const filterProducts = () => {
             let filtered = [...products];
             if (currentCategory !== 'all') {
                 filtered = filtered.filter(p => p.category === currentCategory);
             }
             if (currentSearch) {
-                filtered = filtered.filter(p => p.name.toLowerCase().includes(currentSearch));
+                filtered = filtered.filter(p =>
+                    p.name.toLowerCase().includes(currentSearch) ||
+                    p.category.toLowerCase().includes(currentSearch)
+                );
+            }
+            if (currentPriceRange === 'under100') {
+                filtered = filtered.filter(p => p.price < 100);
+            } else if (currentPriceRange === '100to300') {
+                filtered = filtered.filter(p => p.price >= 100 && p.price <= 300);
+            } else if (currentPriceRange === 'over300') {
+                filtered = filtered.filter(p => p.price > 300);
+            }
+            if (currentUnit !== 'all') {
+                filtered = filtered.filter(p => (p.unit || 'kg') === currentUnit);
+            }
+            if (wishlistOnly) {
+                const wishlist = JSON.parse(localStorage.getItem('freshcart_wishlist') || '[]');
+                filtered = filtered.filter(p => wishlist.includes(p.id));
             }
             if (currentSort === 'price-asc') {
                 filtered.sort((a, b) => a.price - b.price);
@@ -252,34 +306,90 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const countLabel = document.getElementById('productsCountLabel');
             if (countLabel) {
-                countLabel.textContent = `Showing ${filtered.length} product${filtered.length !== 1 ? 's' : ''}`;
+                countLabel.textContent = `Showing ${filtered.length} of ${products.length} fresh products`;
             }
             const pageTitle = document.getElementById('pageTitle');
             if (pageTitle) {
                 const catNames = {
-                    all: 'All Products', vegetables: 'Fresh Vegetables', fruits: 'Organic Fruits',
+                    all: 'All Fresh Products', vegetables: 'Fresh Vegetables', fruits: 'Organic Fruits',
                     grains: 'Grains & Staples', pulses: 'Pulses & Legumes', spices: 'Spices & Seasonings',
                     dairy: 'Dairy Products', meat: 'Meat & Protein', beverages: 'Beverages',
                     snacks: 'Snacks & Bakery', household: 'Household Items'
                 };
                 pageTitle.textContent = currentSearch
                     ? `Search: "${currentSearch}"`
-                    : (catNames[currentCategory] || 'All Products');
+                    : (catNames[currentCategory] || 'All Fresh Products');
             }
+
+            // Sync category nav pills
+            document.querySelectorAll('.cat-nav-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.cat === currentCategory);
+            });
+
+            renderActiveFilterChips();
             renderProducts(filtered);
         };
+
+        window.filterProducts = filterProducts;
+        window.renderProducts = renderProducts;
 
         window.sortProducts = (sortVal) => {
             currentSort = sortVal || 'default';
             filterProducts();
         };
 
-        // Initial render
+        window.setPriceRange = (range, btnEl) => {
+            currentPriceRange = range || 'all';
+            document.querySelectorAll('.price-pill').forEach(b => b.classList.toggle('active', b === btnEl));
+            filterProducts();
+        };
+
+        window.toggleWishlistFilter = (btnEl) => {
+            wishlistOnly = !wishlistOnly;
+            if (btnEl) btnEl.classList.toggle('active', wishlistOnly);
+            filterProducts();
+        };
+
+        window.setProductViewMode = (mode) => {
+            currentViewMode = mode === 'list' ? 'list' : 'grid';
+            localStorage.setItem('freshcart_view_mode', currentViewMode);
+            grid.classList.toggle('list-view', currentViewMode === 'list');
+            document.querySelectorAll('.view-toggle-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.view === currentViewMode);
+            });
+        };
+
+        window.resetAllProductFilters = () => {
+            currentCategory = 'all';
+            currentSearch = '';
+            currentSort = 'default';
+            currentPriceRange = 'all';
+            currentUnit = 'all';
+            wishlistOnly = false;
+            if (filter) filter.value = 'all';
+            if (searchInput) searchInput.value = '';
+            if (unitSelect) unitSelect.value = 'all';
+            const sortEl = document.getElementById('sort-filter');
+            if (sortEl) sortEl.value = 'default';
+            document.getElementById('wishlistFilterBtn')?.classList.remove('active');
+            document.querySelectorAll('.price-pill').forEach(b => b.classList.toggle('active', b.dataset.range === 'all'));
+            filterProducts();
+        };
+
+        // Apply initial view mode & render
+        window.setProductViewMode(currentViewMode);
         filterProducts();
 
         if (filter) {
             filter.addEventListener('change', (e) => {
                 currentCategory = e.target.value;
+                filterProducts();
+            });
+        }
+
+        if (unitSelect) {
+            unitSelect.addEventListener('change', (e) => {
+                currentUnit = e.target.value;
                 filterProducts();
             });
         }
@@ -312,6 +422,9 @@ function renderProducts(items) {
 
     if (emptyState) emptyState.style.display = 'none';
 
+    const cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
+    const wishlist = JSON.parse(localStorage.getItem('freshcart_wishlist') || '[]');
+
     list.forEach(item => {
         const div = document.createElement('div');
         div.className = 'product-card';
@@ -335,18 +448,22 @@ function renderProducts(items) {
         }
 
         const badgeLabel = item.category === 'vegetables' || item.category === 'fruits' ? 'Farm Fresh' : 'Quality';
-        const wishlist = JSON.parse(localStorage.getItem('freshcart_wishlist') || '[]');
         const isWished = wishlist.includes(item.id);
+        const inCartItem = cart.find(c => c.id === item.id);
+        const inCartBadge = inCartItem
+            ? `<span class="badge badge-orange in-cart-pill" id="incart-${item.id}"><i class="fa-solid fa-basket-shopping"></i> ${inCartItem.quantity} ${unitSuffix}</span>`
+            : `<span class="badge badge-orange in-cart-pill" id="incart-${item.id}" style="display:none;"></span>`;
 
         div.innerHTML = `
             <div class="product-card-img-wrap skeleton">
                 <img src="${item.image}" alt="${item.name}" class="product-img" loading="lazy" decoding="async" onload="this.parentElement.classList.remove('skeleton');this.style.opacity='1';" style="opacity:0;transition:opacity 0.3s ease,transform 0.4s ease;" onerror="this.onerror=null;this.parentElement.classList.remove('skeleton');this.src='';this.style.cssText='opacity:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e8f7e3,#c8ecc0);color:#2D4A35;font-size:2.5rem;font-weight:800;width:100%;height:200px;';this.alt='${item.name[0].toUpperCase()}';">
                 <div class="product-card-badges">
                     <span class="badge badge-green">${badgeLabel}</span>
+                    ${inCartBadge}
                 </div>
                 <div class="product-card-actions">
-                    <button type="button" class="product-action-btn" title="Quick View" onclick="event.stopPropagation(); if(typeof openQuickView==='function') openQuickView(${item.id});"><i class="fa-solid fa-eye"></i></button>
-                    <button type="button" class="product-action-btn ${isWished ? 'wished' : ''}" title="Save to Wishlist" onclick="event.stopPropagation(); if(typeof toggleWishlist==='function') toggleWishlist(${item.id}, this);"><i class="fa-${isWished ? 'solid' : 'regular'} fa-heart"></i></button>
+                    <button type="button" class="product-action-btn" title="Quick View" onclick="event.stopPropagation(); if(typeof recordRecentlyViewed==='function') recordRecentlyViewed(${item.id}); if(typeof openQuickView==='function') openQuickView(${item.id});"><i class="fa-solid fa-eye"></i></button>
+                    <button type="button" class="product-action-btn ${isWished ? 'wished' : ''}" title="Save to Wishlist" onclick="event.stopPropagation(); if(typeof toggleWishlist==='function') toggleWishlist(${item.id}, this); if(typeof updateProductsWishlistCount==='function') updateProductsWishlistCount();"><i class="fa-${isWished ? 'solid' : 'regular'} fa-heart"></i></button>
                 </div>
             </div>
             <div class="product-card-body">
@@ -402,6 +519,18 @@ window.addToCart = function(productId, event) {
     }
 
     localStorage.setItem('freshcart', JSON.stringify(cart));
+
+    // Update card "In Cart" badge
+    const inCartEl = document.getElementById('incart-' + productId);
+    const updatedItem = cart.find(i => i.id === productId);
+    if (inCartEl && updatedItem) {
+        const suffix = unitSuffixes[updatedItem.unit || 'kg'] || 'KG';
+        inCartEl.innerHTML = `<i class="fa-solid fa-basket-shopping"></i> ${updatedItem.quantity} ${suffix}`;
+        inCartEl.style.display = 'inline-flex';
+    }
+    if (typeof updateDeliveryProgressBar === 'function') {
+        updateDeliveryProgressBar();
+    }
     
     // Call global function from main.js if available
     if (typeof updateGlobalCartCount === 'function') {

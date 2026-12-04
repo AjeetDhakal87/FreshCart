@@ -437,6 +437,447 @@
             .newsletter-form { flex-direction: column; border-radius: 14px; }
             .newsletter-form button { padding: 14px; }
         }
+
+        /* ===== HERO QUICK TAGS ===== */
+        .hero-quick-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: -14px;
+            margin-bottom: 24px;
+            max-width: 480px;
+        }
+        .hero-tag-chip {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.14);
+            color: #C5DFC9;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--ease);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .hero-tag-chip:hover {
+            background: rgba(96,187,70,0.22);
+            border-color: #60BB46;
+            color: #EDFAE8;
+            transform: translateY(-1px);
+        }
+
+        /* ===== FLASH DEALS SECTION ===== */
+        .deals-banner {
+            background: linear-gradient(135deg, #102818 0%, #193b25 100%);
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            color: #EDFAE8;
+            border: 1px solid rgba(96,187,70,0.25);
+            box-shadow: var(--shadow-lg);
+        }
+        .deals-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .deals-countdown {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .countdown-box {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 10px;
+            padding: 8px 12px;
+            text-align: center;
+            min-width: 52px;
+        }
+        .countdown-box strong {
+            display: block;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #FFC107;
+            font-family: var(--font-heading);
+            line-height: 1.1;
+        }
+        .countdown-box span {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: #A0BAA6;
+            letter-spacing: 0.5px;
+        }
+        .deals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+        .deal-card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: var(--ease);
+            position: relative;
+        }
+        .deal-card:hover {
+            transform: translateY(-4px);
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(96,187,70,0.5);
+        }
+        .deal-off-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: #FF6B35;
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            z-index: 2;
+        }
+        .deal-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: var(--radius-md);
+            background: rgba(255,255,255,0.08);
+        }
+        .deal-price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+        .deal-price-now {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #60BB46;
+        }
+        .deal-price-old {
+            font-size: 0.85rem;
+            color: #7DAE83;
+            text-decoration: line-through;
+        }
+
+        /* ===== HOW IT WORKS ===== */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+        }
+        .step-card {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 28px 24px;
+            position: relative;
+            transition: var(--ease);
+            box-shadow: var(--shadow-xs);
+        }
+        .step-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
+        }
+        .step-num {
+            position: absolute;
+            top: 20px;
+            right: 22px;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--primary-light);
+            font-family: var(--font-heading);
+            line-height: 1;
+        }
+        [data-theme='dark'] .step-num { color: rgba(96,187,70,0.18); }
+        .step-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            margin-bottom: 16px;
+        }
+        .step-card h3 {
+            font-size: 1.08rem;
+            margin-bottom: 8px;
+            color: var(--text-heading);
+        }
+        .step-card p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* ===== FEATURED FILTER TABS ===== */
+        .featured-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .featured-tab-btn {
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-body);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--ease);
+        }
+        .featured-tab-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .featured-tab-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+            box-shadow: var(--shadow-green);
+        }
+
+        /* ===== REVIEWS & DELIVERY ZONES ===== */
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .review-card {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-xs);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .review-stars { color: #FFC107; font-size: 0.9rem; }
+        .review-text { font-size: 0.92rem; color: var(--text-body); line-height: 1.65; flex: 1; }
+        .review-author { display: flex; align-items: center; gap: 12px; }
+        .review-avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--primary-light); color: var(--primary-dark);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.95rem;
+        }
+        .zones-bar {
+            margin-top: 28px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .zone-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+        .zone-pill {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-heading);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ===== FLOATING WISHLIST FAB ===== */
+        .wishlist-fab {
+            position: fixed;
+            bottom: 84px;
+            right: 24px;
+            z-index: 900;
+            background: var(--surface);
+            color: var(--text-heading);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 10px 16px;
+            box-shadow: var(--shadow-md);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: var(--ease);
+        }
+        .wishlist-fab:hover {
+            transform: translateY(-2px);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+        .wishlist-fab-count {
+            background: #ef4444;
+            color: #fff;
+            border-radius: 999px;
+            padding: 2px 7px;
+            font-size: 0.72rem;
+        }
+
+        /* ===== SHOP ADVERTISEMENT POPUP MODAL ===== */
+        .ad-popup-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 22, 14, 0.72);
+            backdrop-filter: blur(6px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .ad-popup-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .ad-popup-card {
+            position: relative;
+            width: 100%;
+            max-width: 680px;
+            background: var(--surface);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(96, 187, 70, 0.3);
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            transform: scale(0.94) translateY(12px);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .ad-popup-backdrop.active .ad-popup-card {
+            transform: scale(1) translateY(0);
+        }
+        .ad-popup-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 10;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-heading);
+            font-size: 1.05rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            transition: var(--ease);
+        }
+        .ad-popup-close:hover {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: #fff;
+            transform: rotate(90deg);
+        }
+        .ad-popup-visual {
+            background: linear-gradient(155deg, #0D1F13 0%, #1b432a 100%);
+            padding: 28px 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            color: #EDFAE8;
+            position: relative;
+        }
+        .ad-popup-visual img {
+            width: 100%;
+            max-width: 210px;
+            height: 170px;
+            object-fit: cover;
+            border-radius: 16px;
+            border: 2px solid rgba(96, 187, 70, 0.45);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+            margin: 14px 0;
+        }
+        .ad-popup-badge {
+            background: #FF6B35;
+            color: #fff;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+        .ad-popup-body {
+            padding: 32px 28px 26px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 12px;
+        }
+        .ad-popup-title {
+            font-size: 1.55rem;
+            font-weight: 900;
+            line-height: 1.15;
+            color: var(--text-heading);
+            font-family: var(--font-heading);
+        }
+        .ad-popup-coupon {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary-light);
+            border: 1.5px dashed var(--primary);
+            color: var(--primary-dark);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.92rem;
+            align-self: flex-start;
+        }
+        .ad-popup-form {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .ad-popup-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text-heading);
+            font-size: 0.88rem;
+            outline: none;
+        }
+        .ad-popup-form input:focus { border-color: var(--primary); }
+        @media (max-width: 640px) {
+            .ad-popup-card { grid-template-columns: 1fr; max-width: 400px; }
+            .ad-popup-visual { padding: 20px; }
+            .ad-popup-visual img { height: 120px; margin: 8px 0; }
+            .ad-popup-body { padding: 22px 20px; }
+            .ad-popup-form { flex-direction: column; }
+        }
     </style>
 </head>
 <body>
@@ -473,6 +914,13 @@
                         <button class="hero-search-btn" onclick="handleHeroSearch()">
                             <i class="fa-solid fa-magnifying-glass"></i> Search
                         </button>
+                    </div>
+                    <div class="hero-quick-tags">
+                        <a href="products.html?category=vegetables" class="hero-tag-chip">🥦 Fresh Veggies</a>
+                        <a href="products.html?category=fruits" class="hero-tag-chip">🍎 Seasonal Fruits</a>
+                        <a href="products.html?category=dairy" class="hero-tag-chip">🥛 Farm Dairy</a>
+                        <a href="products.html?category=grains" class="hero-tag-chip">🌾 Basmati Rice</a>
+                        <a href="products.html?search=tomato" class="hero-tag-chip">🍅 Tomato</a>
                     </div>
                     <div class="hero-cta-row">
                         <a href="products.html" class="btn btn-primary btn-lg">
@@ -694,100 +1142,128 @@
             </div>
         </section>
 
+        <!-- Flash Deals of the Day -->
+        <section class="home-section-sm reveal">
+            <div class="deals-banner">
+                <div class="deals-header">
+                    <div>
+                        <div class="section-label" style="color:#FFC107;margin-bottom:6px;"><i class="fa-solid fa-bolt"></i> Limited-Time Flash Deals</div>
+                        <h2 class="section-title" style="color:#EDFAE8;margin:0;">Today's Fresh Harvest Deals</h2>
+                    </div>
+                    <div class="deals-countdown" aria-label="Deal countdown">
+                        <div class="countdown-box"><strong id="cdHours">08</strong><span>Hrs</span></div>
+                        <div class="countdown-box"><strong id="cdMins">45</strong><span>Min</span></div>
+                        <div class="countdown-box"><strong id="cdSecs">00</strong><span>Sec</span></div>
+                    </div>
+                </div>
+                <div class="deals-grid" id="flashDealsGrid"></div>
+            </div>
+        </section>
+
         <!-- Featured Products -->
         <section class="home-section">
-            <div class="section-header reveal">
+            <div class="section-header reveal" style="flex-wrap:wrap;gap:14px;">
                 <div>
                     <div class="section-label"><i class="fa-solid fa-fire-flame-curved"></i> Popular Picks</div>
                     <h2 class="section-title">Featured Products</h2>
                 </div>
+                <div class="featured-tabs" id="featuredTabs">
+                    <button type="button" class="featured-tab-btn active" onclick="filterHomeFeatured('all', this)">All</button>
+                    <button type="button" class="featured-tab-btn" onclick="filterHomeFeatured('vegetables', this)">🥦 Vegetables</button>
+                    <button type="button" class="featured-tab-btn" onclick="filterHomeFeatured('fruits', this)">🍎 Fruits</button>
+                    <button type="button" class="featured-tab-btn" onclick="filterHomeFeatured('dairy', this)">🥛 Dairy</button>
+                    <button type="button" class="featured-tab-btn" onclick="filterHomeFeatured('snacks', this)">🍪 Bakery & Snacks</button>
+                </div>
                 <a href="products.html" class="btn btn-outline btn-sm">View All Products <i class="fa-solid fa-arrow-right"></i></a>
             </div>
 
-            <div class="product-grid reveal" id="featuredProductGrid">
-                <!-- Product Card Template -->
-                <div class="product-card" data-id="16" data-name="Banana" data-price="60" data-image="images/products/Banana.jpeg" data-category="fruits" data-unit="darjan">
-                    <div class="product-card-img-wrap">
-                        <img src="images/products/Banana.jpeg" alt="Banana" class="product-img" loading="lazy" decoding="async">
-                        <div class="product-card-badges"><span class="badge badge-green">Fresh</span></div>
-                        <div class="product-card-actions">
-                            <button type="button" class="product-action-btn" title="Quick View" onclick="openQuickView(16)"><i class="fa-solid fa-eye"></i></button>
-                            <button type="button" class="product-action-btn" title="Wishlist" onclick="toggleWishlist(16, this)"><i class="fa-regular fa-heart"></i></button>
+            <div class="product-grid reveal" id="featuredProductGrid"></div>
+        </section>
+
+        <!-- How FreshCart Works -->
+        <section class="home-section-sm reveal">
+            <div class="section-header">
+                <div>
+                    <div class="section-label"><i class="fa-solid fa-wand-magic-sparkles"></i> Simple & Fast</div>
+                    <h2 class="section-title">How FreshCart Works</h2>
+                </div>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <span class="step-num">01</span>
+                    <div class="step-icon"><i class="fa-solid fa-basket-shopping"></i></div>
+                    <h3>Pick Farm-Fresh Items</h3>
+                    <p>Browse 500+ locally sourced vegetables, fruits, dairy, and pantry staples with transparent Rs. pricing.</p>
+                </div>
+                <div class="step-card">
+                    <span class="step-num">02</span>
+                    <div class="step-icon" style="background:var(--accent-light);color:var(--accent);"><i class="fa-solid fa-scale-balanced"></i></div>
+                    <h3>Custom Weight & Units</h3>
+                    <p>Order exact quantities in KG, Litre, Darjan, or Packs — plus save favorites to your Wishlist for quick reorders.</p>
+                </div>
+                <div class="step-card">
+                    <span class="step-num">03</span>
+                    <div class="step-icon" style="background:#dbeafe;color:#1d4ed8;"><i class="fa-solid fa-truck-fast"></i></div>
+                    <h3>2-Hour Doorstep Delivery</h3>
+                    <p>Free delivery on orders above Rs. 500 across Kathmandu, Lalitpur & Bhaktapur with eSewa or COD.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Customer Reviews & Delivery Coverage -->
+        <section class="home-section reveal">
+            <div class="section-header">
+                <div>
+                    <div class="section-label"><i class="fa-solid fa-heart"></i> Loved by Valley Homes</div>
+                    <h2 class="section-title">What Our Customers Say</h2>
+                </div>
+            </div>
+            <div class="reviews-grid">
+                <div class="review-card">
+                    <div class="review-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                    <p class="review-text">"The vegetables arrive crisp and genuinely fresh every morning. Ordering 0.5 KG or 1.5 KG directly makes weekly meal prep effortless."</p>
+                    <div class="review-author">
+                        <div class="review-avatar">S</div>
+                        <div>
+                            <strong style="display:block;font-size:0.9rem;color:var(--text-heading);">Sita Maharjan</strong>
+                            <span style="font-size:0.78rem;color:var(--text-muted);">Patan, Lalitpur • Verified Buyer</span>
                         </div>
-                    </div>
-                    <div class="product-card-body">
-                        <div class="product-category">Fruits</div>
-                        <h3 class="product-name">Fresh Banana</h3>
-                        <div class="product-price-row">
-                            <div class="product-price">Rs. 60 <span class="price-unit">/Darjan</span></div>
-                        </div>
-                        <button class="btn-add-cart" onclick="addFeaturedToCart(this)">
-                            <i class="fa-solid fa-cart-plus"></i> Add to Cart
-                        </button>
                     </div>
                 </div>
-
-                <div class="product-card" data-id="7" data-name="Carrot" data-price="50" data-image="images/products/Carrot.jpg" data-category="vegetables" data-unit="kg">
-                    <div class="product-card-img-wrap">
-                        <img src="images/products/Carrot.jpg" alt="Carrot" class="product-img" loading="lazy" decoding="async">
-                        <div class="product-card-badges"><span class="badge badge-orange">Organic</span></div>
-                        <div class="product-card-actions">
-                            <button type="button" class="product-action-btn" title="Quick View" onclick="openQuickView(7)"><i class="fa-solid fa-eye"></i></button>
-                            <button type="button" class="product-action-btn" title="Wishlist" onclick="toggleWishlist(7, this)"><i class="fa-regular fa-heart"></i></button>
+                <div class="review-card">
+                    <div class="review-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                    <p class="review-text">"Fastest grocery delivery in Baneshwor! Paid with eSewa and received my dairy and fruits within 90 minutes."</p>
+                    <div class="review-author">
+                        <div class="review-avatar" style="background:#ffedd5;color:#c2410c;">R</div>
+                        <div>
+                            <strong style="display:block;font-size:0.9rem;color:var(--text-heading);">Rohan Shrestha</strong>
+                            <span style="font-size:0.78rem;color:var(--text-muted);">New Baneshwor • Verified Buyer</span>
                         </div>
-                    </div>
-                    <div class="product-card-body">
-                        <div class="product-category">Vegetables</div>
-                        <h3 class="product-name">Fresh Carrot</h3>
-                        <div class="product-price-row">
-                            <div class="product-price">Rs. 50 <span class="price-unit">/KG</span></div>
-                        </div>
-                        <button class="btn-add-cart" onclick="addFeaturedToCart(this)">
-                            <i class="fa-solid fa-cart-plus"></i> Add to Cart
-                        </button>
                     </div>
                 </div>
-
-                <div class="product-card" data-id="47" data-name="Milk" data-price="75" data-image="images/products/Milk.avif" data-category="dairy" data-unit="litre">
-                    <div class="product-card-img-wrap">
-                        <img src="images/products/Milk.avif" alt="Milk" class="product-img" loading="lazy" decoding="async">
-                        <div class="product-card-badges"><span class="badge badge-green">Farm Fresh</span></div>
-                        <div class="product-card-actions">
-                            <button type="button" class="product-action-btn" title="Quick View" onclick="openQuickView(47)"><i class="fa-solid fa-eye"></i></button>
-                            <button type="button" class="product-action-btn" title="Wishlist" onclick="toggleWishlist(47, this)"><i class="fa-regular fa-heart"></i></button>
+                <div class="review-card">
+                    <div class="review-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+                    <p class="review-text">"Great prices compared to local markets and zero hassle with change thanks to eSewa. Love the live order tracking!"</p>
+                    <div class="review-author">
+                        <div class="review-avatar" style="background:#dbeafe;color:#1d4ed8;">A</div>
+                        <div>
+                            <strong style="display:block;font-size:0.9rem;color:var(--text-heading);">Anisha Gurung</strong>
+                            <span style="font-size:0.78rem;color:var(--text-muted);">Jhamsikhel • Verified Buyer</span>
                         </div>
-                    </div>
-                    <div class="product-card-body">
-                        <div class="product-category">Dairy</div>
-                        <h3 class="product-name">Full Cream Milk</h3>
-                        <div class="product-price-row">
-                            <div class="product-price">Rs. 75 <span class="price-unit">/Litre</span></div>
-                        </div>
-                        <button class="btn-add-cart" onclick="addFeaturedToCart(this)">
-                            <i class="fa-solid fa-cart-plus"></i> Add to Cart
-                        </button>
                     </div>
                 </div>
+            </div>
 
-                <div class="product-card" data-id="66" data-name="Bread" data-price="55" data-image="images/products/bread.webp" data-category="snacks" data-unit="pack">
-                    <div class="product-card-img-wrap">
-                        <img src="images/products/bread.webp" alt="Bread" class="product-img" loading="lazy" decoding="async">
-                        <div class="product-card-badges"><span class="badge badge-yellow">Bakery</span></div>
-                        <div class="product-card-actions">
-                            <button type="button" class="product-action-btn" title="Quick View" onclick="openQuickView(66)"><i class="fa-solid fa-eye"></i></button>
-                            <button type="button" class="product-action-btn" title="Wishlist" onclick="toggleWishlist(66, this)"><i class="fa-regular fa-heart"></i></button>
-                        </div>
-                    </div>
-                    <div class="product-card-body">
-                        <div class="product-category">Bakery</div>
-                        <h3 class="product-name">Sandwich Bread</h3>
-                        <div class="product-price-row">
-                            <div class="product-price">Rs. 55 <span class="price-unit">/Pack</span></div>
-                        </div>
-                        <button class="btn-add-cart" onclick="addFeaturedToCart(this)">
-                            <i class="fa-solid fa-cart-plus"></i> Add to Cart
-                        </button>
-                    </div>
+            <div class="zones-bar">
+                <div>
+                    <strong style="color:var(--text-heading);font-size:0.98rem;"><i class="fa-solid fa-location-dot" style="color:var(--primary);"></i> Active Same-Day Delivery Zones</strong>
+                    <p style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;">Order before 2:00 PM for guaranteed same-day delivery</p>
+                </div>
+                <div class="zone-pills">
+                    <span class="zone-pill"><i class="fa-solid fa-circle-check" style="color:var(--primary);"></i> Kathmandu</span>
+                    <span class="zone-pill"><i class="fa-solid fa-circle-check" style="color:var(--primary);"></i> Lalitpur</span>
+                    <span class="zone-pill"><i class="fa-solid fa-circle-check" style="color:var(--primary);"></i> Bhaktapur</span>
+                    <span class="zone-pill"><i class="fa-solid fa-circle-check" style="color:var(--primary);"></i> Kirtipur</span>
                 </div>
             </div>
         </section>
@@ -812,6 +1288,50 @@
 
     </main>
 
+    <!-- Shop Advertisement Popup Banner -->
+    <div class="ad-popup-backdrop" id="shopAdPopup" role="dialog" aria-modal="true" aria-labelledby="adPopupTitle">
+        <div class="ad-popup-card">
+            <button type="button" class="ad-popup-close" id="adPopupCloseBtn" onclick="closeShopAdPopup()" aria-label="Close advertisement">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="ad-popup-visual">
+                <span class="ad-popup-badge"><i class="fa-solid fa-bolt"></i> Mega Harvest Sale</span>
+                <img src="images/products/featured_1.jpg" alt="FreshCart Organic Groceries">
+                <div style="font-size:0.82rem;color:#A0BAA6;">
+                    <strong style="color:#FFC107;display:block;font-size:1rem;">Free Same-Day Delivery</strong>
+                    On all orders above Rs. 500 in KTM Valley
+                </div>
+            </div>
+            <div class="ad-popup-body">
+                <div style="font-size:0.78rem;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:0.6px;">
+                    <i class="fa-solid fa-leaf"></i> FreshCart Special Offer
+                </div>
+                <h2 class="ad-popup-title" id="adPopupTitle">Get <span style="color:var(--primary);">15% OFF</span> Your Fresh Basket!</h2>
+                <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.55;margin:0;">
+                    Farm-fresh vegetables, organic fruits &amp; dairy delivered in 2 hours. Claim your instant discount code below:
+                </p>
+                <div class="ad-popup-coupon">
+                    <i class="fa-solid fa-ticket"></i> Code: <span>FRESH15</span>
+                </div>
+                <form class="ad-popup-form" onsubmit="handleAdPopupSubscribe(event)">
+                    <input type="email" id="adPopupEmail" placeholder="Enter email to unlock FRESH15…" required>
+                    <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">Unlock 15%</button>
+                </form>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;">
+                    <a href="products.html" class="btn btn-outline btn-sm" onclick="closeShopAdPopup()">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
+                    <button type="button" onclick="closeShopAdPopup(true)" style="background:none;border:none;color:var(--text-muted);font-size:0.76rem;cursor:pointer;text-decoration:underline;">Don't show again today</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Wishlist Button -->
+    <button type="button" class="wishlist-fab" onclick="openHomeWishlistModal()" title="View Saved Wishlist">
+        <i class="fa-solid fa-heart" style="color:#ef4444;"></i>
+        <span>Wishlist</span>
+        <span class="wishlist-fab-count" id="homeWishlistCount">0</span>
+    </button>
+
     <footer class="document-footer"></footer>
 
     <script src="js/products.js"></script>
@@ -822,9 +1342,242 @@
             const q = document.getElementById('heroSearchInput').value.trim();
             window.location.href = q ? `products.html?search=${encodeURIComponent(q)}` : 'products.html';
         }
+
+        function updateHomeWishlistCount() {
+            const el = document.getElementById('homeWishlistCount');
+            if (!el) return;
+            const list = JSON.parse(localStorage.getItem('freshcart_wishlist') || '[]');
+            el.textContent = list.length;
+        }
+
+        function startDealsCountdown() {
+            const tick = () => {
+                const now = new Date();
+                const midnight = new Date(now);
+                midnight.setHours(23, 59, 59, 999);
+                const diff = Math.max(0, midnight - now);
+                const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+                const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+                const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+                const hEl = document.getElementById('cdHours');
+                const mEl = document.getElementById('cdMins');
+                const sEl = document.getElementById('cdSecs');
+                if (hEl) hEl.textContent = h;
+                if (mEl) mEl.textContent = m;
+                if (sEl) sEl.textContent = s;
+            };
+            tick();
+            setInterval(tick, 1000);
+        }
+
+        function renderFlashDeals() {
+            const grid = document.getElementById('flashDealsGrid');
+            if (!grid || typeof products === 'undefined') return;
+            const dealIds = [1, 16, 47, 66];
+            const discounts = [20, 25, 15, 18];
+            const dealItems = dealIds.map(id => products.find(p => p.id === id)).filter(Boolean);
+            const fallback = dealItems.length ? dealItems : products.slice(0, 4);
+
+            grid.innerHTML = fallback.map((item, idx) => {
+                const disc = discounts[idx % discounts.length];
+                const oldPrice = (item.price / (1 - disc / 100)).toFixed(0);
+                return `
+                    <div class="deal-card">
+                        <span class="deal-off-badge">${disc}% OFF</span>
+                        <img src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.src='images/products/featured_1.jpg'">
+                        <div>
+                            <div style="font-size:0.75rem;color:#7DAE83;text-transform:capitalize;font-weight:600;">${item.category}</div>
+                            <h3 style="font-size:1rem;color:#EDFAE8;margin:2px 0 6px;">${item.name}</h3>
+                            <div class="deal-price-row">
+                                <span class="deal-price-now">Rs. ${item.price.toFixed(0)}</span>
+                                <span class="deal-price-old">Rs. ${oldPrice}</span>
+                                <span style="font-size:0.75rem;color:#A0BAA6;">/${(item.unit || 'kg').toUpperCase()}</span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="quickAddById(${item.id}, this)">
+                            <i class="fa-solid fa-bolt"></i> Grab Deal
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.filterHomeFeatured = function(category, btnEl) {
+            if (btnEl) {
+                document.querySelectorAll('.featured-tab-btn').forEach(b => b.classList.remove('active'));
+                btnEl.classList.add('active');
+            }
+            const grid = document.getElementById('featuredProductGrid');
+            if (!grid || typeof products === 'undefined') return;
+
+            let list = category === 'all'
+                ? [16, 7, 47, 66, 1, 20, 48, 67].map(id => products.find(p => p.id === id)).filter(Boolean)
+                : products.filter(p => p.category === category).slice(0, 8);
+            if (list.length === 0) list = products.slice(0, 8);
+
+            const wishlist = JSON.parse(localStorage.getItem('freshcart_wishlist') || '[]');
+            const unitMap = { kg: '/KG', litre: '/Litre', darjan: '/Darjan', pcs: '/pc', pack: '/Pack' };
+
+            grid.innerHTML = list.map(item => {
+                const isWished = wishlist.includes(item.id);
+                const unitLabel = unitMap[item.unit || 'kg'] || '/KG';
+                return `
+                    <div class="product-card" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-image="${item.image}" data-category="${item.category}" data-unit="${item.unit || 'kg'}">
+                        <div class="product-card-img-wrap">
+                            <img src="${item.image}" alt="${item.name}" class="product-img" loading="lazy" decoding="async">
+                            <div class="product-card-badges"><span class="badge badge-green">Fresh</span></div>
+                            <div class="product-card-actions">
+                                <button type="button" class="product-action-btn" title="Quick View" onclick="openQuickView(${item.id})"><i class="fa-solid fa-eye"></i></button>
+                                <button type="button" class="product-action-btn ${isWished ? 'wished' : ''}" title="Wishlist" onclick="toggleWishlist(${item.id}, this); setTimeout(updateHomeWishlistCount, 50);"><i class="fa-${isWished ? 'solid' : 'regular'} fa-heart"></i></button>
+                            </div>
+                        </div>
+                        <div class="product-card-body">
+                            <div class="product-category">${item.category}</div>
+                            <h3 class="product-name">${item.name}</h3>
+                            <div class="product-price-row">
+                                <div class="product-price">Rs. ${item.price} <span class="price-unit">${unitLabel}</span></div>
+                            </div>
+                            <button class="btn-add-cart" onclick="addFeaturedToCart(this)">
+                                <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.quickAddById = function(productId, btn) {
+            if (typeof products === 'undefined') return;
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            let cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
+            const unitType = product.unit || 'kg';
+            const step = ['kg', 'litre', 'darjan'].includes(unitType) ? 0.5 : 1;
+            const idx = cart.findIndex(i => i.id === productId);
+            if (idx >= 0) {
+                cart[idx].quantity = Math.round((cart[idx].quantity + step) * 100) / 100;
+            } else {
+                cart.push({ ...product, quantity: step, unit: unitType });
+            }
+            localStorage.setItem('freshcart', JSON.stringify(cart));
+            if (typeof updateGlobalCartCount === 'function') updateGlobalCartCount();
+            if (typeof showToast === 'function') showToast(`Added ${product.name} to cart!`, 'success');
+            if (btn) {
+                const old = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Added!';
+                setTimeout(() => btn.innerHTML = old, 1200);
+            }
+        };
+
+        window.openHomeWishlistModal = function() {
+            const wishlistIds = JSON.parse(localStorage.getItem('freshcart_wishlist') || '[]');
+            const items = (typeof products !== 'undefined') ? products.filter(p => wishlistIds.includes(p.id)) : [];
+            let modal = document.getElementById('fcWishlistModal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'fcWishlistModal';
+                modal.className = 'fc-modal-backdrop';
+                modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('active'); });
+                document.body.appendChild(modal);
+            }
+            modal.innerHTML = `
+                <div class="fc-modal-card" style="max-width:520px;padding:26px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                        <h3 style="margin:0;font-family:var(--font-heading);"><i class="fa-solid fa-heart" style="color:#ef4444;"></i> Your Wishlist (${items.length})</h3>
+                        <button type="button" onclick="document.getElementById('fcWishlistModal').classList.remove('active')" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--text-heading);"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    ${items.length === 0 ? `
+                        <div style="text-align:center;padding:30px 10px;color:var(--text-muted);">
+                            <i class="fa-regular fa-heart" style="font-size:2.5rem;margin-bottom:10px;display:block;opacity:0.5;"></i>
+                            <p>No saved items yet. Tap the heart icon on any product!</p>
+                            <a href="products.html" class="btn btn-primary btn-sm" style="margin-top:14px;">Browse Products</a>
+                        </div>
+                    ` : `
+                        <div style="display:flex;flex-direction:column;gap:12px;max-height:55vh;overflow-y:auto;">
+                            ${items.map(it => `
+                                <div style="display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--border-light);border-radius:12px;background:var(--surface-2);">
+                                    <img src="${it.image}" alt="${it.name}" style="width:52px;height:52px;border-radius:8px;object-fit:cover;">
+                                    <div style="flex:1;">
+                                        <div style="font-weight:700;color:var(--text-heading);font-size:0.95rem;">${it.name}</div>
+                                        <div style="font-size:0.82rem;color:var(--primary-dark);font-weight:700;">Rs. ${it.price} / ${(it.unit || 'kg').toUpperCase()}</div>
+                                    </div>
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="quickAddById(${it.id}, this)"><i class="fa-solid fa-cart-plus"></i> Add</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+            modal.classList.add('active');
+        };
+
+        function openShopAdPopup() {
+            const todayKey = new Date().toISOString().slice(0, 10);
+            if (localStorage.getItem('freshcart_ad_dismissed_date') === todayKey) return;
+            if (sessionStorage.getItem('freshcart_ad_shown')) return;
+            const popup = document.getElementById('shopAdPopup');
+            if (!popup) return;
+            setTimeout(() => {
+                popup.classList.add('active');
+                sessionStorage.setItem('freshcart_ad_shown', '1');
+            }, 650);
+        }
+
+        function closeShopAdPopup(dontShowToday = false) {
+            const popup = document.getElementById('shopAdPopup');
+            if (popup) popup.classList.remove('active');
+            if (dontShowToday) {
+                localStorage.setItem('freshcart_ad_dismissed_date', new Date().toISOString().slice(0, 10));
+            }
+        }
+
+        async function handleAdPopupSubscribe(e) {
+            e.preventDefault();
+            const input = document.getElementById('adPopupEmail');
+            const email = input?.value?.trim();
+            if (!email || !email.includes('@')) {
+                if (typeof showToast === 'function') showToast('Please enter a valid email address.', 'error');
+                return;
+            }
+            const btn = e.target.querySelector('button[type="submit"]');
+            if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+            try {
+                const res = await fetch('/api/subscribe-user', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email,
+                        firstName: 'FreshCart',
+                        lastName: 'VIP',
+                        couponCode: 'FRESH15',
+                        source: 'shop_ad_popup'
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success) {
+                    if (typeof showToast === 'function') showToast(`Coupon FRESH15 sent to ${email}!`, 'success');
+                } else {
+                    if (typeof showToast === 'function') showToast(`Use code FRESH15 at checkout!`, 'info');
+                }
+            } catch (err) {
+                if (typeof showToast === 'function') showToast(`Use code FRESH15 at checkout for 15% OFF!`, 'success');
+            }
+            closeShopAdPopup(true);
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const inp = document.getElementById('heroSearchInput');
             if (inp) inp.addEventListener('keypress', e => { if (e.key === 'Enter') handleHeroSearch(); });
+            const adPopup = document.getElementById('shopAdPopup');
+            if (adPopup) {
+                adPopup.addEventListener('click', e => { if (e.target === adPopup) closeShopAdPopup(); });
+            }
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShopAdPopup(); });
+            openShopAdPopup();
+            startDealsCountdown();
+            renderFlashDeals();
+            filterHomeFeatured('all');
+            updateHomeWishlistCount();
         });
 
         // Add to cart from featured section

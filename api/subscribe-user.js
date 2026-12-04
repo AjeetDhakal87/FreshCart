@@ -22,7 +22,7 @@ export default async function handler(req, res) {
     }
 
     try {
-        const { email, firstName, lastName, phone, couponCode, listId = 6 } = req.body || {};
+        const { email, firstName, lastName, phone, couponCode, source, listId = 6 } = req.body || {};
 
         if (!email) {
             return res.status(400).json({ success: false, error: 'Email address is required.' });
@@ -33,6 +33,7 @@ export default async function handler(req, res) {
         if (firstName) attributes.FIRSTNAME = firstName.trim();
         if (lastName) attributes.LASTNAME = lastName.trim();
         if (couponCode) attributes.COUPON_CODE = couponCode.toString().trim().toUpperCase();
+        if (source) attributes.SIGNUP_SOURCE = source.toString().trim();
 
         // Format phone number to E.164 standard (Brevo requires international format for SMS attribute)
         if (phone) {
@@ -141,6 +142,28 @@ export default async function handler(req, res) {
 
         // Status 201 (Created) or 204 (Updated) or 200 means success
         if (brevoResponse.ok || brevoResponse.status === 201 || brevoResponse.status === 204) {
+            // Fire Brevo behavioral event (non-blocking)
+            try {
+                await fetch('https://api.brevo.com/v3/events', {
+                    method: 'POST',
+                    headers: {
+                        'api-key': apiKey,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        event_name: 'user_subscribed',
+                        identifiers: { email_id: email.trim().toLowerCase() },
+                        event_properties: {
+                            source: source || 'website',
+                            coupon_code: couponCode || attributes.COUPON_CODE || 'WELCOME10'
+                        }
+                    })
+                });
+            } catch (evErr) {
+                console.warn('Brevo subscribe event warning:', evErr);
+            }
+
             return res.status(200).json({
                 success: true,
                 message: 'Contact added to Brevo "New user" list successfully! Automation triggered.',

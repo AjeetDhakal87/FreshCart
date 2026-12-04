@@ -254,6 +254,24 @@ window.sendOrderEmail = async function(orderData, customerEmail, customerName) {
     }
 };
 
+// Brevo Admin New Order Alert Helper
+window.sendAdminNewOrderEmail = async function(orderData, customerName) {
+    try {
+        await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                type: 'admin_new_order_alert',
+                to: 'ajeetdhakal9867165189@gmail.com',
+                name: customerName || orderData?.full_name || 'Customer',
+                order: orderData
+            })
+        });
+    } catch (err) {
+        console.warn('Non-blocking error dispatching admin order alert email:', err);
+    }
+};
+
 // Brevo Contact Sync Helper (Calls /api/subscribe-user to add to list 6 "New user")
 window.syncBrevoContact = async function(contactData) {
     try {
@@ -268,6 +286,8 @@ window.syncBrevoContact = async function(contactData) {
                 lastName: contactData.lastName || '',
                 phone: contactData.phone || '',
                 couponCode: contactData.couponCode || '',
+                source: contactData.source || 'website',
+                sendWelcomeEmail: contactData.sendWelcomeEmail !== false,
                 listId: 6
             })
         });
@@ -280,6 +300,48 @@ window.syncBrevoContact = async function(contactData) {
         }
     } catch (e) {
         console.warn("Non-blocking error syncing with Brevo:", e);
+    }
+};
+
+// Brevo Order Status Update Email Helper
+window.sendOrderStatusEmail = async function(orderData, newStatus, customerEmail, customerName) {
+    try {
+        if (!customerEmail) return;
+        await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                type: 'order_status_update',
+                to: customerEmail,
+                name: customerName || orderData?.full_name || 'Customer',
+                newStatus: newStatus,
+                order: orderData
+            })
+        });
+    } catch (err) {
+        console.warn('Non-blocking error dispatching order status email:', err);
+    }
+};
+
+// Brevo Abandoned Cart Recovery Helper
+window.sendAbandonedCartEmail = async function(cartItems, customerEmail, customerName) {
+    try {
+        if (!customerEmail || !Array.isArray(cartItems) || cartItems.length === 0) return;
+        await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                type: 'abandoned_cart',
+                to: customerEmail,
+                name: customerName || 'Valued Customer',
+                order: {
+                    items: cartItems,
+                    coupon_code: 'FRESH15'
+                }
+            })
+        });
+    } catch (err) {
+        console.warn('Non-blocking error dispatching abandoned cart email:', err);
     }
 };
 

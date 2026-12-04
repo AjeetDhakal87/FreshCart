@@ -289,7 +289,8 @@ window.switchView = function(view, element) {
             products: 'Manage Store Catalog',
             orders: 'Manage Customer Orders',
             accounting: 'Accounting & Financial Ledger',
-            users: 'Manage Customers & Roles'
+            users: 'Manage Customers & Roles',
+            marketing: 'Brevo Email Marketing & Automation'
         };
         viewTitle.textContent = titles[view] || 'Admin Dashboard';
     }
@@ -312,6 +313,8 @@ async function renderActiveView() {
         renderAccountingView(container);
     } else if (activeView === 'users') {
         renderUsersView(container);
+    } else if (activeView === 'marketing') {
+        renderMarketingView(container);
     }
 }
 
@@ -321,15 +324,50 @@ async function renderActiveView() {
 async function renderDashboardView(container) {
     const totalProducts = allProducts.length;
     const totalUsers = allUsers.length;
+    const pendingCount = allOrders.filter(o => o.status === 'Pending').length;
+    const processingCount = allOrders.filter(o => o.status === 'Processing').length;
+    const shippingCount = allOrders.filter(o => o.status === 'Shipped' || o.status === 'Shipping').length;
+    const deliveredCount = allOrders.filter(o => o.status === 'Delivered').length;
+    const cancelledCount = allOrders.filter(o => o.status === 'Cancelled').length;
+    const totalOrdersCount = Math.max(1, allOrders.length);
+    const categoriesCount = new Set(allProducts.map(p => p.category)).size;
+
+    // Compute 7-day revenue data
+    const last7Days = [];
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = d.toLocaleDateString('en-CA');
+        const label = d.toLocaleDateString('en-US', { weekday: 'short' });
+        const dayOrders = allOrders.filter(o => new Date(o.created_at).toLocaleDateString('en-CA') === key && o.status !== 'Cancelled');
+        const rev = dayOrders.reduce((s, o) => s + parseFloat(o.total || 0), 0);
+        last7Days.push({ key, label, rev, count: dayOrders.length });
+    }
+    const maxDayRev = Math.max(1, ...last7Days.map(d => d.rev));
 
     // Show loading placeholders while RPC fetches
     container.innerHTML = `
+        <!-- Quick Actions Bar -->
+        <div class="quick-actions-bar">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-weight:700;color:var(--text-dark);font-size:0.95rem;"><i class="fa-solid fa-bolt" style="color:var(--primary-color);"></i> Quick Actions</span>
+                ${pendingCount > 0 ? `<span class="badge badge-pending">${pendingCount} Pending</span>` : ''}
+            </div>
+            <div class="quick-actions-group">
+                <button class="btn btn-primary btn-sm" onclick="openProductModal()"><i class="fa-solid fa-plus"></i> Add Product</button>
+                <button class="btn btn-outline btn-sm" onclick="switchView('orders', document.querySelectorAll('.menu-item')[2]); setTimeout(() => filterOrdersByStatus('Pending'), 100)"><i class="fa-solid fa-clock"></i> Pending Queue</button>
+                <button class="btn btn-outline btn-sm" onclick="exportAdminOrdersCSV()"><i class="fa-solid fa-file-csv"></i> Export Orders</button>
+                <button class="btn btn-outline btn-sm" onclick="switchView('accounting', document.querySelectorAll('.menu-item')[3])"><i class="fa-solid fa-file-invoice-dollar"></i> Accounting</button>
+            </div>
+        </div>
+
         <!-- Metrics Grid -->
         <div class="metrics-grid">
             <div class="metric-card">
                 <div class="metric-info">
                     <h3>Today's Revenue</h3>
                     <div class="metric-value" id="kpi-today-revenue"><i class="fa-solid fa-spinner fa-spin"></i></div>
+                    <span style="font-size:0.75rem;color:var(--text-muted);">Paid & delivered today</span>
                 </div>
                 <div class="metric-icon bg-green-light">
                     <i class="fa-solid fa-wallet"></i>
@@ -339,6 +377,7 @@ async function renderDashboardView(container) {
                 <div class="metric-info">
                     <h3>Today's Orders</h3>
                     <div class="metric-value" id="kpi-today-orders"><i class="fa-solid fa-spinner fa-spin"></i></div>
+                    <span style="font-size:0.75rem;color:var(--text-muted);">${pendingCount + processingCount} active in queue</span>
                 </div>
                 <div class="metric-icon bg-blue-light">
                     <i class="fa-solid fa-cart-shopping"></i>
@@ -348,6 +387,7 @@ async function renderDashboardView(container) {
                 <div class="metric-info">
                     <h3>Active Catalog</h3>
                     <div class="metric-value">${totalProducts}</div>
+                    <span style="font-size:0.75rem;color:var(--text-muted);">Across ${categoriesCount} categories</span>
                 </div>
                 <div class="metric-icon bg-orange-light">
                     <i class="fa-solid fa-boxes-stacked"></i>
@@ -357,9 +397,63 @@ async function renderDashboardView(container) {
                 <div class="metric-info">
                     <h3>Total Customers</h3>
                     <div class="metric-value">${totalUsers}</div>
+                    <span style="font-size:0.75rem;color:var(--text-muted);">${allOrders.length} lifetime orders</span>
                 </div>
                 <div class="metric-icon bg-purple-light">
                     <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Row -->
+        <div class="analytics-grid">
+            <div class="panel">
+                <div class="panel-header" style="margin-bottom:10px;">
+                    <h2 class="panel-title"><i class="fa-solid fa-chart-column"></i> Last 7 Days Revenue</h2>
+                    <span style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Total: Rs. ${last7Days.reduce((s,d)=>s+d.rev,0).toFixed(0)}</span>
+                </div>
+                <div class="chart-bars">
+                    ${last7Days.map(d => {
+                        const pct = Math.max(4, Math.round((d.rev / maxDayRev) * 100));
+                        return `
+                            <div class="chart-bar-col" title="${d.key}: ${d.count} orders, Rs. ${d.rev.toFixed(0)}">
+                                <span class="chart-bar-val">${d.rev > 0 ? 'Rs.' + Math.round(d.rev) : '0'}</span>
+                                <div class="chart-bar-track">
+                                    <div class="chart-bar-fill" style="height:${pct}%;"></div>
+                                </div>
+                                <span class="chart-bar-label">${d.label}</span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header" style="margin-bottom:14px;">
+                    <h2 class="panel-title"><i class="fa-solid fa-chart-pie"></i> Order Breakdown</h2>
+                    <span style="font-size:0.82rem;color:var(--text-muted);">${allOrders.length} orders</span>
+                </div>
+                <div class="status-breakdown-list">
+                    ${[
+                        { label: 'Pending', count: pendingCount, color: '#f59e0b', filter: 'Pending' },
+                        { label: 'Processing', count: processingCount, color: '#3b82f6', filter: 'Processing' },
+                        { label: 'Shipping', count: shippingCount, color: '#8b5cf6', filter: 'Shipping' },
+                        { label: 'Delivered', count: deliveredCount, color: '#10b981', filter: 'Delivered' },
+                        { label: 'Cancelled', count: cancelledCount, color: '#ef4444', filter: 'Cancelled' }
+                    ].map(st => {
+                        const pct = Math.round((st.count / totalOrdersCount) * 100);
+                        return `
+                            <div class="status-breakdown-item" onclick="switchView('orders', document.querySelectorAll('.menu-item')[2]); setTimeout(() => filterOrdersByStatus('${st.filter}'), 100)">
+                                <div class="status-breakdown-top">
+                                    <span>${st.label}</span>
+                                    <span>${st.count} (${pct}%)</span>
+                                </div>
+                                <div class="status-bar-bg">
+                                    <div class="status-bar-fill" style="width:${pct}%;background:${st.color};"></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
                 </div>
             </div>
         </div>
@@ -459,21 +553,47 @@ async function renderDashboardView(container) {
     }
 }
 
+let adminProdCategory = 'all';
+let adminProdSort = 'default';
+let adminProdViewMode = 'table';
+
 function renderProductsView(container) {
+    const categories = ['all', ...new Set(allProducts.map(p => p.category))];
+
     container.innerHTML = `
         <div class="panel">
             <div class="panel-header">
                 <h2 class="panel-title"><i class="fa-solid fa-boxes-stacked"></i> Products Catalog (${allProducts.length})</h2>
-                <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
-                    <div class="search-bar" style="display: flex; background: var(--bg-color); border-radius: 8px; border: 1px solid var(--border-color); padding: 5px; min-width: 250px;">
-                        <i class="fa-solid fa-magnifying-glass" style="padding: 10px; color: var(--text-light);"></i>
-                        <input type="text" id="adminSearchInput" oninput="filterAdminProducts()" placeholder="Search catalog..." style="flex: 1; border: none; background: transparent; padding: 5px 10px 5px 0; outline: none; color: var(--text-dark);">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <div class="search-bar" style="display: flex; background: var(--bg-color); border-radius: 8px; border: 1px solid var(--border-color); padding: 4px 8px; min-width: 220px;">
+                        <i class="fa-solid fa-magnifying-glass" style="padding: 9px; color: var(--text-light);"></i>
+                        <input type="text" id="adminSearchInput" oninput="filterAdminProducts()" placeholder="Search catalog..." style="flex: 1; border: none; background: transparent; padding: 5px 8px 5px 0; outline: none; color: var(--text-dark);">
                     </div>
-                    <button class="btn btn-primary" onclick="openProductModal()"><i class="fa-solid fa-plus"></i> Add Product</button>
+                    <select id="adminProdSortSelect" class="form-control" style="width:auto;padding:8px 12px;cursor:pointer;" onchange="adminProdSort=this.value; filterAdminProducts();">
+                        <option value="default">Sort: Default</option>
+                        <option value="price-asc">Price: Low–High</option>
+                        <option value="price-desc">Price: High–Low</option>
+                        <option value="name-asc">Name: A–Z</option>
+                    </select>
+                    <button class="btn btn-outline btn-sm" onclick="setAdminProductView('${adminProdViewMode === 'table' ? 'grid' : 'table'}')" title="Toggle Grid/Table View">
+                        <i class="fa-solid fa-${adminProdViewMode === 'table' ? 'grip' : 'table-list'}"></i>
+                    </button>
+                    <button class="btn btn-outline btn-sm" onclick="exportAdminProductsCSV()"><i class="fa-solid fa-file-csv"></i> Export</button>
+                    <button class="btn btn-primary btn-sm" onclick="openProductModal()"><i class="fa-solid fa-plus"></i> Add Product</button>
                 </div>
             </div>
+
+            <div class="admin-cat-pills" id="adminCatPills">
+                ${categories.map(cat => `
+                    <button type="button" class="admin-cat-pill ${adminProdCategory === cat ? 'active' : ''}" onclick="setAdminProdCategory('${cat}', this)">
+                        ${cat === 'all' ? 'All (' + allProducts.length + ')' : cat}
+                    </button>
+                `).join('')}
+            </div>
+
+            <div id="adminProductsGridContainer" class="admin-prod-grid" style="display:${adminProdViewMode === 'grid' ? 'grid' : 'none'};"></div>
             
-            <div class="table-responsive">
+            <div class="table-responsive" id="adminProductsTableContainer" style="display:${adminProdViewMode === 'table' ? 'block' : 'none'};">
                 <table class="admin-table">
                     <thead>
                         <tr>
@@ -498,36 +618,94 @@ function renderProductsView(container) {
     filterAdminProducts();
 }
 
+window.setAdminProdCategory = function(cat, btn) {
+    adminProdCategory = cat;
+    document.querySelectorAll('.admin-cat-pill').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    filterAdminProducts();
+};
+
+window.setAdminProductView = function(mode) {
+    adminProdViewMode = mode;
+    const activeMenu = document.querySelectorAll('.menu-item')[1];
+    renderProductsView(document.getElementById('dynamicViewContent'));
+    if (activeMenu) activeMenu.classList.add('active');
+};
+
+window.exportAdminProductsCSV = function() {
+    const headers = ['ID', 'Name', 'Category', 'Unit', 'Price (Rs.)'];
+    const rows = allProducts.map(p => [p.id, `"${(p.name || '').replace(/"/g, '""')}"`, p.category, p.unit || 'kg', p.price]);
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `freshcart-products-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Products catalog exported to CSV!', 'success');
+};
+
 window.filterAdminProducts = function() {
     const searchVal = document.getElementById('adminSearchInput')?.value.toLowerCase().trim() || '';
     const tbody = document.getElementById('adminProductsTableBody');
-    if (!tbody) return;
+    const gridEl = document.getElementById('adminProductsGridContainer');
+    if (!tbody && !gridEl) return;
 
-    const filtered = allProducts.filter(p => 
-        p.name.toLowerCase().includes(searchVal) || 
-        p.category.toLowerCase().includes(searchVal) ||
-        String(p.id).includes(searchVal)
-    );
+    let filtered = allProducts.filter(p => {
+        const matchesCat = adminProdCategory === 'all' || p.category === adminProdCategory;
+        const matchesSearch = !searchVal ||
+            p.name.toLowerCase().includes(searchVal) || 
+            p.category.toLowerCase().includes(searchVal) ||
+            String(p.id).includes(searchVal);
+        return matchesCat && matchesSearch;
+    });
 
-    tbody.innerHTML = filtered.map(prod => `
-        <tr>
-            <td>${prod.id}</td>
-            <td><img src="${prod.image}" alt="${prod.name}" class="thumbnail-img" onerror="this.onerror=null;this.src='';this.style.cssText='display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#a8edea,#fed6e3);color:#333;width:45px;height:45px;border-radius:6px;font-size:1.1rem;font-weight:700;';this.alt='${prod.name[0]}';"></td>
-            <td style="font-weight: 600;">${prod.name}</td>
-            <td style="text-transform: capitalize;"><span class="badge badge-user">${prod.category}</span></td>
-            <td style="font-weight: 500; text-transform: uppercase;">${prod.unit || 'kg'}</td>
-            <td style="font-weight: bold; color: var(--primary-color);">Rs. ${parseFloat(prod.price).toFixed(2)}</td>
-            <td style="text-align: right;">
-                <div class="action-group" style="justify-content: flex-end;">
-                    <button class="btn btn-edit btn-sm" onclick="openProductModal(${prod.id})"><i class="fa-regular fa-pen-to-square"></i> Edit</button>
-                    <button class="btn btn-delete btn-sm" onclick="deleteProduct(${prod.id})"><i class="fa-regular fa-trash-can"></i> Delete</button>
+    if (adminProdSort === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+    else if (adminProdSort === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+    else if (adminProdSort === 'name-asc') filtered.sort((a, b) => a.name.localeCompare(b.name));
+
+    if (tbody) {
+        tbody.innerHTML = filtered.map(prod => `
+            <tr>
+                <td>${prod.id}</td>
+                <td><img src="${prod.image}" alt="${prod.name}" class="thumbnail-img" onerror="this.onerror=null;this.src='';this.style.cssText='display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#a8edea,#fed6e3);color:#333;width:45px;height:45px;border-radius:6px;font-size:1.1rem;font-weight:700;';this.alt='${prod.name[0]}';"></td>
+                <td style="font-weight: 600;">${prod.name}</td>
+                <td style="text-transform: capitalize;"><span class="badge badge-user">${prod.category}</span></td>
+                <td style="font-weight: 500; text-transform: uppercase;">${prod.unit || 'kg'}</td>
+                <td style="font-weight: bold; color: var(--primary-color);">Rs. ${parseFloat(prod.price).toFixed(2)}</td>
+                <td style="text-align: right;">
+                    <div class="action-group" style="justify-content: flex-end;">
+                        <button class="btn btn-edit btn-sm" onclick="openProductModal(${prod.id})"><i class="fa-regular fa-pen-to-square"></i> Edit</button>
+                        <button class="btn btn-delete btn-sm" onclick="deleteProduct(${prod.id})"><i class="fa-regular fa-trash-can"></i> Delete</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-light); padding: 30px;">No matching products found.</td></tr>';
+        }
+    }
+
+    if (gridEl) {
+        gridEl.innerHTML = filtered.length === 0
+            ? '<div style="grid-column:1/-1;text-align:center;color:var(--text-light);padding:30px;">No matching products found.</div>'
+            : filtered.map(prod => `
+                <div class="admin-prod-card">
+                    <img src="${prod.image}" alt="${prod.name}" onerror="this.src='images/products/featured_1.jpg'">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span class="badge badge-user" style="text-transform:capitalize;">${prod.category}</span>
+                        <span style="font-size:0.75rem;color:var(--text-muted);">#${prod.id}</span>
+                    </div>
+                    <div style="font-weight:700;color:var(--text-dark);">${prod.name}</div>
+                    <div style="font-weight:800;color:var(--primary-color);">Rs. ${parseFloat(prod.price).toFixed(2)} <span style="font-size:0.75rem;font-weight:500;color:var(--text-muted);">/${(prod.unit||'kg').toUpperCase()}</span></div>
+                    <div class="action-group" style="margin-top:auto;">
+                        <button class="btn btn-edit btn-sm" style="flex:1;" onclick="openProductModal(${prod.id})"><i class="fa-regular fa-pen-to-square"></i> Edit</button>
+                        <button class="btn btn-delete btn-sm" onclick="deleteProduct(${prod.id})"><i class="fa-regular fa-trash-can"></i></button>
+                    </div>
                 </div>
-            </td>
-        </tr>
-    `).join('');
-
-    if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-light); padding: 30px;">No matching products found.</td></tr>';
+            `).join('');
     }
 };
 
@@ -535,6 +713,44 @@ window.filterAdminProducts = function() {
 window.filterOrdersByStatus = function(status) {
     orderStatusFilter = status;
     renderActiveView();
+};
+
+let adminOrderSearch = '';
+
+window.exportAdminOrdersCSV = function() {
+    const headers = ['Order ID', 'Customer', 'Phone', 'Address', 'Status', 'Payment', 'Total (Rs.)', 'Created At'];
+    const rows = allOrders.map(o => {
+        const user = allUsers.find(u => u.id === o.user_id);
+        const name = o.full_name || (user ? user.full_name : 'Guest User');
+        return [
+            `FC-${o.id}`,
+            `"${(name || '').replace(/"/g, '""')}"`,
+            `"${(o.phone || '').replace(/"/g, '""')}"`,
+            `"${(o.address || '').replace(/"/g, '""')}"`,
+            o.status,
+            o.payment_status || 'Unpaid',
+            parseFloat(o.total || 0).toFixed(2),
+            new Date(o.created_at).toISOString()
+        ];
+    });
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `freshcart-orders-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Orders exported to CSV!', 'success');
+};
+
+window.handleAdminOrderSearch = function(val) {
+    adminOrderSearch = (val || '').toLowerCase().trim();
+    const rows = document.querySelectorAll('#dynamicViewContent table.admin-table tbody tr[data-order-id]');
+    rows.forEach(tr => {
+        const text = tr.textContent.toLowerCase();
+        tr.style.display = (!adminOrderSearch || text.includes(adminOrderSearch)) ? '' : 'none';
+    });
 };
 
 function renderOrdersView(container) {
@@ -620,6 +836,13 @@ function renderOrdersView(container) {
                     <p style="font-size: 0.85rem; color: var(--text-light); margin-top: 4px;">
                         Dynamic Order Aging & Status Duration Tracking • ${allOrders.length} Total Orders
                     </p>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                    <div class="search-bar" style="display: flex; background: var(--bg-color); border-radius: 8px; border: 1px solid var(--border-color); padding: 4px 8px; min-width: 230px;">
+                        <i class="fa-solid fa-magnifying-glass" style="padding: 9px; color: var(--text-light);"></i>
+                        <input type="text" id="adminOrderSearchInput" value="${adminOrderSearch}" oninput="handleAdminOrderSearch(this.value)" placeholder="Search FC-ID, customer, phone..." style="flex: 1; border: none; background: transparent; padding: 5px 8px 5px 0; outline: none; color: var(--text-dark);">
+                    </div>
+                    <button class="btn btn-outline btn-sm" onclick="exportAdminOrdersCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
                 </div>
             </div>
 
@@ -850,11 +1073,44 @@ function renderOrdersView(container) {
     `;
 }
 
+let adminUserSearch = '';
+let adminUserRoleFilter = 'all';
+
 function renderUsersView(container) {
+    // Compute per-user order stats
+    const userStatsMap = {};
+    allOrders.forEach(o => {
+        if (!o.user_id) return;
+        if (!userStatsMap[o.user_id]) userStatsMap[o.user_id] = { count: 0, spent: 0 };
+        userStatsMap[o.user_id].count += 1;
+        if (o.status !== 'Cancelled') {
+            userStatsMap[o.user_id].spent += parseFloat(o.total || 0);
+        }
+    });
+
+    const filteredUsers = allUsers.filter(u => {
+        const name = (u.full_name || 'User').toLowerCase();
+        const id = String(u.id || '').toLowerCase();
+        const matchesSearch = !adminUserSearch || name.includes(adminUserSearch) || id.includes(adminUserSearch);
+        const matchesRole = adminUserRoleFilter === 'all' || u.role === adminUserRoleFilter;
+        return matchesSearch && matchesRole;
+    });
+
     container.innerHTML = `
         <div class="panel">
             <div class="panel-header">
-                <h2 class="panel-title"><i class="fa-solid fa-users"></i> Registered Customers (${allUsers.length})</h2>
+                <h2 class="panel-title"><i class="fa-solid fa-users"></i> Registered Customers (${filteredUsers.length} / ${allUsers.length})</h2>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                    <div class="search-bar" style="display: flex; background: var(--bg-color); border-radius: 8px; border: 1px solid var(--border-color); padding: 4px 8px; min-width: 210px;">
+                        <i class="fa-solid fa-magnifying-glass" style="padding: 9px; color: var(--text-light);"></i>
+                        <input type="text" id="adminUserSearchInput" value="${adminUserSearch}" oninput="adminUserSearch=this.value.toLowerCase().trim(); renderUsersView(document.getElementById('dynamicViewContent'));" placeholder="Search name or ID..." style="flex: 1; border: none; background: transparent; padding: 5px 8px 5px 0; outline: none; color: var(--text-dark);">
+                    </div>
+                    <select class="form-control" style="width:auto;padding:8px 12px;cursor:pointer;" onchange="adminUserRoleFilter=this.value; renderUsersView(document.getElementById('dynamicViewContent'));">
+                        <option value="all" ${adminUserRoleFilter === 'all' ? 'selected' : ''}>All Roles</option>
+                        <option value="user" ${adminUserRoleFilter === 'user' ? 'selected' : ''}>Customers Only</option>
+                        <option value="admin" ${adminUserRoleFilter === 'admin' ? 'selected' : ''}>Admins Only</option>
+                    </select>
+                </div>
             </div>
             
             <div class="table-responsive">
@@ -863,16 +1119,18 @@ function renderUsersView(container) {
                         <tr>
                             <th>Avatar</th>
                             <th>Customer Name</th>
+                            <th>Orders</th>
+                            <th>Total Spent</th>
                             <th>Account ID</th>
                             <th>System Role</th>
-                            <th>Assigned Status</th>
                             <th>Toggle Admin Access</th>
                         </tr>
                     </thead>
                     <tbody>
-                        ${allUsers.map(profile => {
+                        ${filteredUsers.map(profile => {
                             const name = profile.full_name || 'User';
                             const letter = name[0].toUpperCase();
+                            const stats = userStatsMap[profile.id] || { count: 0, spent: 0 };
                             
                             return `
                                 <tr>
@@ -880,9 +1138,10 @@ function renderUsersView(container) {
                                         <div class="admin-avatar" style="background-color: ${profile.role === 'admin' ? '#e74c3c' : 'var(--primary-color)'}; font-size: 1rem; width: 35px; height: 35px;">${letter}</div>
                                     </td>
                                     <td style="font-weight: 600;">${name}</td>
-                                    <td style="font-family: monospace; font-size: 0.85rem; color: var(--text-light);">${profile.id}</td>
+                                    <td><span class="badge badge-user">${stats.count} order${stats.count !== 1 ? 's' : ''}</span></td>
+                                    <td style="font-weight: 700; color: var(--primary-color);">Rs. ${stats.spent.toFixed(2)}</td>
+                                    <td style="font-family: monospace; font-size: 0.82rem; color: var(--text-light);">${profile.id}</td>
                                     <td><span id="role-badge-${profile.id}" class="badge ${profile.role === 'admin' ? 'badge-admin' : 'badge-user'}">${profile.role}</span></td>
-                                    <td><span class="badge badge-delivered">Active</span></td>
                                     <td>
                                         <select class="form-control" style="padding: 6px 12px; font-size: 0.85rem; width: auto; cursor: pointer;" onchange="updateUserRole('${profile.id}', this.value)">
                                             <option value="user" ${profile.role === 'user' ? 'selected' : ''}>Standard User</option>
@@ -892,6 +1151,7 @@ function renderUsersView(container) {
                                 </tr>
                             `;
                         }).join('')}
+                        ${filteredUsers.length === 0 ? '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-light);">No matching customers found.</td></tr>' : ''}
                     </tbody>
                 </table>
             </div>
@@ -900,6 +1160,11 @@ function renderUsersView(container) {
 }
 
 // ----------------- CORE DATA OPERATIONS -----------------
+
+window.updateModalImagePreview = function(url) {
+    const img = document.getElementById('modalProdImgPreview');
+    if (img) img.src = url || 'images/products/featured_1.jpg';
+};
 
 // Add/Edit Product Modal triggers
 window.openProductModal = function(productId = null) {
@@ -921,11 +1186,13 @@ window.openProductModal = function(productId = null) {
             document.getElementById('modalProdPrice').value = prod.price;
             document.getElementById('modalProdUnit').value = prod.unit || 'kg';
             document.getElementById('modalProdImage').value = prod.image;
+            updateModalImagePreview(prod.image);
         }
     } else {
         title.textContent = 'Add New Product';
         // Set generic placeholder image
         document.getElementById('modalProdImage').value = 'images/products/product_1.jpg';
+        updateModalImagePreview('images/products/product_1.jpg');
     }
     
     modal.classList.add('active');
@@ -1040,6 +1307,13 @@ window.updateOrderStatus = async function(orderId, newStatus) {
             .eq('id', orderId);
 
         if (error) throw error;
+
+        // Dispatch Brevo Order Status Update Email if customer email is available
+        const customerEmail = order.email || order.customer_email || allUsers.find(u => u.id === order.user_id)?.email || null;
+        const customerName = order.full_name || allUsers.find(u => u.id === order.user_id)?.full_name || 'Customer';
+        if (customerEmail && typeof window.sendOrderStatusEmail === 'function') {
+            window.sendOrderStatusEmail(order, newStatus, customerEmail, customerName);
+        }
 
         showToast(`Order #FC-${orderId} status moved to ${normalizeStatus(newStatus)}! Timer reset.`, "success");
 
@@ -1850,4 +2124,190 @@ window.printAdminInvoice = function(orderId) {
         </body></html>
     `);
     w.document.close();
+};
+
+// ----------------- BREVO EMAIL MARKETING & AUTOMATION -----------------
+function renderMarketingView(container) {
+    const customerEmails = [...new Set(
+        allUsers.map(u => u.email).concat(allOrders.map(o => o.email || o.customer_email)).filter(Boolean)
+    )];
+
+    container.innerHTML = `
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-info">
+                    <h3>Welcome Automation</h3>
+                    <div class="metric-value" style="font-size:1.3rem;color:var(--primary-color);">Active</div>
+                    <span style="font-size:0.75rem;color:var(--text-muted);">Popup (FRESH15) & Signup (WELCOME10)</span>
+                </div>
+                <div class="metric-icon bg-green-light"><i class="fa-solid fa-envelope-open-text"></i></div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-info">
+                    <h3>Order Lifecycle Emails</h3>
+                    <div class="metric-value" style="font-size:1.3rem;color:#1d4ed8;">Active</div>
+                    <span style="font-size:0.75rem;color:var(--text-muted);">Confirmation + Live Status Updates</span>
+                </div>
+                <div class="metric-icon bg-blue-light"><i class="fa-solid fa-truck-fast"></i></div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-info">
+                    <h3>Abandoned Cart Recovery</h3>
+                    <div class="metric-value" style="font-size:1.3rem;color:#b45309;">Active</div>
+                    <span style="font-size:0.75rem;color:var(--text-muted);">Auto-triggers after 2m idle cart</span>
+                </div>
+                <div class="metric-icon bg-orange-light"><i class="fa-solid fa-cart-arrow-down"></i></div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-info">
+                    <h3>Reachable Contacts</h3>
+                    <div class="metric-value">${customerEmails.length}</div>
+                    <span style="font-size:0.75rem;color:var(--text-muted);">Synced to Brevo List #6</span>
+                </div>
+                <div class="metric-icon bg-purple-light"><i class="fa-solid fa-address-book"></i></div>
+            </div>
+        </div>
+
+        <div class="analytics-grid" style="margin-top:20px;">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title"><i class="fa-solid fa-bullhorn"></i> Send Brevo Promotional Campaign</h2>
+                </div>
+                <form onsubmit="sendBrevoCampaign(event)" style="display:flex;flex-direction:column;gap:14px;">
+                    <div class="form-group">
+                        <label>Target Audience</label>
+                        <select id="campTargetMode" class="form-control" onchange="document.getElementById('campTestEmailWrap').style.display=this.value==='test'?'block':'none';">
+                            <option value="all">All Customers with Email (${customerEmails.length})</option>
+                            <option value="test">Send Single Test / Specific Email</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="campTestEmailWrap" style="display:none;">
+                        <label>Recipient Email</label>
+                        <input type="email" id="campTestEmail" class="form-control" placeholder="customer@example.com">
+                    </div>
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                        <div class="form-group" style="flex:2;min-width:200px;">
+                            <label>Email Subject</label>
+                            <input type="text" id="campSubject" class="form-control" value="Fresh Harvest Sale: 15% OFF Today!" required>
+                        </div>
+                        <div class="form-group" style="flex:1;min-width:130px;">
+                            <label>Promo Code</label>
+                            <input type="text" id="campPromoCode" class="form-control" value="FRESH15">
+                        </div>
+                        <div class="form-group" style="flex:1;min-width:120px;">
+                            <label>Discount Badge</label>
+                            <input type="text" id="campDiscountText" class="form-control" value="15% OFF">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Campaign Headline</label>
+                        <input type="text" id="campHeadline" class="form-control" value="Weekend Organic Harvest Deals Are Live!" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Message Body</label>
+                        <textarea id="campMessage" class="form-control" rows="3" required>Enjoy farm-fresh vegetables, seasonal fruits, and pure dairy delivered in 2 hours across Kathmandu Valley. Free delivery above Rs. 500!</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="campSendBtn">
+                        <i class="fa-solid fa-paper-plane"></i> Dispatch Campaign via Brevo
+                    </button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title"><i class="fa-solid fa-gears"></i> Automation Quick Triggers</h2>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                    <div style="padding:14px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-color);">
+                        <strong style="display:block;margin-bottom:4px;">1. Shop Popup &amp; Newsletter Welcome</strong>
+                        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;">Automatically adds subscribers to Brevo List #6 and sends a branded coupon email (<code>FRESH15</code> / <code>WELCOME10</code>).</p>
+                        <span class="badge badge-delivered">Auto-Active on Storefront</span>
+                    </div>
+                    <div style="padding:14px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-color);">
+                        <strong style="display:block;margin-bottom:4px;">2. Order Confirmation &amp; Status Updates</strong>
+                        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;">Dispatches transactional emails on checkout and whenever you change status to Processing, Shipped, or Delivered.</p>
+                        <span class="badge badge-delivered">Auto-Active on Orders</span>
+                    </div>
+                    <div style="padding:14px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-color);">
+                        <strong style="display:block;margin-bottom:4px;">3. Test Abandoned Cart Recovery</strong>
+                        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;">Send a sample abandoned cart recovery email via Brevo to verify your template.</p>
+                        <div style="display:flex;gap:8px;">
+                            <input type="email" id="testAbandonedEmail" class="form-control" placeholder="Enter test email..." style="padding:7px 10px;font-size:0.85rem;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="triggerBrevoTestAutomation()">Test</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+window.sendBrevoCampaign = async function(e) {
+    e.preventDefault();
+    const mode = document.getElementById('campTargetMode')?.value || 'test';
+    const testEmail = document.getElementById('campTestEmail')?.value?.trim();
+    const customerEmails = [...new Set(
+        allUsers.map(u => u.email).concat(allOrders.map(o => o.email || o.customer_email)).filter(Boolean)
+    )];
+
+    const recipients = mode === 'test' ? (testEmail ? [testEmail] : []) : customerEmails;
+    if (recipients.length === 0) {
+        showToast('No recipient email addresses found. Switch to Test Email to enter one.', 'error');
+        return;
+    }
+
+    const btn = document.getElementById('campSendBtn');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending via Brevo...'; }
+
+    try {
+        const res = await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                type: 'promotional_campaign',
+                recipients,
+                subject: document.getElementById('campSubject')?.value,
+                campaignTitle: document.getElementById('campHeadline')?.value,
+                promoCode: document.getElementById('campPromoCode')?.value,
+                discountText: document.getElementById('campDiscountText')?.value,
+                message: document.getElementById('campMessage')?.value
+            })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+            showToast(`Campaign sent to ${recipients.length} recipient(s) via Brevo!`, 'success');
+        } else {
+            showToast(data.error || 'Brevo campaign failed (check BREVO_API_KEY).', 'error');
+        }
+    } catch (err) {
+        showToast('Could not reach /api/send-email.', 'error');
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Dispatch Campaign via Brevo'; }
+    }
+};
+
+window.triggerBrevoTestAutomation = async function() {
+    const email = document.getElementById('testAbandonedEmail')?.value?.trim();
+    if (!email || !email.includes('@')) {
+        showToast('Please enter a valid email address.', 'error');
+        return;
+    }
+    try {
+        const sampleItems = allProducts.slice(0, 2).map(p => ({ ...p, quantity: 1 }));
+        const res = await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                type: 'abandoned_cart',
+                to: email,
+                name: email.split('@')[0],
+                order: { items: sampleItems, coupon_code: 'FRESH15' }
+            })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) showToast(`Abandoned cart test email sent to ${email}!`, 'success');
+        else showToast(data.error || 'Failed to send test email.', 'error');
+    } catch (err) {
+        showToast('Could not reach /api/send-email.', 'error');
+    }
 };

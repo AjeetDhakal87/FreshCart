@@ -755,6 +755,55 @@ window.openQuickView = function(productId) {
     modal.classList.add('active');
 };
 
+// Brevo Abandoned Cart Email Automation Watcher
+(function initAbandonedCartWatcher() {
+    if (window.location.pathname.includes('checkout') || window.location.pathname.includes('admin')) return;
+    let idleTimer = null;
+    const IDLE_MS = 120000; // 2 minutes
+
+    function dispatchAbandonedCart(useBeacon = false) {
+        if (sessionStorage.getItem('freshcart_abandoned_sent')) return;
+        const cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
+        if (!cart.length) return;
+        let sessionEmail = null;
+        let sessionName = 'Valued Customer';
+        try {
+            const s = JSON.parse(localStorage.getItem('freshcart_session') || 'null');
+            sessionEmail = s?.user?.email || null;
+            sessionName = s?.user?.user_metadata?.full_name || sessionEmail?.split('@')[0] || sessionName;
+        } catch (e) {}
+        if (!sessionEmail) return;
+        sessionStorage.setItem('freshcart_abandoned_sent', '1');
+        if (useBeacon && navigator.sendBeacon) {
+            const blob = new Blob([JSON.stringify({
+                type: 'abandoned_cart',
+                to: sessionEmail,
+                name: sessionName,
+                order: { items: cart, coupon_code: 'FRESH15' }
+            })], { type: 'application/json' });
+            navigator.sendBeacon('/api/send-email', blob);
+        } else if (typeof window.sendAbandonedCartEmail === 'function') {
+            window.sendAbandonedCartEmail(cart, sessionEmail, sessionName);
+        }
+    }
+
+    function scheduleCheck() {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => dispatchAbandonedCart(false), IDLE_MS);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            dispatchAbandonedCart(true);
+        }
+    });
+
+    ['mousemove', 'keydown', 'click', 'scroll'].forEach(evt => {
+        document.addEventListener(evt, scheduleCheck, { passive: true });
+    });
+    document.addEventListener('DOMContentLoaded', scheduleCheck);
+})();
+
 window.addQuickViewToCart = function(productId) {
     const list = (typeof products !== 'undefined' && Array.isArray(products)) ? products : [];
     const product = list.find(p => p.id === productId);
@@ -812,3 +861,52 @@ window.openPolicyModal = function(type) {
     `;
     modal.classList.add('active');
 };
+
+// Brevo Abandoned Cart Email Automation Watcher
+(function initAbandonedCartWatcher() {
+    if (window.location.pathname.includes('checkout') || window.location.pathname.includes('admin')) return;
+    let idleTimer = null;
+    const IDLE_MS = 120000; // 2 minutes
+
+    function dispatchAbandonedCart(useBeacon = false) {
+        if (sessionStorage.getItem('freshcart_abandoned_sent')) return;
+        const cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
+        if (!cart.length) return;
+        let sessionEmail = null;
+        let sessionName = 'Valued Customer';
+        try {
+            const s = JSON.parse(localStorage.getItem('freshcart_session') || 'null');
+            sessionEmail = s?.user?.email || null;
+            sessionName = s?.user?.user_metadata?.full_name || sessionEmail?.split('@')[0] || sessionName;
+        } catch (e) {}
+        if (!sessionEmail) return;
+        sessionStorage.setItem('freshcart_abandoned_sent', '1');
+        if (useBeacon && navigator.sendBeacon) {
+            const blob = new Blob([JSON.stringify({
+                type: 'abandoned_cart',
+                to: sessionEmail,
+                name: sessionName,
+                order: { items: cart, coupon_code: 'FRESH15' }
+            })], { type: 'application/json' });
+            navigator.sendBeacon('/api/send-email', blob);
+        } else if (typeof window.sendAbandonedCartEmail === 'function') {
+            window.sendAbandonedCartEmail(cart, sessionEmail, sessionName);
+        }
+    }
+
+    function scheduleCheck() {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => dispatchAbandonedCart(false), IDLE_MS);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            dispatchAbandonedCart(true);
+        }
+    });
+
+    ['mousemove', 'keydown', 'click', 'scroll'].forEach(evt => {
+        document.addEventListener(evt, scheduleCheck, { passive: true });
+    });
+    document.addEventListener('DOMContentLoaded', scheduleCheck);
+})();
