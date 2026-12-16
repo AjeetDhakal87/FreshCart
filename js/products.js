@@ -195,7 +195,12 @@ async function fetchProductsFromDatabase() {
                         category: item.category,
                         price: parseFloat(item.price),
                         unit: item.unit || 'kg',
-                        image: item.image
+                        image: item.image,
+                        // optional columns (supabase/migrations/20261217_featured_and_dates.sql)
+                        is_featured: item.is_featured === true,
+                        mfg_date: item.mfg_date || null,
+                        expiry_date: item.expiry_date || null,
+                        stock: (item.stock === undefined || item.stock === null) ? null : Number(item.stock)
                     });
                 });
             }
@@ -507,7 +512,9 @@ window.addToCart = function(productId, event) {
     const existingIndex = cart.findIndex(item => item.id === productId);
 
     const qtyInput = document.getElementById('qty-' + productId);
-    const addedQuantity = qtyInput ? parseFloat(qtyInput.value) : 1;
+    let addedQuantity = qtyInput ? parseFloat(qtyInput.value) : 1;
+    if (!(addedQuantity > 0)) addedQuantity = 1; // empty/negative input would make the cart total NaN
+    if (product.unit !== 'kg' && product.unit !== 'litre') addedQuantity = Math.max(1, Math.round(addedQuantity));
 
     if (existingIndex >= 0) {
         // Accumulate quantity
