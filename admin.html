@@ -1387,6 +1387,9 @@
             <div class="menu-item" onclick="switchView('inventory', this)">
                 <i class="fa-solid fa-warehouse"></i> <span>Inventory</span>
             </div>
+            <div class="menu-item" onclick="openAdminPwModal()">
+                <i class="fa-solid fa-key"></i> <span>Change Password</span>
+            </div>
         </div>
         <div class="sidebar-footer">
             <button class="btn btn-outline"
@@ -1432,7 +1435,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="admin-avatar" id="adminAvatarLetter">A</div>
+                <div class="admin-avatar" id="adminAvatarLetter" role="button" tabindex="0" title="Change password" style="cursor:pointer;" onclick="openAdminPwModal()" onkeydown="if(event.key==='Enter')openAdminPwModal()">A</div>
                 <div style="display: flex; flex-direction: column;">
                     <span style="font-weight: 600; font-size: 0.95rem;" id="adminUserName">Admin User</span>
                     <span
@@ -1626,6 +1629,157 @@
                 });
             });
         });
+    </script>
+
+    <!-- Change password (admin): current password first, then new + confirm -->
+    <style>
+        .apw-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, .55); display: none; align-items: center; justify-content: center; z-index: 4000; padding: 16px; }
+        .apw-overlay.open { display: flex; }
+        .apw-box { background: var(--card-bg, #fff); color: var(--text-dark, #111827); width: 100%; max-width: 420px; border-radius: 16px; padding: 22px 20px; box-shadow: 0 20px 50px rgba(0,0,0,.25); max-height: 90vh; overflow-y: auto; }
+        .apw-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+        .apw-head h3 { margin: 0; font-size: 1.15rem; display: flex; gap: 8px; align-items: center; }
+        .apw-close { background: none; border: 0; font-size: 1.2rem; cursor: pointer; color: inherit; padding: 6px; }
+        .apw-sub { font-size: .88rem; color: var(--text-light, #6b7280); margin: 0 0 14px; }
+        .apw-field { margin-bottom: 12px; }
+        .apw-field label { display: block; font-weight: 600; font-size: .88rem; margin-bottom: 6px; }
+        .apw-pass { position: relative; }
+        .apw-pass input { width: 100%; padding: 11px 44px 11px 12px; border: 1px solid var(--border-color, #d1d5db); border-radius: 10px; font-size: 16px; background: transparent; color: inherit; box-sizing: border-box; }
+        .apw-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: 0; cursor: pointer; color: var(--text-light, #6b7280); padding: 8px; }
+        .apw-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+        .apw-actions .btn { flex: 1 1 auto; }
+        .apw-msg { display: block; margin-top: 10px; font-size: .88rem; font-weight: 600; min-height: 1.2em; }
+        .apw-msg.ok { color: #16a34a; } .apw-msg.err { color: #dc2626; }
+        .apw-forgot { display: inline-block; margin-top: 10px; font-size: .85rem; font-weight: 600; color: var(--primary-color, #16a34a); }
+    </style>
+    <div class="apw-overlay" id="apwOverlay" aria-hidden="true">
+        <div class="apw-box" role="dialog" aria-modal="true" aria-labelledby="apwTitle">
+            <div class="apw-head">
+                <h3 id="apwTitle"><i class="fa-solid fa-lock" style="color:var(--primary-color);"></i> Change password</h3>
+                <button type="button" class="apw-close" aria-label="Close" onclick="closeAdminPwModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="apwStep1">
+                <p class="apw-sub">First enter your current password.</p>
+                <div class="apw-field">
+                    <label for="apwCurrent">Current password</label>
+                    <div class="apw-pass">
+                        <input id="apwCurrent" type="password" autocomplete="current-password">
+                        <button type="button" class="apw-eye" aria-label="Show password" onclick="apwToggle('apwCurrent', this)"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                </div>
+                <div class="apw-actions">
+                    <button type="button" class="btn btn-primary" id="apwCheckBtn"><i class="fa-solid fa-arrow-right"></i> Continue</button>
+                </div>
+                <a href="#" class="apw-forgot" id="apwForgot">Forgot current password?</a>
+            </div>
+            <div id="apwStep2" style="display:none;">
+                <p class="apw-sub"><i class="fa-solid fa-circle-check" style="color:#16a34a;"></i> Current password confirmed. Choose a new one (at least 8 characters).</p>
+                <div class="apw-field">
+                    <label for="apwNew">New password</label>
+                    <div class="apw-pass">
+                        <input id="apwNew" type="password" autocomplete="new-password">
+                        <button type="button" class="apw-eye" aria-label="Show password" onclick="apwToggle('apwNew', this)"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                </div>
+                <div class="apw-field">
+                    <label for="apwConfirm">Confirm new password</label>
+                    <div class="apw-pass">
+                        <input id="apwConfirm" type="password" autocomplete="new-password">
+                        <button type="button" class="apw-eye" aria-label="Show password" onclick="apwToggle('apwConfirm', this)"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                </div>
+                <div class="apw-actions">
+                    <button type="button" class="btn btn-primary" id="apwSaveBtn"><i class="fa-solid fa-key"></i> Update password</button>
+                    <button type="button" class="btn btn-outline" onclick="apwReset()">Back</button>
+                </div>
+            </div>
+            <span class="apw-msg" id="apwMsg" role="status"></span>
+        </div>
+    </div>
+    <script>
+    (function () {
+        const $ = id => document.getElementById(id);
+        let verified = false;
+        function msg(text, ok) { const m = $('apwMsg'); m.textContent = text; m.className = 'apw-msg ' + (text ? (ok ? 'ok' : 'err') : ''); }
+        function step(n) {
+            $('apwStep1').style.display = n === 1 ? '' : 'none';
+            $('apwStep2').style.display = n === 2 ? '' : 'none';
+            setTimeout(() => $(n === 1 ? 'apwCurrent' : 'apwNew').focus(), 50);
+        }
+        async function getEmail() {
+            const s = window.authHelpers ? await window.authHelpers.getCurrentSession() : null;
+            return s && s.user ? s.user.email : null;
+        }
+        window.apwToggle = function (id, btn) {
+            const inp = $(id); const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            btn.innerHTML = show ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+        };
+        window.apwReset = function () {
+            verified = false;
+            ['apwCurrent', 'apwNew', 'apwConfirm'].forEach(id => { $(id).value = ''; $(id).type = 'password'; });
+            msg('', true); step(1);
+        };
+        window.openAdminPwModal = function () {
+            window.apwReset();
+            $('apwOverlay').classList.add('open');
+            $('apwOverlay').setAttribute('aria-hidden', 'false');
+            if (typeof toggleAdminSidebar === 'function' && window.innerWidth <= 992) toggleAdminSidebar(false);
+        };
+        window.closeAdminPwModal = function () {
+            $('apwOverlay').classList.remove('open');
+            $('apwOverlay').setAttribute('aria-hidden', 'true');
+            window.apwReset();
+        };
+        $('apwOverlay').addEventListener('click', (e) => { if (e.target.id === 'apwOverlay') window.closeAdminPwModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('apwOverlay').classList.contains('open')) window.closeAdminPwModal(); });
+
+        async function checkCurrent() {
+            const pw = $('apwCurrent').value;
+            if (!pw) return msg('Please enter your current password.', false);
+            const btn = $('apwCheckBtn'); btn.disabled = true; msg('Checking...', true);
+            try {
+                const email = await getEmail();
+                if (!email) throw new Error('no session');
+                const { error } = await window.supabase.auth.signInWithPassword({ email, password: pw });
+                if (error) throw error;
+                verified = true; $('apwCurrent').value = ''; msg('', true); step(2);
+            } catch (err) {
+                verified = false;
+                msg((err && /rate|too many/i.test(err.message)) ? 'Too many tries. Please wait a minute and try again.' : 'Current password is wrong.', false);
+            } finally { btn.disabled = false; }
+        }
+        async function saveNew() {
+            if (!verified) { step(1); return; }
+            const a = $('apwNew').value, b = $('apwConfirm').value;
+            if (a.length < 8) return msg('Password must be at least 8 characters.', false);
+            if (a !== b) return msg('The two passwords do not match.', false);
+            const btn = $('apwSaveBtn'); btn.disabled = true; msg('Updating...', true);
+            try {
+                const { error } = await window.supabase.auth.updateUser({ password: a });
+                if (error) throw error;
+                window.apwReset();
+                msg('Password updated ✓', true);
+            } catch (err) {
+                console.error(err);
+                msg((err && /different from the old/i.test(err.message)) ? 'New password must be different from the old one.' : 'Could not update password. Please try again.', false);
+            } finally { btn.disabled = false; }
+        }
+        $('apwCheckBtn').addEventListener('click', checkCurrent);
+        $('apwCurrent').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); checkCurrent(); } });
+        $('apwSaveBtn').addEventListener('click', saveNew);
+        $('apwConfirm').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveNew(); } });
+        $('apwForgot').addEventListener('click', async (e) => {
+            e.preventDefault();
+            msg('Sending reset link...', true);
+            try {
+                const email = await getEmail();
+                if (!email) throw new Error('no session');
+                const { error } = await window.supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/login' });
+                if (error) throw error;
+                msg('Reset link sent to ' + email + '. Check your inbox.', true);
+            } catch (err) { console.error(err); msg('Could not send the link. Please try again later.', false); }
+        });
+    })();
     </script>
 </body>
 
