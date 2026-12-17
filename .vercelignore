@@ -1,0 +1,7 @@
+.env
+.env*
+*.local
+.git
+node_modules
+serve.ps1
+supabase
