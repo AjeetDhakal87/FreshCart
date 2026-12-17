@@ -25,7 +25,6 @@ async function trackBrevoEvent(apiKey, eventName, email, eventProps = {}) {
 export default async function handler(req, res) {
     // Handle CORS preflight
     if (req.method === 'OPTIONS') {
-        res.setHeader('Access-Control-Allow-Origin', '*');
         res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
         res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
         return res.status(200).end();
@@ -35,8 +34,6 @@ export default async function handler(req, res) {
         return res.status(405).json({ success: false, error: 'Method not allowed. Use POST.' });
     }
 
-    res.setHeader('Access-Control-Allow-Origin', '*');
-
     const apiKey = process.env.BREVO_API_KEY;
     if (!apiKey) {
         console.error('Missing BREVO_API_KEY environment variable.');
@@ -45,6 +42,25 @@ export default async function handler(req, res) {
 
     try {
         const { type = 'order_confirmation', to, name, order, adminEmail } = req.body || {};
+
+        // Only the email types this site sends; blocks the endpoint being used as a free mail relay
+        const ALLOWED_TYPES = ['order_confirmation', 'abandoned_cart', 'order_status_update', 'admin_new_order_alert', 'promotional_campaign'];
+        if (!ALLOWED_TYPES.includes(type)) {
+            return res.status(400).json({ success: false, error: 'Unknown email type.' });
+        }
+        // Block requests from other websites (browsers send Origin on cross-site POSTs)
+        const origin = req.headers?.origin;
+        const host = req.headers?.host;
+        if (origin && host && !origin.endsWith('//' + host) && !/^https?:\/\/localhost(:\d+)?$/.test(origin)) {
+            return res.status(403).json({ success: false, error: 'Forbidden.' });
+        }
+        // Only campaigns may go to many people at once
+        if (type !== 'promotional_campaign' && Array.isArray(req.body?.recipients) && req.body.recipients.length > 1) {
+            return res.status(400).json({ success: false, error: 'Too many recipients.' });
+        }
+        if (Array.isArray(req.body?.recipients) && req.body.recipients.length > 500) {
+            return res.status(400).json({ success: false, error: 'Too many recipients (max 500).' });
+        }
 
         if (!to && !adminEmail && !(Array.isArray(req.body?.recipients) && req.body.recipients.length > 0)) {
             return res.status(400).json({ success: false, error: 'Recipient email address (to or recipients) is required.' });
@@ -153,7 +169,7 @@ export default async function handler(req, res) {
             `;
         } else if (type === 'abandoned_cart') {
             const customerName = name || 'Valued Customer';
-            const cartItems = Array.isArray(req.body.cart) ? req.body.cart : [];
+            const cartItems = Array.isArray(req.body.cart) ? req.body.cart : (Array.isArray(order?.items) ? order.items : []);
             const coupon = req.body.couponCode || 'WELCOME10';
 
             subject = `🛒 Did you forget something fresh in your cart, ${customerName}?`;

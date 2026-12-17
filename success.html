@@ -111,7 +111,12 @@
                     const encodedData = urlParams.get('data');
                     const parsedData = JSON.parse(atob(encodedData));
                     if (parsedData.transaction_uuid) {
-                        document.getElementById('paymentDetails').innerHTML = `Thank you for your purchase. Your payment of <strong>Rs. ${parsedData.total_amount}</strong> (Order UUID: ${parsedData.transaction_uuid}) via eSewa has been successfully processed!`;
+                        const pd = document.getElementById('paymentDetails');
+                        pd.textContent = 'Thank you for your purchase. Your payment of ';
+                        const amt = document.createElement('strong');
+                        amt.textContent = 'Rs. ' + String(parsedData.total_amount);
+                        pd.appendChild(amt);
+                        pd.appendChild(document.createTextNode(' (Order UUID: ' + String(parsedData.transaction_uuid) + ') via eSewa has been successfully processed!'));
                     }
                 } catch(e) {
                     console.error("Failed to decode eSewa response", e);

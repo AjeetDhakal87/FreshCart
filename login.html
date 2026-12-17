@@ -476,7 +476,7 @@
                 if (session) {
                     clearInterval(redirectCheck);
                     const params = new URLSearchParams(window.location.search);
-                    const redirectUrl = params.get('redirect') || 'index.html';
+                    const redirectUrl = safeRedirect(params.get('redirect'));
                     window.location.href = redirectUrl;
                 }
             }, 500);
@@ -490,6 +490,11 @@
                 switchTab('reset');
             }
         });
+
+        // Only allow redirects to our own pages (blocks ?redirect=https://evil.site)
+        function safeRedirect(r) {
+            return (r && /^[a-z0-9_\-]+\.html([?#][\w=&%.\-]*)?$/i.test(r)) ? r : 'index.html';
+        }
 
         function switchTab(tab) {
             const tabLogin = document.getElementById('tabLogin');
@@ -553,7 +558,7 @@
                 document.getElementById('successMsg').textContent = "Login successful! Welcome back.";
 
                 const params = new URLSearchParams(window.location.search);
-                const redirectUrl = params.get('redirect') || 'index.html';
+                const redirectUrl = safeRedirect(params.get('redirect'));
 
                 setTimeout(() => { window.location.href = redirectUrl; }, 1000);
             } catch (err) {
@@ -612,7 +617,7 @@
                 if (data.session) {
                     document.getElementById('successMsg').textContent = "Registration successful! Welcome to FreshCart.";
                     const params = new URLSearchParams(window.location.search);
-                    const redirectUrl = params.get('redirect') || 'index.html';
+                    const redirectUrl = safeRedirect(params.get('redirect'));
                     setTimeout(() => { window.location.href = redirectUrl; }, 1500);
                 } else {
                     document.getElementById('successMsg').textContent = "Account created! Welcome email is on its way. Please check your inbox.";

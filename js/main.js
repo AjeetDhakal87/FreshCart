@@ -440,7 +440,7 @@ function updateGlobalCartCount() {
     const mobileBottomBadge = document.getElementById('mobileBottomCartCount');
     if (cartCountEl || floatingCount || mobileBottomBadge) {
         const cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
-        const totalItems = Math.round(cart.reduce((sum, item) => sum + item.quantity, 0) * 100) / 100;
+        const totalItems = cart.length; // number of different products (1.5 kg should not show as "1.5")
         const badgeText = totalItems > 99 ? '99+' : totalItems;
         if (cartCountEl) {
             cartCountEl.textContent = badgeText;
@@ -792,11 +792,7 @@ window.openQuickView = function(productId) {
         idleTimer = setTimeout(() => dispatchAbandonedCart(false), IDLE_MS);
     }
 
-    document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') {
-            dispatchAbandonedCart(true);
-        }
-    });
+    // (removed: 'visibilitychange' fired on every normal page change and emailed shoppers too early)
 
     ['mousemove', 'keydown', 'click', 'scroll'].forEach(evt => {
         document.addEventListener(evt, scheduleCheck, { passive: true });
@@ -862,51 +858,3 @@ window.openPolicyModal = function(type) {
     modal.classList.add('active');
 };
 
-// Brevo Abandoned Cart Email Automation Watcher
-(function initAbandonedCartWatcher() {
-    if (window.location.pathname.includes('checkout') || window.location.pathname.includes('admin')) return;
-    let idleTimer = null;
-    const IDLE_MS = 120000; // 2 minutes
-
-    function dispatchAbandonedCart(useBeacon = false) {
-        if (sessionStorage.getItem('freshcart_abandoned_sent')) return;
-        const cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
-        if (!cart.length) return;
-        let sessionEmail = null;
-        let sessionName = 'Valued Customer';
-        try {
-            const s = JSON.parse(localStorage.getItem('freshcart_session') || 'null');
-            sessionEmail = s?.user?.email || null;
-            sessionName = s?.user?.user_metadata?.full_name || sessionEmail?.split('@')[0] || sessionName;
-        } catch (e) {}
-        if (!sessionEmail) return;
-        sessionStorage.setItem('freshcart_abandoned_sent', '1');
-        if (useBeacon && navigator.sendBeacon) {
-            const blob = new Blob([JSON.stringify({
-                type: 'abandoned_cart',
-                to: sessionEmail,
-                name: sessionName,
-                order: { items: cart, coupon_code: 'FRESH15' }
-            })], { type: 'application/json' });
-            navigator.sendBeacon('/api/send-email', blob);
-        } else if (typeof window.sendAbandonedCartEmail === 'function') {
-            window.sendAbandonedCartEmail(cart, sessionEmail, sessionName);
-        }
-    }
-
-    function scheduleCheck() {
-        clearTimeout(idleTimer);
-        idleTimer = setTimeout(() => dispatchAbandonedCart(false), IDLE_MS);
-    }
-
-    document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') {
-            dispatchAbandonedCart(true);
-        }
-    });
-
-    ['mousemove', 'keydown', 'click', 'scroll'].forEach(evt => {
-        document.addEventListener(evt, scheduleCheck, { passive: true });
-    });
-    document.addEventListener('DOMContentLoaded', scheduleCheck);
-})();

@@ -99,7 +99,7 @@
                 subtotal += item.price * item.quantity;
             });
 
-            let deliveryFee = subtotal > 0 ? 50 : 0;
+            let deliveryFee = subtotal >= 500 ? 0 : (subtotal > 0 ? 50 : 0); // same rule as checkout: free over Rs. 500
             let finalTotal = subtotal + deliveryFee;
 
             // Remove JavaScript floating point inaccuracies (e.g. 10.4500000001 -> 10.45)

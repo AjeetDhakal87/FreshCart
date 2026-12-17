@@ -488,7 +488,7 @@ async function renderDashboardView(container) {
                     <tbody>
                         ${allOrders.filter(o => o.status !== 'Delivered' && o.status !== 'Cancelled').slice(0, 5).map(order => {
                             const user = allUsers.find(u => u.id === order.user_id);
-                            const customerName = order.full_name || (user ? user.full_name : 'Guest User');
+                            const customerName = escapeHTML(order.full_name || (user ? user.full_name : 'Guest User'));
                             const formattedDate = new Date(order.created_at).toLocaleDateString('en-US', {
                                 month: 'short',
                                 day: 'numeric',
@@ -672,8 +672,8 @@ window.filterAdminProducts = function() {
         tbody.innerHTML = filtered.map(prod => `
             <tr>
                 <td>${prod.id}</td>
-                <td><img src="${prod.image}" alt="${prod.name}" class="thumbnail-img" onerror="this.onerror=null;this.src='';this.style.cssText='display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#a8edea,#fed6e3);color:#333;width:45px;height:45px;border-radius:6px;font-size:1.1rem;font-weight:700;';this.alt='${prod.name[0]}';"></td>
-                <td style="font-weight: 600;">${prod.name}</td>
+                <td><img src="${prod.image}" alt="${escapeHTML(prod.name)}" class="thumbnail-img" onerror="this.onerror=null;this.src='';this.style.cssText='display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#a8edea,#fed6e3);color:#333;width:45px;height:45px;border-radius:6px;font-size:1.1rem;font-weight:700;';this.alt='${prod.name[0]}';"></td>
+                <td style="font-weight: 600;">${escapeHTML(prod.name)}</td>
                 <td style="text-transform: capitalize;"><span class="badge badge-user">${prod.category}</span></td>
                 <td style="font-weight: 500; text-transform: uppercase;">${prod.unit || 'kg'}</td>
                 <td style="font-weight: bold; color: var(--primary-color);">Rs. ${parseFloat(prod.price).toFixed(2)}</td>
@@ -696,12 +696,12 @@ window.filterAdminProducts = function() {
             ? '<div style="grid-column:1/-1;text-align:center;color:var(--text-light);padding:30px;">No matching products found.</div>'
             : filtered.map(prod => `
                 <div class="admin-prod-card">
-                    <img src="${prod.image}" alt="${prod.name}" onerror="this.src='images/products/featured_1.jpg'">
+                    <img src="${prod.image}" alt="${escapeHTML(prod.name)}" onerror="this.src='images/products/featured_1.jpg'">
                     <div style="display:flex;justify-content:space-between;align-items:center;">
                         <span class="badge badge-user" style="text-transform:capitalize;">${prod.category}</span>
                         <span style="font-size:0.75rem;color:var(--text-muted);">#${prod.id}</span>
                     </div>
-                    <div style="font-weight:700;color:var(--text-dark);">${prod.name}</div>
+                    <div style="font-weight:700;color:var(--text-dark);">${escapeHTML(prod.name)}</div>
                     <div style="font-weight:800;color:var(--primary-color);">Rs. ${parseFloat(prod.price).toFixed(2)} <span style="font-size:0.75rem;font-weight:500;color:var(--text-muted);">/${(prod.unit||'kg').toUpperCase()}</span></div>
                     <div class="action-group" style="margin-top:auto;">
                         <button class="btn btn-edit btn-sm" style="flex:1;" onclick="openProductModal(${prod.id})"><i class="fa-regular fa-pen-to-square"></i> Edit</button>
@@ -952,7 +952,7 @@ function renderOrdersView(container) {
                     <tbody>
                         ${displayOrders.map(order => {
                             const user = allUsers.find(u => u.id === order.user_id);
-                            const customerName = order.full_name || (user ? user.full_name : 'Guest User');
+                            const customerName = escapeHTML(order.full_name || (user ? user.full_name : 'Guest User'));
                             
                             const formattedDate = new Date(order.created_at).toLocaleString('en-US', {
                                 month: 'short',
@@ -984,8 +984,8 @@ function renderOrdersView(container) {
                                     </td>
                                     <td>
                                         <div style="font-weight: 600;">${customerName}</div>
-                                        <div style="font-size:0.75rem; color:var(--text-light); max-width: 160px; overflow:hidden; text-overflow:ellipsis;" title="${order.phone || ''} ${order.shipping_address || ''}">
-                                            <i class="fa-solid fa-phone" style="font-size: 0.7rem;"></i> ${order.phone || 'No phone'}
+                                        <div style="font-size:0.75rem; color:var(--text-light); max-width: 160px; overflow:hidden; text-overflow:ellipsis;" title="${escapeHTML(order.phone || '')} ${escapeHTML(order.shipping_address || '')}">
+                                            <i class="fa-solid fa-phone" style="font-size: 0.7rem;"></i> ${escapeHTML(order.phone || 'No phone')}
                                         </div>
                                     </td>
                                     <td style="font-size: 0.85rem; color: var(--text-dark); white-space: nowrap;">
@@ -1379,7 +1379,7 @@ window.viewOrderHistory = function(orderId) {
     if (!order) return;
 
     const user = allUsers.find(u => u.id === order.user_id);
-    const customerName = order.full_name || (user ? user.full_name : 'Guest User');
+    const customerName = escapeHTML(order.full_name || (user ? user.full_name : 'Guest User'));
     const now = new Date();
 
     const orderAge = getOrderAge(order, now);
@@ -1760,10 +1760,9 @@ function renderNotifPanel() {
 
 // Escape HTML to prevent XSS
 function escapeHTML(str) {
-    if (!str) return '';
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
+    if (str === null || str === undefined) return '';
+    // also escapes quotes, so it is safe inside HTML attributes (title="", alt="")
+    return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
 
 // Time ago formatter
@@ -2043,7 +2042,7 @@ function renderAccountingView(container) {
                                 <tr>
                                     <td style="font-weight:700;">FC-${o.id}</td>
                                     <td>${dateStr}</td>
-                                    <td>${o.full_name || 'Customer'}</td>
+                                    <td>${escapeHTML(o.full_name || 'Customer')}</td>
                                     <td>Rs. ${parseFloat(o.subtotal || o.total || 0).toFixed(2)}</td>
                                     <td style="color:#dc2626;">${disc > 0 ? '-Rs. ' + disc.toFixed(2) : '—'}</td>
                                     <td>Rs. ${parseFloat(o.delivery_fee || 0).toFixed(2)}</td>
@@ -2099,7 +2098,7 @@ window.printAdminInvoice = function(orderId) {
     const disc = parseOrderDiscount(order);
     const rows = (order.items || []).map(i => `
         <tr>
-            <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${i.name}</td>
+            <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHTML(i.name)}</td>
             <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:center;">${i.quantity} ${i.unit || 'kg'}</td>
             <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;">Rs. ${(parseFloat(i.price || 0) * (i.quantity || 1)).toFixed(2)}</td>
         </tr>
@@ -2112,7 +2111,7 @@ window.printAdminInvoice = function(orderId) {
                 <div><h1 style="margin:0;color:#60BB46;">FreshCart Nepal</h1><p style="margin:4px 0 0;font-size:12px;color:#555;">Thamel, Kathmandu • +977 98-0000-0000</p></div>
                 <div style="text-align:right;"><strong>INVOICE</strong><br><span>#FC-${order.id}</span><br><span style="font-size:12px;color:#666;">${new Date(order.created_at).toLocaleString()}</span></div>
             </div>
-            <p><strong>Billed To:</strong> ${order.full_name || 'Customer'}<br><strong>Phone:</strong> ${order.phone || 'N/A'}<br><strong>Shipping Address:</strong> ${order.shipping_address || 'N/A'}<br><strong>Payment:</strong> ${order.payment_method || 'COD'} — ${order.payment_status || 'Pending'}</p>
+            <p><strong>Billed To:</strong> ${escapeHTML(order.full_name || 'Customer')}<br><strong>Phone:</strong> ${escapeHTML(order.phone || 'N/A')}<br><strong>Shipping Address:</strong> ${escapeHTML(order.shipping_address || 'N/A')}<br><strong>Payment:</strong> ${order.payment_method || 'COD'} — ${order.payment_status || 'Pending'}</p>
             <table style="width:100%;border-collapse:collapse;margin:20px 0;">
                 <thead><tr style="background:#f3f7f4;"><th style="padding:10px;text-align:left;">Item</th><th style="padding:10px;text-align:center;">Qty</th><th style="padding:10px;text-align:right;">Line Total</th></tr></thead>
                 <tbody>${rows}</tbody>

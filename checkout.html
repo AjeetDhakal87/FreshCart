@@ -886,7 +886,12 @@
                     }
                 } catch(e){}
 
-                if (savedCoupon && rawCode === savedCoupon.toUpperCase()) {
+                const COUPONS = { FRESH15: 15, WELCOME10: 10 };
+                let discountPercent = 10;
+                if (COUPONS[rawCode]) {
+                    isValid = true;
+                    discountPercent = COUPONS[rawCode];
+                } else if (savedCoupon && rawCode === savedCoupon.toUpperCase()) {
                     isValid = true;
                 } else if (/^FRESH-[A-Z0-9]{4,8}$/i.test(rawCode) || /^WELCOME/i.test(rawCode)) {
                     isValid = true;
@@ -903,10 +908,10 @@
 
                 appliedCoupon = {
                     code: rawCode,
-                    discountPercent: 10
+                    discountPercent: discountPercent
                 };
 
-                showCouponMessage(`🎉 Coupon "${rawCode}" applied! 10% discount on your first order.`, "success");
+                showCouponMessage(`🎉 Coupon "${rawCode}" applied! ${discountPercent}% discount on your order.`, "success");
                 if (input) input.disabled = true;
                 if (applyBtn) {
                     applyBtn.textContent = 'Applied ✓';
@@ -1133,6 +1138,19 @@
             } else {
                 // Cash on Delivery direct database logging
                 statusText.textContent = "Logging order in database...";
+
+                // Guests used to get a "success" screen while the order was never saved. Ask them to log in; the cart is kept.
+                if (!localStorage.getItem('freshcart_session')) {
+                    overlay.classList.remove('active');
+                    if (typeof showToast === 'function') showToast('Please log in to place your order. Your cart is saved.', 'info');
+                    setTimeout(() => { window.location.href = 'login.html?redirect=checkout.html'; }, 900);
+                    return;
+                }
+                if (!window.supabase) {
+                    overlay.classList.remove('active');
+                    alert('Could not connect to the store. Please check your internet and try again.');
+                    return;
+                }
                 
                 if (window.supabase) {
                     const sessionStr = localStorage.getItem('freshcart_session');
@@ -1225,6 +1243,9 @@
                             sessionStorage.removeItem('freshcart_abandoned_sent');
                         } catch (err) {
                             console.error("Order processing error:", err);
+                            overlay.classList.remove('active');
+                            alert('Something went wrong while placing your order. Your cart is still saved, please try again.');
+                            return;
                         }
                     }
                 }

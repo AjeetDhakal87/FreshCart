@@ -299,6 +299,7 @@
   function init() {
     initLogin();
     wrapAddToCart();
+    window.addEventListener('load', wrapAddToCart); // in case addToCart is defined by a later script
     if (!document.getElementById('featuredProductGrid')) return;
     // Products may still be loading from Supabase: build once they are there.
     let tries = 0;
