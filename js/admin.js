@@ -2113,7 +2113,7 @@ window.printAdminInvoice = function(orderId) {
         <!DOCTYPE html><html><head><title>Tax Invoice #FC-${order.id}</title></head>
         <body style="font-family:Inter,Arial,sans-serif;padding:40px;color:#0D1F13;">
             <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #60BB46;padding-bottom:16px;margin-bottom:24px;">
-                <div><h1 style="margin:0;color:#60BB46;">FreshCart Nepal</h1><p style="margin:4px 0 0;font-size:12px;color:#555;">Kathmandu Valley, Nepal</p></div>
+                <div><h1 style="margin:0;color:#60BB46;">FreshCart Nepal</h1><p style="margin:4px 0 0;font-size:12px;color:#555;">Kathmandu Valley, Nepal • +977 986-7165189</p></div>
                 <div style="text-align:right;"><strong>INVOICE</strong><br><span>#FC-${order.id}</span><br><span style="font-size:12px;color:#666;">${new Date(order.created_at).toLocaleString()}</span></div>
             </div>
             <p><strong>Billed To:</strong> ${escapeHTML(order.full_name || 'Customer')}<br><strong>Phone:</strong> ${escapeHTML(order.phone || 'N/A')}<br><strong>Shipping Address:</strong> ${escapeHTML(order.shipping_address || 'N/A')}<br><strong>Payment:</strong> ${order.payment_method || 'COD'} — ${order.payment_status || 'Pending'}</p>

@@ -72,6 +72,8 @@ const NAVBAR_HTML = `
 // Real store contact (change here only). Placeholder phone/address/social links were removed
 // because fake contact details hurt customer trust and Google ranking.
 const STORE_CONTACT_EMAIL = 'ajeetdhakal9867165189@gmail.com';
+const STORE_PHONE = '+9779867165189';      // used for tel: and WhatsApp links
+const STORE_PHONE_DISPLAY = '+977 986-7165189';
 
 const FOOTER_HTML = `
   <div class="container">
@@ -81,6 +83,11 @@ const FOOTER_HTML = `
           <img src="images/brand/logo.png" alt="FreshCart" class="footer-logo-img" width="103" height="70" loading="lazy">
         </div>
         <p class="footer-desc">Online grocery store for the Kathmandu Valley. Farm-fresh vegetables, fruits, dairy, meat &amp; daily essentials delivered to your door.</p>
+        <div class="footer-social">
+          <a href="https://wa.me/${STORE_PHONE.replace('+', '')}" class="social-btn" title="Chat on WhatsApp" aria-label="Chat with FreshCart on WhatsApp" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i></a>
+          <a href="tel:${STORE_PHONE}" class="social-btn" title="Call us" aria-label="Call FreshCart"><i class="fa-solid fa-phone"></i></a>
+          <a href="mailto:${STORE_CONTACT_EMAIL}" class="social-btn" title="Email us" aria-label="Email FreshCart"><i class="fa-regular fa-envelope"></i></a>
+        </div>
       </div>
       <div>
         <h4 class="footer-heading">Quick Links</h4>
@@ -108,6 +115,10 @@ const FOOTER_HTML = `
         <div class="footer-contact-item">
           <i class="fa-solid fa-location-dot"></i>
           <span>Delivering across the<br>Kathmandu Valley, Nepal</span>
+        </div>
+        <div class="footer-contact-item">
+          <i class="fa-solid fa-phone"></i>
+          <span><a href="tel:${STORE_PHONE}" style="color:inherit">${STORE_PHONE_DISPLAY}</a> &middot; <a href="https://wa.me/${STORE_PHONE.replace('+', '')}" target="_blank" rel="noopener" style="color:inherit">WhatsApp</a></span>
         </div>
         <div class="footer-contact-item">
           <i class="fa-regular fa-envelope"></i>
@@ -819,7 +830,7 @@ window.openPolicyModal = function(type) {
         },
         refund: {
             title: 'Refund & Return Policy',
-            body: 'If any fresh produce or grocery item arrives damaged or below quality standards, email us at ' + STORE_CONTACT_EMAIL + ' within 24 hours for an instant replacement or full refund.'
+            body: 'If any fresh produce or grocery item arrives damaged or below quality standards, call or WhatsApp us at ' + STORE_PHONE_DISPLAY + ' or email ' + STORE_CONTACT_EMAIL + ' within 24 hours for an instant replacement or full refund.'
         }
     };
     const p = policies[type] || policies.privacy;

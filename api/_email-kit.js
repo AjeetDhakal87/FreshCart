@@ -134,6 +134,7 @@ export function layout({ preheader = '', top = '', body = '', footerNote = '' })
       Farm-fresh groceries delivered across Kathmandu Valley<br>
       <a href="${SITE}" style="color:#d7ecd0">Visit store</a> &nbsp;&middot;&nbsp; <a href="${SITE}/orders.html" style="color:#d7ecd0">Track an order</a> &nbsp;&middot;&nbsp; <a href="${SITE}/products.html" style="color:#d7ecd0">Today's prices</a>
       ${footerNote ? `<div style="margin-top:10px;color:#86a78b">${footerNote}</div>` : ''}
+      <div style="margin-top:10px"><a href="tel:+9779867165189" style="color:#d7ecd0;text-decoration:none">&#128222; +977 986-7165189</a> &nbsp;&middot;&nbsp; <a href="https://wa.me/9779867165189" style="color:#d7ecd0">WhatsApp</a></div>
       <div style="margin-top:10px;color:#6f8f74">&copy; ${new Date().getFullYear()} FreshCart, Kathmandu, Nepal</div>
     </td></tr>
   </table>

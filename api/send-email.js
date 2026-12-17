@@ -208,7 +208,7 @@ export default async function handler(req, res) {
                 body: (newStatus === 'Cancelled' ? '' : K.steps(newStatus))
                     + K.totals([['Order total', `Rs. ${total}`, { bold: true, color: '#1f4d2b' }]])
                     + deliveredBonusBlock
-                    + K.P('Questions about your order? Reply to this email or call us - we are happy to help.', 'margin-top:12px')
+                    + K.P('Questions about your order? Reply to this email or call / WhatsApp us at +977 986-7165189 - we are happy to help.', 'margin-top:12px')
             });
         } else if (type === 'admin_new_order_alert') {
             const customerName = name || order?.full_name || 'Customer';
