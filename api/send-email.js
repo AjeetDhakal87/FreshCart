@@ -24,6 +24,7 @@ async function trackBrevoEvent(apiKey, eventName, email, eventProps = {}) {
 
 import * as K from './_email-kit.js';
 import { getCaller, loadOrder, isForeignOrigin, ADMIN_EMAIL } from './_auth.js';
+import { recordOrder } from './_marketing.js';
 
 export default async function handler(req, res) {
     // Handle CORS preflight
@@ -314,6 +315,11 @@ export default async function handler(req, res) {
                 total: parseFloat(order?.total || 0),
                 status: req.body.newStatus || order?.status || ''
             });
+        }
+
+        // Marketing automation: remember last order date + count on the Brevo contact (for win-back emails)
+        if (type === 'order_confirmation' && targetTo) {
+            await recordOrder(apiKey, targetTo);
         }
 
         return res.status(200).json({
