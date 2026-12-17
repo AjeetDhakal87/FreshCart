@@ -130,7 +130,7 @@ export function layout({ preheader = '', top = '', body = '', footerNote = '' })
     ${top}
     <tr><td class="fc-pad" style="padding:28px 32px;font:400 15px/1.6 ${FONT};color:#3d4c42">${body}${trustRow()}</td></tr>
     <tr><td style="background:${C.deep};padding:24px 28px;text-align:center;font:400 12px/1.7 ${FONT};color:#a9c6ad">
-      <img src="${SITE}/images/email/logo-white.png" width="130" height="32" alt="FreshCart" style="display:inline-block;width:130px;height:32px;border:0;margin-bottom:8px">
+      <img src="${SITE}/images/email/logo-white.png" width="130" height="32" alt="FreshCart" style="display:block;width:130px;height:32px;border:0;margin:0 auto 8px">
       Farm-fresh groceries delivered across Kathmandu Valley<br>
       <a href="${SITE}" style="color:#d7ecd0">Visit store</a> &nbsp;&middot;&nbsp; <a href="${SITE}/orders.html" style="color:#d7ecd0">Track an order</a> &nbsp;&middot;&nbsp; <a href="${SITE}/products.html" style="color:#d7ecd0">Today's prices</a>
       ${footerNote ? `<div style="margin-top:10px;color:#86a78b">${footerNote}</div>` : ''}
