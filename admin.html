@@ -1341,6 +1341,7 @@
             background: var(--card-bg);
         }
     </style>
+    <link rel="stylesheet" href="css/admin-plus.css">
 </head>
 
 <body>
@@ -1378,6 +1379,9 @@
             </div>
             <div class="menu-item" onclick="switchView('marketing', this)">
                 <i class="fa-solid fa-bullhorn"></i> <span>Email Marketing</span>
+            </div>
+            <div class="menu-item" onclick="switchView('inventory', this)">
+                <i class="fa-solid fa-warehouse"></i> <span>Inventory &amp; Picks</span>
             </div>
         </div>
         <div class="sidebar-footer">
@@ -1499,6 +1503,21 @@
                             <span style="font-size:0.8rem;color:var(--text-muted);">Live thumbnail preview</span>
                         </div>
                     </div>
+                    <div class="form-row ap-extras">
+                        <div class="form-group">
+                            <label for="modalProdMfg">Manufactured</label>
+                            <input type="date" id="modalProdMfg" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="modalProdExpiry">Expiry / best before</label>
+                            <input type="date" id="modalProdExpiry" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="modalProdStock">Stock</label>
+                            <input type="number" id="modalProdStock" class="form-control" min="0" step="1" placeholder="Optional">
+                        </div>
+                    </div>
+                    <label class="ap-check"><input type="checkbox" id="modalProdFeatured"> <i class="fa-solid fa-star"></i> Show on the home page "Today's Picks" shelf</label>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline" style="padding: 8px 16px;"
@@ -1570,6 +1589,7 @@
     <script src="js/products.js"></script>
     <script src="js/main.js"></script> <!-- Will automatically load js/supabase.js and handle themes -->
     <script src="js/admin.js"></script>
+    <script src="js/admin-plus.js"></script>
     <script>
         function toggleAdminSidebar(forceState) {
             const sidebar = document.getElementById('adminSidebar');

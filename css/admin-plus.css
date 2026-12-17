@@ -1,0 +1,35 @@
+/* FreshCart Admin+ : Inventory & Freshness view (2026-12-17) */
+.ap-banner { display: flex; gap: 14px; align-items: flex-start; padding: 14px 18px; margin-bottom: 18px; border-radius: 12px;
+  background: #fff7e6; border: 1px solid #ffd98a; color: #7a5200; }
+.ap-banner i { font-size: 1.3rem; margin-top: 2px; }
+.ap-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.ap-stat { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: 14px; cursor: pointer; text-align: left;
+  border: 1px solid var(--border-color, #e5ece6); background: var(--card-bg, var(--surface, #fff)); color: var(--text-dark, #1f3326);
+  font: inherit; transition: transform .2s, box-shadow .2s; }
+.ap-stat:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0, 0, 0, .08); }
+.ap-stat i { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 1.15rem; }
+.ap-stat b { display: block; font-size: 1.5rem; line-height: 1.1; }
+.ap-stat span { font-size: .8rem; color: var(--text-light, #6b7a70); }
+.ap-featured i { background: #fff4d6; color: #e0a100; }
+.ap-soon i { background: #fff0e0; color: #e07a00; }
+.ap-expired i { background: #fde8e8; color: #c0392b; }
+.ap-low i { background: #e8f0fe; color: #2f6fdc; }
+.ap-table input.form-control { padding: 6px 8px; min-width: 120px; }
+.ap-table .ap-stock { min-width: 70px; width: 80px; }
+.ap-prod { display: flex; gap: 10px; align-items: center; min-width: 190px; }
+.ap-prod img { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; background: #f1f5f2; }
+.ap-prod small { display: block; color: var(--text-light, #6b7a70); text-transform: capitalize; }
+.ap-star { border: 0; background: none; font-size: 1.35rem; cursor: pointer; color: #b9c3bc; transition: transform .2s, color .2s; }
+.ap-star:hover { transform: scale(1.2); }
+.ap-star.on { color: #f2b200; animation: apPop .4s; }
+@keyframes apPop { 50% { transform: scale(1.4) rotate(-12deg); } }
+.ap-chip { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: .72rem; font-weight: 700; }
+.ap-chip.ok { background: #e7f6e2; color: #3f8f2b; }
+.ap-chip.soon { background: #fff0e0; color: #c26800; }
+.ap-chip.expired { background: #fde8e8; color: #c0392b; }
+.ap-chip.none { background: #eef1ef; color: #7d8a81; }
+.ap-saving { opacity: .55; pointer-events: none; }
+.ap-extras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ap-check { display: flex; gap: 8px; align-items: center; margin: 4px 0 8px; font-weight: 600; cursor: pointer; }
+.ap-check i { color: #f2b200; }
+@media (max-width: 640px) { .ap-extras { grid-template-columns: 1fr; } }

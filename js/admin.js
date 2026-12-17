@@ -290,7 +290,8 @@ window.switchView = function(view, element) {
             orders: 'Manage Customer Orders',
             accounting: 'Accounting & Financial Ledger',
             users: 'Manage Customers & Roles',
-            marketing: 'Brevo Email Marketing & Automation'
+            marketing: 'Brevo Email Marketing & Automation',
+            inventory: 'Inventory, Freshness & Today\'s Picks'
         };
         viewTitle.textContent = titles[view] || 'Admin Dashboard';
     }
@@ -315,6 +316,8 @@ async function renderActiveView() {
         renderUsersView(container);
     } else if (activeView === 'marketing') {
         renderMarketingView(container);
+    } else if (activeView === 'inventory' && typeof window.renderInventoryView === 'function') {
+        window.renderInventoryView(container);
     }
 }
 
@@ -1187,6 +1190,7 @@ window.openProductModal = function(productId = null) {
             document.getElementById('modalProdUnit').value = prod.unit || 'kg';
             document.getElementById('modalProdImage').value = prod.image;
             updateModalImagePreview(prod.image);
+            if (typeof apFillProductExtras === 'function') apFillProductExtras(prod);
         }
     } else {
         title.textContent = 'Add New Product';
@@ -1214,24 +1218,23 @@ window.handleProductFormSubmit = async function(e) {
     const image = document.getElementById('modalProdImage').value.trim();
     
     try {
-        const prodData = { name, category, price, unit, image };
-        
+        const baseData = { name, category, price, unit, image };
+        const extras = (typeof apReadProductExtras === 'function') ? apReadProductExtras() : {};
+        let prodData = { ...baseData, ...extras };
+        // If the optional columns are not in the database yet, save the basic fields and tell the admin.
+        const runSave = async (data) => id
+            ? window.supabase.from('products').update(data).eq('id', id)
+            : window.supabase.from('products').insert(data);
+        let { error } = await runSave(prodData);
+        if (error && Object.keys(extras).length && typeof apIsColumnError === 'function' && apIsColumnError(error)) {
+            ({ error } = await runSave(baseData));
+            if (!error) showToast(apMigrationHint, "info");
+        }
+        if (error) throw error;
+
         if (id) {
-            // Edit existing product
-            const { error } = await window.supabase
-                .from('products')
-                .update(prodData)
-                .eq('id', id);
-                
-            if (error) throw error;
             showToast("Product updated successfully in the database!", "success");
         } else {
-            // Add new product
-            const { error } = await window.supabase
-                .from('products')
-                .insert(prodData);
-                
-            if (error) throw error;
             showToast("New product inserted into the database!", "success");
         }
         
