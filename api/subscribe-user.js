@@ -87,7 +87,7 @@ export default async function handler(req, res) {
                         subject: `Welcome to FreshCart, ${customerName}!`,
                         htmlContent: K.layout({
                             preheader: `Welcome ${customerName}! Farm-fresh groceries, delivered the same day.`,
-                            top: K.hero({ img: 'images/email/hero-store.jpg', kicker: 'Welcome to FreshCart', title: `Hello ${K.esc(customerName)}, welcome!`, sub: 'Farm-fresh vegetables, fruits, dairy and daily essentials - delivered to your door the same day.', cta: { text: 'Start shopping', href: `${K.SITE}/products.html` } }),
+                            top: K.hero({ img: 'images/email/hero-welcome.jpg', kicker: 'Welcome to FreshCart', title: `Hello ${K.esc(customerName)}, welcome!`, sub: 'Farm-fresh vegetables, fruits, dairy and daily essentials - delivered to your door the same day.', cta: { text: 'Start shopping', href: `${K.SITE}/products.html` } }),
                             body: K.P('Thanks for joining us! Here is what makes FreshCart easy: <b>same-day delivery</b> across Kathmandu Valley, <b>free delivery</b> on orders of Rs. 500 or more, and <b>cash on delivery</b>.', 'text-align:center')
                                 + K.categoryGrid('Popular right now')
                                 + '<div style="height:8px"></div>'

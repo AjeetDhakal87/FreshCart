@@ -27,7 +27,7 @@ export function button(text, href, opts = {}) {
 
 export function hero({ img, kicker, title, sub, cta }) {
   return `
-  <tr><td style="padding:0"><a href="${esc(cta ? cta.href : SITE)}"><img src="${esc(url(img || 'images/email/hero-store.jpg'))}" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0"></a></td></tr>
+  <tr><td style="padding:0"><a href="${esc(cta ? cta.href : SITE)}"><img src="${esc(url(img || 'images/email/hero-welcome.jpg'))}" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0"></a></td></tr>
   <tr><td style="background:${C.dark};background-image:linear-gradient(135deg,${C.dark},${C.deep});padding:30px 32px 34px;text-align:center">
     ${kicker ? `<div style="display:inline-block;background:${C.orange};color:#fff;font:800 12px ${FONT};letter-spacing:1.5px;text-transform:uppercase;padding:6px 14px;border-radius:999px">${kicker}</div>` : ''}
     <h1 style="margin:14px 0 8px;font:800 30px/1.2 ${FONT};color:#ffffff">${title}</h1>
@@ -123,14 +123,14 @@ export function layout({ preheader = '', top = '', body = '', footerNote = '' })
   <table role="presentation" class="fc-wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(31,77,43,.12)">
     <tr><td style="padding:16px 24px;border-bottom:1px solid ${C.line}">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-        <td><a href="${SITE}" style="text-decoration:none;font:900 22px ${FONT};color:${C.ink}"><span style="display:inline-block;width:32px;height:32px;line-height:32px;text-align:center;background:${C.green};border-radius:9px;color:#fff;font-size:17px;vertical-align:middle">🍃</span>&nbsp;<span style="vertical-align:middle">Fresh<span style="color:${C.green}">Cart</span></span></a></td>
+        <td><a href="${SITE}" style="text-decoration:none"><img src="${SITE}/images/email/logo.png" width="146" height="36" alt="FreshCart" style="display:block;width:146px;height:36px;border:0"></a></td>
         <td align="right" style="font:700 13px ${FONT}"><a href="${SITE}/products.html" style="color:${C.ink};text-decoration:none">Shop</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;<a href="${SITE}/orders.html" style="color:${C.ink};text-decoration:none">My orders</a></td>
       </tr></table>
     </td></tr>
     ${top}
     <tr><td class="fc-pad" style="padding:28px 32px;font:400 15px/1.6 ${FONT};color:#3d4c42">${body}${trustRow()}</td></tr>
     <tr><td style="background:${C.deep};padding:24px 28px;text-align:center;font:400 12px/1.7 ${FONT};color:#a9c6ad">
-      <div style="font:900 16px ${FONT};color:#ffffff;margin-bottom:4px">Fresh<span style="color:${C.green}">Cart</span></div>
+      <img src="${SITE}/images/email/logo-white.png" width="130" height="32" alt="FreshCart" style="display:inline-block;width:130px;height:32px;border:0;margin-bottom:8px">
       Farm-fresh groceries delivered across Kathmandu Valley<br>
       <a href="${SITE}" style="color:#d7ecd0">Visit store</a> &nbsp;&middot;&nbsp; <a href="${SITE}/orders.html" style="color:#d7ecd0">Track an order</a> &nbsp;&middot;&nbsp; <a href="${SITE}/products.html" style="color:#d7ecd0">Today's prices</a>
       ${footerNote ? `<div style="margin-top:10px;color:#86a78b">${footerNote}</div>` : ''}

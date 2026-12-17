@@ -1,0 +1,8 @@
+Email photos from Unsplash (free to use under the Unsplash License, https://unsplash.com/license):
+- hero-welcome.jpg: photo by Archer Fu (https://unsplash.com/photos/wjoIBMRjQ7s)
+- hero-confirmed.jpg: photo by Mockuuups (https://unsplash.com/photos/HeP33WOkVqM)
+- hero-packing.jpg: photo by Jan Kraus (https://unsplash.com/photos/jEz1vTKmnj8)
+- hero-shipped.jpg: photo by Nurulloh A.A (https://unsplash.com/photos/4_Ha_neGOEY)
+- hero-delivered.jpg: photo by Maria Lin Kim (https://unsplash.com/photos/8RaUEd8zD-U)
+- hero-cart.jpg: photo by Annie Lang (https://unsplash.com/photos/6PFqjxsHMOU)
+- hero-promo.jpg: photo by Lumin Osity (https://unsplash.com/photos/GPxxXAbzsXU)

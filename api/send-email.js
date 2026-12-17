@@ -102,7 +102,7 @@ export default async function handler(req, res) {
 
             htmlContent = K.layout({
                 preheader: `Thank you ${customerName}! Order #${orderId} is confirmed - total Rs. ${total}.`,
-                top: K.hero({ img: 'images/email/hero-veg.jpg', kicker: 'Order confirmed', title: `Thank you, ${K.esc(customerName)}!`, sub: `Order <b style="color:#fff">#${K.esc(orderId)}</b> is in. We are picking the freshest items for you right now.`, cta: { text: 'Track my order', href: `${K.SITE}/orders.html` } }),
+                top: K.hero({ img: 'images/email/hero-confirmed.jpg', kicker: 'Order confirmed', title: `Thank you, ${K.esc(customerName)}!`, sub: `Order <b style="color:#fff">#${K.esc(orderId)}</b> is in. We are picking the freshest items for you right now.`, cta: { text: 'Track my order', href: `${K.SITE}/orders.html` } }),
                 body: K.steps('Pending')
                     + K.itemsTable(items, 'Your order')
                     + K.totals([
@@ -148,7 +148,7 @@ export default async function handler(req, res) {
 
             htmlContent = K.layout({
                 preheader: `Your basket is still waiting, ${customerName} - fresh stock goes fast!`,
-                top: K.hero({ img: 'images/email/hero-fruit.jpg', kicker: 'Still in your basket', title: 'Forgot something fresh?', sub: `Hi ${K.esc(customerName)}, you left a few things behind. We have kept them ready for you - but fresh stock sells out fast.`, cta: { text: 'Finish my order', href: `${K.SITE}/cart.html` } }),
+                top: K.hero({ img: 'images/email/hero-cart.jpg', kicker: 'Still in your basket', title: 'Forgot something fresh?', sub: `Hi ${K.esc(customerName)}, you left a few things behind. We have kept them ready for you - but fresh stock sells out fast.`, cta: { text: 'Finish my order', href: `${K.SITE}/cart.html` } }),
                 body: K.itemsTable(cartItems, 'Waiting in your cart')
                     + K.totals([['Subtotal', `Rs. ${subtotal.toFixed(2)}`, { bold: true, color: '#1f4d2b' }]])
                     + K.button('Return to my cart &rarr;', `${K.SITE}/cart.html`)
@@ -175,7 +175,7 @@ export default async function handler(req, res) {
             subject = `Order #${orderId} Update: ${newStatus} - FreshCart`;
             htmlContent = K.layout({
                 preheader: `${meta.title} - order #${orderId}`,
-                top: K.hero({ img: newStatus === 'Delivered' ? 'images/email/hero-fruit.jpg' : 'images/email/hero-veg.jpg', kicker: `Order #${K.esc(orderId)} - ${K.esc(newStatus)}`, title: meta.title, sub: `Hi ${K.esc(customerName)}, ${meta.msg}`, cta: { text: 'View order details', href: `${K.SITE}/orders.html` } }),
+                top: K.hero({ img: ({ Delivered: 'images/email/hero-delivered.jpg', Shipped: 'images/email/hero-shipped.jpg', Shipping: 'images/email/hero-shipped.jpg', Processing: 'images/email/hero-packing.jpg' })[newStatus] || 'images/email/hero-confirmed.jpg', kicker: `Order #${K.esc(orderId)} - ${K.esc(newStatus)}`, title: meta.title, sub: `Hi ${K.esc(customerName)}, ${meta.msg}`, cta: { text: 'View order details', href: `${K.SITE}/orders.html` } }),
                 body: (newStatus === 'Cancelled' ? '' : K.steps(newStatus))
                     + K.totals([['Order total', `Rs. ${total}`, { bold: true, color: '#1f4d2b' }]])
                     + deliveredBonusBlock
@@ -220,7 +220,7 @@ export default async function handler(req, res) {
             subject = req.body.subject || `${campaignTitle} - FreshCart`;
             htmlContent = K.layout({
                 preheader: `${discountText} - ${campaignTitle}`,
-                top: K.hero({ img: 'images/email/hero-store.jpg', kicker: K.esc(discountText), title: K.esc(campaignTitle), sub: K.esc(bodyMsg), cta: { text: 'Shop the deals', href: ctaUrl } }),
+                top: K.hero({ img: 'images/email/hero-promo.jpg', kicker: K.esc(discountText), title: K.esc(campaignTitle), sub: K.esc(bodyMsg), cta: { text: 'Shop the deals', href: ctaUrl } }),
                 body: K.categoryGrid('What is fresh this week')
                     + '<div style="height:8px"></div>'
                     + K.button('Start shopping &rarr;', ctaUrl),
