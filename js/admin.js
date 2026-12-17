@@ -1969,7 +1969,7 @@ function renderAccountingView(container) {
             </div>
             <div class="metric-card">
                 <div class="metric-info">
-                    <h3>Coupon Discounts</h3>
+                    <h3>Past Discounts</h3>
                     <div class="metric-value" style="color:#dc2626;">-Rs. ${totalDiscounts.toFixed(2)}</div>
                 </div>
                 <div class="metric-icon bg-purple-light"><i class="fa-solid fa-ticket"></i></div>
@@ -2140,7 +2140,7 @@ function renderMarketingView(container) {
                 <div class="metric-info">
                     <h3>Welcome Automation</h3>
                     <div class="metric-value" style="font-size:1.3rem;color:var(--primary-color);">Active</div>
-                    <span style="font-size:0.75rem;color:var(--text-muted);">Popup (FRESH15) & Signup (WELCOME10)</span>
+                    <span style="font-size:0.75rem;color:var(--text-muted);">Popup &amp; Signup welcome email</span>
                 </div>
                 <div class="metric-icon bg-green-light"><i class="fa-solid fa-envelope-open-text"></i></div>
             </div>
@@ -2190,15 +2190,11 @@ function renderMarketingView(container) {
                     <div style="display:flex;gap:12px;flex-wrap:wrap;">
                         <div class="form-group" style="flex:2;min-width:200px;">
                             <label>Email Subject</label>
-                            <input type="text" id="campSubject" class="form-control" value="Fresh Harvest Sale: 15% OFF Today!" required>
-                        </div>
-                        <div class="form-group" style="flex:1;min-width:130px;">
-                            <label>Promo Code</label>
-                            <input type="text" id="campPromoCode" class="form-control" value="FRESH15">
+                            <input type="text" id="campSubject" class="form-control" value="Fresh Harvest Is Here!" required>
                         </div>
                         <div class="form-group" style="flex:1;min-width:120px;">
-                            <label>Discount Badge</label>
-                            <input type="text" id="campDiscountText" class="form-control" value="15% OFF">
+                            <label>Badge</label>
+                            <input type="text" id="campDiscountText" class="form-control" value="New Stock">
                         </div>
                     </div>
                     <div class="form-group">
@@ -2222,7 +2218,7 @@ function renderMarketingView(container) {
                 <div style="display:flex;flex-direction:column;gap:12px;">
                     <div style="padding:14px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-color);">
                         <strong style="display:block;margin-bottom:4px;">1. Shop Popup &amp; Newsletter Welcome</strong>
-                        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;">Automatically adds subscribers to Brevo List #6 and sends a branded coupon email (<code>FRESH15</code> / <code>WELCOME10</code>).</p>
+                        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;">Automatically adds subscribers to Brevo List #6 and sends a branded welcome email.</p>
                         <span class="badge badge-delivered">Auto-Active on Storefront</span>
                     </div>
                     <div style="padding:14px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-color);">
@@ -2270,7 +2266,6 @@ window.sendBrevoCampaign = async function(e) {
                 recipients,
                 subject: document.getElementById('campSubject')?.value,
                 campaignTitle: document.getElementById('campHeadline')?.value,
-                promoCode: document.getElementById('campPromoCode')?.value,
                 discountText: document.getElementById('campDiscountText')?.value,
                 message: document.getElementById('campMessage')?.value
             })
@@ -2303,7 +2298,7 @@ window.triggerBrevoTestAutomation = async function() {
                 type: 'abandoned_cart',
                 to: email,
                 name: email.split('@')[0],
-                order: { items: sampleItems, coupon_code: 'FRESH15' }
+                order: { items: sampleItems }
             })
         });
         const data = await res.json().catch(() => ({}));

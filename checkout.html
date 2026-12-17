@@ -580,44 +580,12 @@
                     <!-- Dynamic Cart Items -->
                 </div>
 
-                <!-- First-Order Coupon Section -->
-                <div class="coupon-section" id="couponSection" style="margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <label for="couponInput" style="font-weight: 700; font-size: 0.9rem; color: var(--text-dark); display: flex; align-items: center; gap: 6px;">
-                            <i class="fa-solid fa-ticket" style="color: #60BB46;"></i> Have a Coupon?
-                        </label>
-                        <span class="first-order-badge" id="firstOrderBadge" style="font-size: 0.72rem; background: #eafaf1; color: #27ae60; padding: 2px 8px; border-radius: 12px; font-weight: 700; border: 1px solid #c2f0d5;">
-                            First Order Only
-                        </span>
-                    </div>
-
-                    <div style="display: flex; gap: 8px;">
-                        <input type="text" id="couponInput" class="form-control" placeholder="e.g. FRESH-XXXXX" style="text-transform: uppercase; font-weight: 700; letter-spacing: 1px; padding: 10px 14px; font-size: 0.9rem; border-radius: 8px; flex-grow: 1;">
-                        <button type="button" id="applyCouponBtn" class="btn btn-primary" style="background-color: #60BB46; border: none; border-radius: 8px; padding: 0 16px; font-weight: 700; cursor: pointer; color: white;">
-                            Apply
-                        </button>
-                    </div>
-
-                    <!-- Coupon Message (Error or Success) -->
-                    <div id="couponMessage" style="font-size: 0.82rem; margin-top: 6px; display: none;"></div>
-
-                    <!-- Auto-Suggested User Welcome Coupon Pill -->
-                    <div id="couponSuggestionPill" style="display: none; margin-top: 8px; font-size: 0.8rem; background: #f0fdf4; border: 1px dashed #60BB46; padding: 7px 10px; border-radius: 8px; color: #276749;">
-                        <span>Your 10% Welcome Coupon: <strong id="suggestedCouponCode" style="letter-spacing: 1px;"></strong></span>
-                        <button type="button" id="useSuggestedCouponBtn" style="background: none; border: none; color: #2b8a3e; font-weight: 800; text-decoration: underline; cursor: pointer; margin-left: 6px;">Apply Code</button>
-                    </div>
-                </div>
-                
-                <!-- Bill Breakdown -->
+                                <!-- Bill Breakdown -->
                 <div class="summary-row">
                     <span>Subtotal</span>
                     <span id="subtotalAmount">Rs. 0.00</span>
                 </div>
-                <div class="summary-row" id="discountRow" style="display: none; color: #27ae60; font-weight: 600;">
-                    <span><i class="fa-solid fa-tag"></i> Discount (<span id="discountCodeLabel">10%</span>)</span>
-                    <span id="discountAmount">-Rs. 0.00</span>
-                </div>
-                <div class="summary-row">
+                                <div class="summary-row">
                     <span>Delivery Fee</span>
                     <span id="deliveryAmount">Rs. 0.00</span>
                 </div>
@@ -674,8 +642,6 @@
     <script src="js/main.js"></script>
     <script src="js/fx.js"></script>
     <script>
-        // Global Coupon State
-        let appliedCoupon = null; // { code: 'FRESH-XXXX', discountPercent: 10, discountAmount: 0 }
 
         // Checkout state management
         document.addEventListener('DOMContentLoaded', () => {
@@ -687,15 +653,12 @@
             renderCheckoutSummary();
             initPaymentOptionToggles();
             prefillUserData();
-            initCouponHandlers();
-            detectUserCoupon();
             
             document.getElementById('checkoutForm').addEventListener('submit', handleOrderSubmit);
             
             // Re-prefill when profile updates asynchronously
             window.addEventListener('auth-changed', () => {
                 prefillUserData();
-                detectUserCoupon();
             });
 
             // eSewa Notice Modal Action Handlers
@@ -733,200 +696,6 @@
             }
         });
 
-        // Initialize Coupon Handlers
-        function initCouponHandlers() {
-            const applyBtn = document.getElementById('applyCouponBtn');
-            const input = document.getElementById('couponInput');
-            const useSuggestedBtn = document.getElementById('useSuggestedCouponBtn');
-
-            if (applyBtn) {
-                applyBtn.addEventListener('click', handleApplyCoupon);
-            }
-            if (input) {
-                input.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleApplyCoupon();
-                    }
-                });
-            }
-            if (useSuggestedBtn) {
-                useSuggestedBtn.addEventListener('click', () => {
-                    const code = document.getElementById('suggestedCouponCode').textContent.trim();
-                    if (code && input) {
-                        input.value = code;
-                        handleApplyCoupon();
-                    }
-                });
-            }
-        }
-
-        // Auto-detect if user has a personalized welcome coupon
-        function detectUserCoupon() {
-            let code = localStorage.getItem('freshcart_user_coupon');
-            if (!code) {
-                try {
-                    const s = localStorage.getItem('freshcart_session');
-                    if (s) code = JSON.parse(s).user?.user_metadata?.coupon_code;
-                } catch(e){}
-            }
-            const alreadyRedeemed = localStorage.getItem('freshcart_coupon_used') === 'true';
-            if (code && !appliedCoupon && !alreadyRedeemed) {
-                const pill = document.getElementById('couponSuggestionPill');
-                const codeSpan = document.getElementById('suggestedCouponCode');
-                if (pill && codeSpan) {
-                    codeSpan.textContent = code;
-                    pill.style.display = 'block';
-                }
-            }
-        }
-
-        // Show coupon feedback message
-        function showCouponMessage(text, type) {
-            const msgEl = document.getElementById('couponMessage');
-            if (!msgEl) return;
-            msgEl.style.display = 'block';
-            if (type === 'success') {
-                msgEl.style.color = '#27ae60';
-                msgEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${text}`;
-            } else {
-                msgEl.style.color = '#e74c3c';
-                msgEl.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${text}`;
-            }
-        }
-
-        // Check if customer is eligible for first-order coupon
-        async function checkFirstOrderEligibility() {
-            const sessionStr = localStorage.getItem('freshcart_session');
-            if (!sessionStr) {
-                return {
-                    eligible: false,
-                    reason: "Please log in to your account to use your first-order coupon."
-                };
-            }
-
-            try {
-                const session = JSON.parse(sessionStr);
-                const userId = session.user.id;
-
-                // Check metadata or localStorage flag
-                if (session.user?.user_metadata?.coupon_used || localStorage.getItem('freshcart_coupon_used') === 'true') {
-                    return {
-                        eligible: false,
-                        reason: "This first-order coupon has already been redeemed."
-                    };
-                }
-
-                // Check database for existing orders
-                for (let i = 0; i < 20; i++) {
-                    if (window.supabase) break;
-                    await new Promise(r => setTimeout(r, 100));
-                }
-
-                if (window.supabase) {
-                    const { data, count, error } = await window.supabase
-                        .from('orders')
-                        .select('id', { count: 'exact' })
-                        .eq('user_id', userId);
-
-                    if (!error && (count > 0 || (data && data.length > 0))) {
-                        return {
-                            eligible: false,
-                            reason: "Coupons are valid on first orders only. You already have existing orders."
-                        };
-                    }
-                }
-
-                return { eligible: true, userId, session };
-            } catch (e) {
-                console.warn("Eligibility check warning:", e);
-                return { eligible: true };
-            }
-        }
-
-        // Apply coupon code handler
-        async function handleApplyCoupon() {
-            const input = document.getElementById('couponInput');
-            const applyBtn = document.getElementById('applyCouponBtn');
-            const rawCode = input ? input.value.trim().toUpperCase() : '';
-
-            if (!rawCode) {
-                showCouponMessage("Please enter a coupon code.", "error");
-                return;
-            }
-
-            if (appliedCoupon && appliedCoupon.code === rawCode) {
-                showCouponMessage(`Coupon "${rawCode}" is already active.`, "success");
-                return;
-            }
-
-            if (applyBtn) {
-                applyBtn.disabled = true;
-                applyBtn.textContent = 'Verifying...';
-            }
-
-            try {
-                const eligibility = await checkFirstOrderEligibility();
-                if (!eligibility.eligible) {
-                    showCouponMessage(eligibility.reason || "Valid on first orders only.", "error");
-                    if (applyBtn) {
-                        applyBtn.disabled = false;
-                        applyBtn.textContent = 'Apply';
-                    }
-                    return;
-                }
-
-                // Validate code pattern or assigned coupon
-                let isValid = false;
-                let savedCoupon = localStorage.getItem('freshcart_user_coupon');
-                try {
-                    const s = localStorage.getItem('freshcart_session');
-                    if (s) {
-                        const metaCode = JSON.parse(s).user?.user_metadata?.coupon_code;
-                        if (metaCode) savedCoupon = metaCode;
-                    }
-                } catch(e){}
-
-                const COUPONS = { FRESH15: 15, WELCOME10: 10, COMEBACK10: 10 };
-                let discountPercent = 10;
-                if (COUPONS[rawCode]) {
-                    isValid = true;
-                    discountPercent = COUPONS[rawCode];
-                } else if (savedCoupon && rawCode === savedCoupon.toUpperCase()) {
-                    isValid = true;
-                } else if (/^FRESH-[A-Z0-9]{4,8}$/i.test(rawCode) || /^WELCOME/i.test(rawCode)) {
-                    isValid = true;
-                }
-
-                if (!isValid) {
-                    showCouponMessage("Invalid coupon code. Please check your welcome email.", "error");
-                    if (applyBtn) {
-                        applyBtn.disabled = false;
-                        applyBtn.textContent = 'Apply';
-                    }
-                    return;
-                }
-
-                appliedCoupon = {
-                    code: rawCode,
-                    discountPercent: discountPercent
-                };
-
-                showCouponMessage(`🎉 Coupon "${rawCode}" applied! ${discountPercent}% discount on your order.`, "success");
-                if (input) input.disabled = true;
-                if (applyBtn) {
-                    applyBtn.textContent = 'Applied ✓';
-                    applyBtn.style.backgroundColor = '#27ae60';
-                }
-
-                renderCheckoutSummary();
-            } finally {
-                if (applyBtn && !appliedCoupon) {
-                    applyBtn.disabled = false;
-                }
-            }
-        }
-
         // Prefill contact data from logged-in user profile
         function prefillUserData() {
             const profileStr = localStorage.getItem('freshcart_profile');
@@ -960,9 +729,6 @@
             const subtotalEl = document.getElementById('subtotalAmount');
             const deliveryEl = document.getElementById('deliveryAmount');
             const totalEl = document.getElementById('totalAmount');
-            const discountRow = document.getElementById('discountRow');
-            const discountAmountEl = document.getElementById('discountAmount');
-            const discountLabelEl = document.getElementById('discountCodeLabel');
             
             if (!container) return;
             
@@ -996,19 +762,8 @@
                 container.appendChild(div);
             });
             
-            let discountAmount = 0;
-            if (appliedCoupon && subtotal > 0) {
-                discountAmount = subtotal * (appliedCoupon.discountPercent / 100);
-                appliedCoupon.discountAmount = discountAmount;
-                if (discountRow) discountRow.style.display = 'flex';
-                if (discountAmountEl) discountAmountEl.textContent = `-Rs. ${discountAmount.toFixed(2)}`;
-                if (discountLabelEl) discountLabelEl.textContent = `${appliedCoupon.code} (-${appliedCoupon.discountPercent}%)`;
-            } else {
-                if (discountRow) discountRow.style.display = 'none';
-            }
-
             const deliveryFee = subtotal >= 500 ? 0 : (subtotal > 0 ? 50 : 0);
-            const finalTotal = Math.max(0, subtotal - discountAmount + deliveryFee);
+            const finalTotal = subtotal + deliveryFee;
             
             subtotalEl.textContent = `Rs. ${subtotal.toFixed(2)}`;
             deliveryEl.innerHTML = deliveryFee === 0 ? '<strong style="color:var(--primary);">FREE</strong>' : `Rs. ${deliveryFee.toFixed(2)}`;
@@ -1118,11 +873,7 @@
             let subtotal = 0;
             cart.forEach(item => subtotal += item.price * item.quantity);
             const deliveryFee = subtotal >= 500 ? 0 : (subtotal > 0 ? 50 : 0);
-            let discountAmount = 0;
-            if (appliedCoupon && subtotal > 0) {
-                discountAmount = subtotal * (appliedCoupon.discountPercent / 100);
-            }
-            const finalTotal = Math.max(0, subtotal - discountAmount + deliveryFee);
+            const finalTotal = subtotal + deliveryFee;
             
             if (paymentMethod === 'eSewa') {
                 // Instantly remove processing overlay
@@ -1160,9 +911,7 @@
                             const session = JSON.parse(sessionStr);
                             const userId = session.user.id;
                             
-                            const shippingNote = appliedCoupon 
-                                ? `${checkoutDetails.shipping_address} [Coupon Applied: ${appliedCoupon.code} (-Rs. ${discountAmount.toFixed(2)})]`
-                                : checkoutDetails.shipping_address;
+                            const shippingNote = checkoutDetails.shipping_address;
 
                             const orderData = {
                                 user_id: userId,
@@ -1192,21 +941,6 @@
                             
                             console.log("COD Order placed successfully in Supabase!");
 
-                            // Mark coupon as redeemed
-                            if (appliedCoupon) {
-                                localStorage.setItem('freshcart_coupon_used', 'true');
-                                localStorage.removeItem('freshcart_user_coupon');
-                                try {
-                                    if (window.supabase) {
-                                        window.supabase.auth.updateUser({
-                                            data: { coupon_used: true }
-                                        });
-                                    }
-                                } catch (e) {
-                                    console.warn("Non-blocking error marking coupon as redeemed:", e);
-                                }
-                            }
-
                             // Send admin notification
                             if (typeof window.sendAdminNotification === 'function') {
                                 const orderId = data && data[0] ? data[0].id : null;
@@ -1221,9 +955,7 @@
                             const userEmail = session.user ? session.user.email : null;
                             const fullOrderPayload = {
                                 ...orderData,
-                                order_id: orderId,
-                                discount_amount: discountAmount,
-                                coupon_code: appliedCoupon ? appliedCoupon.code : null
+                                order_id: orderId
                             };
                             if (typeof window.sendOrderEmail === 'function') {
                                 window.sendOrderEmail(fullOrderPayload, userEmail, fullName);

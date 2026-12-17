@@ -36,16 +36,6 @@ export function hero({ img, kicker, title, sub, cta }) {
   </td></tr>`;
 }
 
-export function coupon(code, line1, line2) {
-  return `
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 18px"><tr>
-    <td style="background:${C.cream};border:2px dashed ${C.orange};border-radius:16px;padding:22px;text-align:center">
-      <div style="font:800 12px ${FONT};letter-spacing:2px;color:#b45309;text-transform:uppercase">${line1 || 'Your coupon code'}</div>
-      <div style="margin:10px auto;display:inline-block;background:#ffffff;border-radius:10px;padding:10px 22px;font:900 28px 'Courier New',monospace;letter-spacing:5px;color:${C.dark};border:1px solid #fde3b0">${esc(code)}</div>
-      ${line2 ? `<div style="font:500 14px/1.5 ${FONT};color:#7c5a1c">${line2}</div>` : ''}
-    </td></tr></table>`;
-}
-
 const CATS = [
   ['Vegetables', 'vegetables', 'images/email/cat-vegetables.jpg'],
   ['Fruits', 'fruits', 'images/email/cat-fruits.jpg'],

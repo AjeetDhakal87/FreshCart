@@ -841,19 +841,6 @@
             color: var(--text-heading);
             font-family: var(--font-heading);
         }
-        .ad-popup-coupon {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--primary-light);
-            border: 1.5px dashed var(--primary);
-            color: var(--primary-dark);
-            padding: 8px 14px;
-            border-radius: 10px;
-            font-weight: 800;
-            font-size: 0.92rem;
-            align-self: flex-start;
-        }
         .ad-popup-form {
             display: flex;
             gap: 8px;
@@ -1308,16 +1295,13 @@
                 <div style="font-size:0.78rem;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:0.6px;">
                     <i class="fa-solid fa-leaf"></i> FreshCart Special Offer
                 </div>
-                <h2 class="ad-popup-title" id="adPopupTitle">Get <span style="color:var(--primary);">15% OFF</span> Your Fresh Basket!</h2>
+                <h2 class="ad-popup-title" id="adPopupTitle">Fresh groceries at your door in <span style="color:var(--primary);">2 hours</span></h2>
                 <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.55;margin:0;">
-                    Farm-fresh vegetables, organic fruits &amp; dairy delivered in 2 hours. Claim your instant discount code below:
+                    Farm-fresh vegetables, organic fruits &amp; dairy. Join our list to hear about new stock and weekly deals first.
                 </p>
-                <div class="ad-popup-coupon">
-                    <i class="fa-solid fa-ticket"></i> Code: <span>FRESH15</span>
-                </div>
                 <form class="ad-popup-form" onsubmit="handleAdPopupSubscribe(event)">
-                    <input type="email" id="adPopupEmail" placeholder="Enter email to unlock FRESH15…" required>
-                    <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">Unlock 15%</button>
+                    <input type="email" id="adPopupEmail" placeholder="Enter your email…" required>
+                    <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">Subscribe</button>
                 </form>
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;">
                     <a href="products.html" class="btn btn-outline btn-sm" onclick="closeShopAdPopup()">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
@@ -1552,18 +1536,17 @@
                         email,
                         firstName: 'FreshCart',
                         lastName: 'VIP',
-                        couponCode: 'FRESH15',
                         source: 'shop_ad_popup'
                     })
                 });
                 const data = await res.json().catch(() => ({}));
                 if (res.ok && data.success) {
-                    if (typeof showToast === 'function') showToast(`Coupon FRESH15 sent to ${email}!`, 'success');
+                    if (typeof showToast === 'function') showToast(`Thanks! You're subscribed with ${email}.`, 'success');
                 } else {
-                    if (typeof showToast === 'function') showToast(`Use code FRESH15 at checkout!`, 'info');
+                    if (typeof showToast === 'function') showToast('Could not subscribe right now. Please try again later.', 'info');
                 }
             } catch (err) {
-                if (typeof showToast === 'function') showToast(`Use code FRESH15 at checkout for 15% OFF!`, 'success');
+                if (typeof showToast === 'function') showToast('Could not subscribe right now. Please try again later.', 'info');
             }
             closeShopAdPopup(true);
         }

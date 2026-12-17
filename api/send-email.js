@@ -82,7 +82,6 @@ export default async function handler(req, res) {
             const subtotal = order?.subtotal ? parseFloat(order.subtotal).toFixed(2) : total;
             const deliveryFee = order?.delivery_fee ? parseFloat(order.delivery_fee).toFixed(2) : '50.00';
             const discount = order?.discount_amount ? parseFloat(order.discount_amount).toFixed(2) : null;
-            const couponCode = order?.coupon_code || null;
             const items = Array.isArray(order?.items) ? order.items : [];
             const paymentMethod = order?.payment_method || 'Cash on Delivery (COD)';
             const shippingAddress = order?.shipping_address || 'Provided at checkout';
@@ -109,7 +108,7 @@ export default async function handler(req, res) {
                     + K.totals([
                         ['Subtotal', `Rs. ${subtotal}`],
                         ['Delivery', Number(deliveryFee) === 0 ? '<span style="color:#2f9e44">FREE</span>' : `Rs. ${deliveryFee}`],
-                        ...(discount && Number(discount) > 0 ? [[`Discount${couponCode ? ' (' + K.esc(couponCode) + ')' : ''}`, `- Rs. ${discount}`, { color: '#2f9e44' }]] : []),
+                        ...(discount && Number(discount) > 0 ? [['Discount', `- Rs. ${discount}`, { color: '#2f9e44' }]] : []),
                         ['Total', `Rs. ${total}`, { bold: true, color: '#1f4d2b' }]
                     ])
                     + K.infoBox('Delivery address', K.esc(shippingAddress))
@@ -119,7 +118,6 @@ export default async function handler(req, res) {
         } else if (type === 'abandoned_cart') {
             const customerName = name || 'Valued Customer';
             const cartItems = Array.isArray(req.body.cart) ? req.body.cart : (Array.isArray(order?.items) ? order.items : []);
-            const coupon = req.body.couponCode || 'WELCOME10';
 
             subject = `🛒 Did you forget something fresh in your cart, ${customerName}?`;
 
@@ -153,7 +151,6 @@ export default async function handler(req, res) {
                 top: K.hero({ img: 'images/email/hero-fruit.jpg', kicker: 'Still in your basket', title: 'Forgot something fresh?', sub: `Hi ${K.esc(customerName)}, you left a few things behind. We have kept them ready for you - but fresh stock sells out fast.`, cta: { text: 'Finish my order', href: `${K.SITE}/cart.html` } }),
                 body: K.itemsTable(cartItems, 'Waiting in your cart')
                     + K.totals([['Subtotal', `Rs. ${subtotal.toFixed(2)}`, { bold: true, color: '#1f4d2b' }]])
-                    + (coupon ? K.coupon(coupon, 'A little thank-you', 'Use this code at checkout for an extra discount on your order.') : '')
                     + K.button('Return to my cart &rarr;', `${K.SITE}/cart.html`)
                     + '<div style="height:10px"></div>'
                     + K.categoryGrid('Add a few more favourites')
@@ -173,7 +170,7 @@ export default async function handler(req, res) {
             };
             const meta = statusMeta[newStatus] || statusMeta.Processing;
 
-            const deliveredBonusBlock = newStatus === 'Delivered' ? K.coupon('COMEBACK10', 'Thank-you gift: 10% off', 'Loved your groceries? Use this code on your next basket.') : '';
+            const deliveredBonusBlock = newStatus === 'Delivered' ? K.P('Loved your groceries? Your next fresh basket is just a tap away.', 'text-align:center;font-weight:600') + K.button('Order again &rarr;', `${K.SITE}/products.html`) : '';
 
             subject = `Order #${orderId} Update: ${newStatus} - FreshCart`;
             htmlContent = K.layout({
@@ -216,17 +213,15 @@ export default async function handler(req, res) {
             </html>`;
         } else if (type === 'promotional_campaign') {
             const campaignTitle = req.body.campaignTitle || 'Fresh Harvest Deals Are Live!';
-            const promoCode = req.body.promoCode || 'FRESH15';
-            const discountText = req.body.discountText || '15% OFF';
+            const discountText = req.body.discountText || 'New Stock';
             const bodyMsg = req.body.message || 'Enjoy farm-fresh vegetables, organic fruits, and daily dairy delivered to your doorstep in 2 hours.';
             const ctaUrl = req.body.ctaUrl || 'https://freshcart-rust.vercel.app/products.html';
 
-            subject = req.body.subject || `${discountText} at FreshCart! ${campaignTitle}`;
+            subject = req.body.subject || `${campaignTitle} - FreshCart`;
             htmlContent = K.layout({
-                preheader: `${discountText} with code ${promoCode} - ${campaignTitle}`,
+                preheader: `${discountText} - ${campaignTitle}`,
                 top: K.hero({ img: 'images/email/hero-store.jpg', kicker: K.esc(discountText), title: K.esc(campaignTitle), sub: K.esc(bodyMsg), cta: { text: 'Shop the deals', href: ctaUrl } }),
-                body: K.coupon(promoCode, `Save ${K.esc(discountText)}`, 'Enter this code at checkout. Valid on your next order.')
-                    + K.categoryGrid('What is fresh this week')
+                body: K.categoryGrid('What is fresh this week')
                     + '<div style="height:8px"></div>'
                     + K.button('Start shopping &rarr;', ctaUrl),
                 footerNote: 'You get this email because you subscribed at FreshCart. Reply "unsubscribe" to stop.'

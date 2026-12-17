@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     }
 
     try {
-        const { email, firstName, lastName, phone, couponCode, source, listId = 6 } = req.body || {};
+        const { email, firstName, lastName, phone, source, listId = 6 } = req.body || {};
 
         if (!email) {
             return res.status(400).json({ success: false, error: 'Email address is required.' });
@@ -34,7 +34,6 @@ export default async function handler(req, res) {
         const attributes = {};
         if (firstName) attributes.FIRSTNAME = firstName.trim();
         if (lastName) attributes.LASTNAME = lastName.trim();
-        if (couponCode) attributes.COUPON_CODE = couponCode.toString().trim().toUpperCase();
         if (source) attributes.SIGNUP_SOURCE = source.toString().trim();
 
         // Format phone number to E.164 standard (Brevo requires international format for SMS attribute)
@@ -69,11 +68,10 @@ export default async function handler(req, res) {
 
         const data = await brevoResponse.json().catch(() => ({}));
 
-        // Send Welcome Transactional Email with Unique Coupon Code
+        // Send Welcome Transactional Email
         if (req.body?.sendWelcomeEmail !== false) {
             try {
                 const customerName = firstName ? `${firstName} ${lastName || ''}`.trim() : 'Valued Customer';
-                const code = couponCode || attributes.COUPON_CODE || 'WELCOME10';
                 const senderEmail = process.env.BREVO_SENDER_EMAIL || 'ajeetdhakal9867165189@gmail.com';
 
                 await fetch('https://api.brevo.com/v3/smtp/email', {
@@ -86,11 +84,11 @@ export default async function handler(req, res) {
                     body: JSON.stringify({
                         sender: { name: 'FreshCart', email: senderEmail },
                         to: [{ email: email.trim().toLowerCase(), name: customerName }],
-                        subject: `Welcome to FreshCart! Here is your exclusive 10% coupon: ${code}`,
+                        subject: `Welcome to FreshCart, ${customerName}!`,
                         htmlContent: K.layout({
-                            preheader: `Welcome ${customerName}! Your 10% coupon ${code} is inside.`,
+                            preheader: `Welcome ${customerName}! Farm-fresh groceries, delivered the same day.`,
                             top: K.hero({ img: 'images/email/hero-store.jpg', kicker: 'Welcome to FreshCart', title: `Hello ${K.esc(customerName)}, welcome!`, sub: 'Farm-fresh vegetables, fruits, dairy and daily essentials - delivered to your door the same day.', cta: { text: 'Start shopping', href: `${K.SITE}/products.html` } }),
-                            body: K.coupon(code, 'Your welcome gift: 10% off', 'Use this code at checkout on your first order.')
+                            body: K.P('Thanks for joining us! Here is what makes FreshCart easy: <b>same-day delivery</b> across Kathmandu Valley, <b>free delivery</b> on orders of Rs. 500 or more, and <b>cash on delivery</b>.', 'text-align:center')
                                 + K.categoryGrid('Popular right now')
                                 + '<div style="height:8px"></div>'
                                 + K.button('Fill my basket &rarr;', `${K.SITE}/products.html`),
@@ -118,8 +116,7 @@ export default async function handler(req, res) {
                         event_name: 'user_subscribed',
                         identifiers: { email_id: email.trim().toLowerCase() },
                         event_properties: {
-                            source: source || 'website',
-                            coupon_code: couponCode || attributes.COUPON_CODE || 'WELCOME10'
+                            source: source || 'website'
                         }
                     })
                 });

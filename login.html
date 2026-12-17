@@ -254,10 +254,10 @@
 
                 <div class="showcase-perks">
                     <div class="showcase-perk">
-                        <div class="showcase-perk-icon"><i class="fa-solid fa-ticket"></i></div>
+                        <div class="showcase-perk-icon"><i class="fa-solid fa-box-open"></i></div>
                         <div>
-                            <strong>10% Welcome Coupon</strong>
-                            <span>Instant unique code sent on signup</span>
+                            <strong>Easy Order Tracking</strong>
+                            <span>See every order's status in one place</span>
                         </div>
                     </div>
                     <div class="showcase-perk">
@@ -333,11 +333,11 @@
                     <!-- Signup Form -->
                     <div class="auth-form" id="signupFormContainer">
                         <h2 class="form-title">Create Account</h2>
-                        <p class="form-subtitle">Join FreshCart today & unlock your first-order discount.</p>
+                        <p class="form-subtitle">Join FreshCart today for faster checkout & order tracking.</p>
 
                         <div class="welcome-perk">
-                            <i class="fa-solid fa-gift"></i>
-                            <span>Get a unique 10% OFF coupon sent to your email upon sign up!</span>
+                            <i class="fa-solid fa-truck-fast"></i>
+                            <span>Free delivery on orders of Rs. 500 or more!</span>
                         </div>
 
                         <form id="signupForm" onsubmit="handleSignupSubmit(event)">
@@ -610,12 +610,8 @@
                     throw new Error("Supabase auth engine not loaded yet. Please wait a moment and try again.");
                 }
 
-                const couponCode = 'FRESH-' + Math.random().toString(36).substring(2, 7).toUpperCase();
-                const data = await window.authHelpers.signUp(email, password, fullName, phone, firstName, lastName, couponCode);
-
-                if (typeof window.syncBrevoContact === 'function') {
-                    window.syncBrevoContact({ email, firstName, lastName, phone, couponCode });
-                }
+                // signUp() also adds the contact to Brevo (one welcome email)
+                const data = await window.authHelpers.signUp(email, password, fullName, phone, firstName, lastName);
 
                 successAlert.style.display = 'flex';
 

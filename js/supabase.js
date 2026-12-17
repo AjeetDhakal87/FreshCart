@@ -113,7 +113,7 @@ async function fetchUserProfile(userId) {
 
 // Authentication Helpers
 window.authHelpers = {
-    async signUp(email, password, fullName, phone = '', firstName = '', lastName = '', couponCode = '') {
+    async signUp(email, password, fullName, phone = '', firstName = '', lastName = '') {
         await loadSupabaseScript();
         const { data, error } = await window.supabase.auth.signUp({
             email,
@@ -123,18 +123,11 @@ window.authHelpers = {
                     full_name: fullName,
                     first_name: firstName,
                     last_name: lastName,
-                    phone: phone,
-                    coupon_code: couponCode,
-                    coupon_used: false
+                    phone: phone
                 }
             }
         });
         if (error) throw error;
-
-        // Save coupon in local storage for fast client checkout auto-fill
-        if (couponCode) {
-            localStorage.setItem('freshcart_user_coupon', couponCode);
-        }
 
         // Sync contact to Brevo "New user" list to trigger Welcome Automation
         if (typeof window.syncBrevoContact === 'function') {
@@ -142,8 +135,7 @@ window.authHelpers = {
                 email,
                 firstName,
                 lastName,
-                phone,
-                couponCode
+                phone
             });
         }
 
@@ -285,7 +277,6 @@ window.syncBrevoContact = async function(contactData) {
                 firstName: contactData.firstName || '',
                 lastName: contactData.lastName || '',
                 phone: contactData.phone || '',
-                couponCode: contactData.couponCode || '',
                 source: contactData.source || 'website',
                 sendWelcomeEmail: contactData.sendWelcomeEmail !== false,
                 listId: 6
@@ -335,8 +326,7 @@ window.sendAbandonedCartEmail = async function(cartItems, customerEmail, custome
                 to: customerEmail,
                 name: customerName || 'Valued Customer',
                 order: {
-                    items: cartItems,
-                    coupon_code: 'FRESH15'
+                    items: cartItems
                 }
             })
         });

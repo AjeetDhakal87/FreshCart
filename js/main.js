@@ -779,7 +779,7 @@ window.openQuickView = function(productId) {
                 type: 'abandoned_cart',
                 to: sessionEmail,
                 name: sessionName,
-                order: { items: cart, coupon_code: 'FRESH15' }
+                order: { items: cart }
             })], { type: 'application/json' });
             navigator.sendBeacon('/api/send-email', blob);
         } else if (typeof window.sendAbandonedCartEmail === 'function') {
@@ -827,7 +827,7 @@ window.openPolicyModal = function(type) {
         },
         terms: {
             title: 'Terms of Service',
-            body: 'Orders placed before 2:00 PM in Kathmandu Valley qualify for same-day delivery. Free delivery applies automatically on orders of Rs. 500 or above. First-order welcome coupons apply once per customer.'
+            body: 'Orders placed before 2:00 PM in Kathmandu Valley qualify for same-day delivery. Free delivery applies automatically on orders of Rs. 500 or above.'
         },
         refund: {
             title: 'Refund & Return Policy',
