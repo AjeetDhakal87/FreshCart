@@ -1,7 +1,7 @@
 /* ============================================================
    FreshCart Admin+ (2026-12-17)
    "Inventory & Freshness" view:
-   - choose which products appear on the home page "Today's Picks" shelf
+   - (home page shelf removed 2026-12-17; is_featured column kept, unused)
    - manufacture / expiry dates and stock per product
    - expiring-soon, expired and low-stock alerts
    - orders CSV export and a printable packing list for open orders
@@ -52,7 +52,6 @@
     container.innerHTML = `
       ${ready ? '' : `<div class="ap-banner"><i class="fa-solid fa-database"></i><div><b>One-time setup needed.</b> ${esc(MIGRATION_HINT)}<br><small>Until then the home page shows an automatic daily selection of packaged products.</small></div></div>`}
       <div class="ap-stats">
-        ${card('fa-star', 'On Today\'s Picks', s.featured, 'featured', 'Products shown on the home page shelf')}
         ${card('fa-hourglass-half', 'Expiring ≤ 7 days', s.soon, 'soon', 'Sell first or discount')}
         ${card('fa-triangle-exclamation', 'Expired', s.expired, 'expired', 'Remove from sale')}
         ${card('fa-box-open', 'Low stock (≤ ' + LOW_STOCK + ')', s.low, 'low', 'Re-order soon')}
@@ -63,7 +62,7 @@
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
             <input type="search" class="form-control" id="apSearch" placeholder="Search products..." value="${esc(invSearch)}" style="width:200px;padding:8px 12px;">
             <select id="apFilter" class="form-control" style="width:auto;padding:8px 12px;cursor:pointer;">
-              ${[['all', 'All products'], ['featured', 'On Today\'s Picks'], ['soon', 'Expiring soon'], ['expired', 'Expired'], ['low', 'Low stock']]
+              ${[['all', 'All products'], ['soon', 'Expiring soon'], ['expired', 'Expired'], ['low', 'Low stock']]
                 .map(([v, t]) => `<option value="${v}" ${invFilter === v ? 'selected' : ''}>${t}</option>`).join('')}
             </select>
             <button class="btn btn-outline btn-sm" onclick="apExportOrdersCSV()"><i class="fa-solid fa-file-csv"></i> Orders CSV</button>
@@ -72,7 +71,7 @@
         </div>
         <div class="table-responsive">
           <table class="admin-table ap-table">
-            <thead><tr><th>Product</th><th>Today's Picks</th><th>Manufactured</th><th>Expiry</th><th>Stock</th><th style="text-align:right">Save</th></tr></thead>
+            <thead><tr><th>Product</th><th>Manufactured</th><th>Expiry</th><th>Stock</th><th style="text-align:right">Save</th></tr></thead>
             <tbody id="apRows"></tbody>
           </table>
         </div>
@@ -103,22 +102,17 @@
       if (invFilter === 'low') return p.stock !== null && p.stock !== undefined && Number(p.stock) <= LOW_STOCK;
       return true;
     });
-    if (!list.length) { body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-light)">Nothing here.</td></tr>'; return; }
+    if (!list.length) { body.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text-light)">Nothing here.</td></tr>'; return; }
     body.innerHTML = list.map(p => {
       const f = freshness(p);
       return `<tr data-id="${esc(p.id)}">
         <td><div class="ap-prod"><img src="${esc(p.image)}" alt="" loading="lazy"><div><b>${esc(p.name)}</b><small>${esc(p.category)} · Rs. ${esc(p.price)}</small></div></div></td>
-        <td><button type="button" class="ap-star ${p.is_featured ? 'on' : ''}" aria-pressed="${p.is_featured ? 'true' : 'false'}" title="Show on Today's Picks"><i class="fa-${p.is_featured ? 'solid' : 'regular'} fa-star"></i></button></td>
         <td><input type="date" class="form-control ap-mfg" value="${esc((p.mfg_date || '').slice(0, 10))}"></td>
         <td><input type="date" class="form-control ap-exp" value="${esc((p.expiry_date || '').slice(0, 10))}"><span class="ap-chip ${f.cls}">${esc(f.label)}</span></td>
         <td><input type="number" min="0" step="1" class="form-control ap-stock" value="${p.stock == null ? '' : esc(p.stock)}" placeholder="—"></td>
         <td style="text-align:right"><button type="button" class="btn btn-primary btn-sm ap-save"><i class="fa-solid fa-floppy-disk"></i></button></td>
       </tr>`;
     }).join('');
-    body.querySelectorAll('.ap-star').forEach(b => b.addEventListener('click', () => {
-      const tr = b.closest('tr'); const on = !b.classList.contains('on');
-      saveRow(tr, { is_featured: on });
-    }));
     body.querySelectorAll('.ap-save').forEach(b => b.addEventListener('click', () => {
       const tr = b.closest('tr');
       const stockVal = tr.querySelector('.ap-stock').value;
@@ -209,10 +203,9 @@
   };
   window.apReadProductExtras = function () {
     const g = id => document.getElementById(id);
-    if (!g('modalProdFeatured')) return {};
+    if (!g('modalProdStock')) return {};
     const stock = g('modalProdStock').value;
     return {
-      is_featured: g('modalProdFeatured').checked,
       mfg_date: g('modalProdMfg').value || null,
       expiry_date: g('modalProdExpiry').value || null,
       stock: stock === '' ? null : Math.max(0, parseInt(stock, 10) || 0)

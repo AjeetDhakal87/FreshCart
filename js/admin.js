@@ -291,7 +291,7 @@ window.switchView = function(view, element) {
             accounting: 'Accounting & Financial Ledger',
             users: 'Manage Customers & Roles',
             marketing: 'Brevo Email Marketing & Automation',
-            inventory: 'Inventory, Freshness & Today\'s Picks'
+            inventory: 'Inventory & Freshness'
         };
         viewTitle.textContent = titles[view] || 'Admin Dashboard';
     }
