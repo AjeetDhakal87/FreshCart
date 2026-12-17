@@ -22,6 +22,8 @@ async function trackBrevoEvent(apiKey, eventName, email, eventProps = {}) {
     }
 }
 
+import * as K from './_email-kit.js';
+
 export default async function handler(req, res) {
     // Handle CORS preflight
     if (req.method === 'OPTIONS') {
@@ -99,74 +101,21 @@ export default async function handler(req, res) {
                 `;
             }).join('');
 
-            htmlContent = `
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <meta charset="utf-8">
-                <style>
-                    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f7fafc; margin: 0; padding: 20px; color: #2d3748; }
-                    .card { max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
-                    .header { background: linear-gradient(135deg, #60BB46, #489e32); padding: 28px; text-align: center; color: #ffffff; }
-                    .header h1 { margin: 0; font-size: 24px; font-weight: 800; }
-                    .header p { margin: 6px 0 0; opacity: 0.9; font-size: 14px; }
-                    .content { padding: 24px; }
-                    .badge { display: inline-block; background-color: #ebfbee; color: #2b8a3e; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 700; margin-bottom: 16px; }
-                    table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14px; }
-                    .total-box { background: #f8fafc; border-radius: 8px; padding: 16px; margin: 20px 0; border: 1px solid #edf2f7; }
-                    .total-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; color: #4a5568; }
-                    .total-final { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; color: #60BB46; border-top: 1px solid #e2e8f0; padding-top: 8px; margin-top: 8px; }
-                    .address-box { background: #fdfdfd; border-left: 4px solid #60BB46; padding: 12px 16px; margin-top: 16px; font-size: 13px; color: #4a5568; }
-                    .footer { text-align: center; padding: 20px; font-size: 12px; color: #a0aec0; }
-                </style>
-            </head>
-            <body>
-                <div class="card">
-                    <div class="header">
-                        <h1>FreshCart</h1>
-                        <p>Farm Fresh Groceries Delivered to Your Door</p>
-                    </div>
-                    <div class="content">
-                        <div class="badge">Order Received</div>
-                        <p>Hi <strong>${customerName}</strong>,</p>
-                        <p>Thank you for shopping with FreshCart! Your order has been placed and is currently being prepared.</p>
-                        
-                        <p style="margin: 12px 0 4px; font-size: 13px; color: #718096;"><strong>Order ID:</strong> ${orderId}</p>
-                        <p style="margin: 4px 0 16px; font-size: 13px; color: #718096;"><strong>Payment Method:</strong> ${paymentMethod}</p>
-
-                        <table>
-                            <thead>
-                                <tr style="background-color: #f8fafc; border-bottom: 2px solid #e2e8f0; font-size: 12px; text-transform: uppercase; color: #718096;">
-                                    <th style="padding: 10px 8px; text-align: left;">Item</th>
-                                    <th style="padding: 10px 8px; text-align: center;">Qty</th>
-                                    <th style="padding: 10px 8px; text-align: right;">Total</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${itemRows}
-                            </tbody>
-                        </table>
-
-                        <div class="total-box">
-                            <div class="total-row"><span>Subtotal:</span><span>Rs. ${subtotal}</span></div>
-                            ${discount ? `<div class="total-row" style="color: #2b8a3e; font-weight: 600;"><span>Coupon Discount ${couponCode ? `(${couponCode})` : ''}:</span><span>-Rs. ${discount}</span></div>` : ''}
-                            <div class="total-row"><span>Delivery Fee:</span><span>Rs. ${deliveryFee}</span></div>
-                            <div class="total-final"><span>Total Amount:</span><span>Rs. ${total}</span></div>
-                        </div>
-
-                        <div class="address-box">
-                            <strong>Delivery Address:</strong><br>
-                            ${shippingAddress}
-                        </div>
-                    </div>
-                    <div class="footer">
-                        © ${new Date().getFullYear()} FreshCart Store. All rights reserved.<br>
-                        Have questions? Contact us at support@freshcart.store
-                    </div>
-                </div>
-            </body>
-            </html>
-            `;
+            htmlContent = K.layout({
+                preheader: `Thank you ${customerName}! Order #${orderId} is confirmed - total Rs. ${total}.`,
+                top: K.hero({ img: 'images/email/hero-veg.jpg', kicker: 'Order confirmed', title: `Thank you, ${K.esc(customerName)}!`, sub: `Order <b style="color:#fff">#${K.esc(orderId)}</b> is in. We are picking the freshest items for you right now.`, cta: { text: 'Track my order', href: `${K.SITE}/orders.html` } }),
+                body: K.steps('Pending')
+                    + K.itemsTable(items, 'Your order')
+                    + K.totals([
+                        ['Subtotal', `Rs. ${subtotal}`],
+                        ['Delivery', Number(deliveryFee) === 0 ? '<span style="color:#2f9e44">FREE</span>' : `Rs. ${deliveryFee}`],
+                        ...(discount && Number(discount) > 0 ? [[`Discount${couponCode ? ' (' + K.esc(couponCode) + ')' : ''}`, `- Rs. ${discount}`, { color: '#2f9e44' }]] : []),
+                        ['Total', `Rs. ${total}`, { bold: true, color: '#1f4d2b' }]
+                    ])
+                    + K.infoBox('Delivery address', K.esc(shippingAddress))
+                    + K.infoBox('Payment', K.esc(paymentMethod), '💵')
+                    + K.P('Our rider will call you before arriving. Need to change something? Just reply to this email.', 'margin-top:16px')
+            });
         } else if (type === 'abandoned_cart') {
             const customerName = name || 'Valued Customer';
             const cartItems = Array.isArray(req.body.cart) ? req.body.cart : (Array.isArray(order?.items) ? order.items : []);
@@ -199,106 +148,16 @@ export default async function handler(req, res) {
                 `;
             }).join('');
 
-            htmlContent = `
-            <!DOCTYPE html>
-            <html lang="en">
-            <head>
-                <meta charset="utf-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <title>Your FreshCart Basket is Waiting</title>
-            </head>
-            <body style="margin: 0; padding: 0; background-color: #f4f7f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f4f7f6; padding: 30px 10px;">
-                    <tr>
-                        <td align="center">
-                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width: 600px; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;">
-                                <tr>
-                                    <td align="center" style="background: linear-gradient(135deg, #60BB46, #489e32); padding: 35px 20px; color: #ffffff;">
-                                        <h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.5px;">FreshCart</h1>
-                                        <p style="margin: 6px 0 0 0; font-size: 14px; opacity: 0.95; font-weight: 500;">Farm Fresh Groceries at Your Doorstep</p>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 35px 30px 25px 30px;">
-                                        <div style="text-align: center; margin-bottom: 24px;">
-                                            <span style="display: inline-block; background-color: #fef3c7; color: #92400e; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">
-                                                🛒 Cart Reminder
-                                            </span>
-                                            <h2 style="margin: 14px 0 8px 0; color: #1a202c; font-size: 22px; font-weight: 800;">
-                                                Did you forget something fresh?
-                                            </h2>
-                                            <p style="margin: 0; color: #4a5568; font-size: 15px; line-height: 1.6;">
-                                                Hi <strong>${customerName}</strong>, we noticed you left some delicious items in your basket. We've temporarily reserved them for you, but seasonal farm produce goes quickly!
-                                            </p>
-                                        </div>
-
-                                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f8fafc; border-radius: 12px; border: 1px solid #edf2f7; margin-bottom: 24px; overflow: hidden;">
-                                            <tr>
-                                                <td colspan="3" style="padding: 12px 16px; background-color: #edf2f7; font-size: 12px; font-weight: 700; color: #4a5568; text-transform: uppercase; letter-spacing: 0.5px;">
-                                                    Items In Your Cart
-                                                </td>
-                                            </tr>
-                                            ${itemRows || '<tr><td colspan="3" style="padding: 16px; text-align: center; color: #718096;">Your fresh items are waiting in your cart.</td></tr>'}
-                                            <tr>
-                                                <td colspan="2" align="right" style="padding: 14px 10px; font-size: 14px; color: #718096;">
-                                                    Subtotal:
-                                                </td>
-                                                <td align="right" style="padding: 14px 16px; font-size: 16px; font-weight: 800; color: #60BB46;">
-                                                    Rs. ${subtotal.toFixed(2)}
-                                                </td>
-                                            </tr>
-                                        </table>
-
-                                        ${coupon ? `
-                                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f0fdf4; border: 2px dashed #60BB46; border-radius: 12px; margin-bottom: 28px;">
-                                            <tr>
-                                                <td style="padding: 16px; text-align: center;">
-                                                    <div style="font-size: 12px; font-weight: 800; color: #2b8a3e; text-transform: uppercase; letter-spacing: 0.5px;">
-                                                        🏷️ First Order Bonus
-                                                    </div>
-                                                    <div style="font-size: 14px; color: #2d3748; margin-top: 4px;">
-                                                        Don't forget to use coupon <strong style="color: #276749; letter-spacing: 1px;">${coupon}</strong> at checkout for <strong>10% OFF</strong>!
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        </table>
-                                        ` : ''}
-
-                                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom: 25px;">
-                                            <tr>
-                                                <td align="center">
-                                                    <a href="https://freshcart-rust.vercel.app/cart.html" target="_blank" style="display: inline-block; background-color: #60BB46; color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 800; padding: 16px 36px; border-radius: 50px; box-shadow: 0 4px 14px rgba(96, 187, 70, 0.4); text-align: center;">
-                                                        Return to Cart &amp; Checkout ➜
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                        </table>
-
-                                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-top: 1px solid #e2e8f0; padding-top: 20px;">
-                                            <tr>
-                                                <td align="center" style="font-size: 13px; color: #718096; line-height: 1.8;">
-                                                    🚚 <strong>Express Local Delivery</strong> &nbsp;•&nbsp; 
-                                                    🌿 <strong>100% Quality Guaranteed</strong> &nbsp;•&nbsp; 
-                                                    💵 <strong>Cash on Delivery</strong>
-                                                </td>
-                                            </tr>
-                                        </table>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td align="center" style="background-color: #f8fafc; padding: 25px 20px; border-top: 1px solid #edf2f7; font-size: 12px; color: #a0aec0; line-height: 1.6;">
-                                        © ${new Date().getFullYear()} FreshCart Store. All rights reserved.<br>
-                                        Kathmandu, Nepal • Need help? <a href="mailto:${senderEmail}" style="color: #60BB46; text-decoration: underline;">Contact Support</a><br>
-                                        <span style="font-size: 11px; margin-top: 6px; display: inline-block;">You received this because you have items saved in your FreshCart basket.</span>
-                                    </td>
-                                </tr>
-                            </table>
-                        </td>
-                    </tr>
-                </table>
-            </body>
-            </html>
-            `;
+            htmlContent = K.layout({
+                preheader: `Your basket is still waiting, ${customerName} - fresh stock goes fast!`,
+                top: K.hero({ img: 'images/email/hero-fruit.jpg', kicker: 'Still in your basket', title: 'Forgot something fresh?', sub: `Hi ${K.esc(customerName)}, you left a few things behind. We have kept them ready for you - but fresh stock sells out fast.`, cta: { text: 'Finish my order', href: `${K.SITE}/cart.html` } }),
+                body: K.itemsTable(cartItems, 'Waiting in your cart')
+                    + K.totals([['Subtotal', `Rs. ${subtotal.toFixed(2)}`, { bold: true, color: '#1f4d2b' }]])
+                    + (coupon ? K.coupon(coupon, 'A little thank-you', 'Use this code at checkout for an extra discount on your order.') : '')
+                    + K.button('Return to my cart &rarr;', `${K.SITE}/cart.html`)
+                    + '<div style="height:10px"></div>'
+                    + K.categoryGrid('Add a few more favourites')
+            });
         } else if (type === 'order_status_update') {
             const customerName = name || 'Valued Customer';
             const orderId = order?.order_id || order?.id || 'FC-ORDER';
@@ -314,43 +173,17 @@ export default async function handler(req, res) {
             };
             const meta = statusMeta[newStatus] || statusMeta.Processing;
 
-            const deliveredBonusBlock = newStatus === 'Delivered' ? `
-                        <div style="background:#f0fdf4;border:2px dashed #60BB46;border-radius:12px;padding:18px;margin-bottom:20px;text-align:center;">
-                            <div style="font-size:12px;font-weight:800;color:#2b8a3e;text-transform:uppercase;letter-spacing:0.6px;">Thank You Gift • Next Order 10% OFF</div>
-                            <div style="font-size:22px;font-weight:900;color:#276749;letter-spacing:2px;margin:6px 0;font-family:monospace;">COMEBACK10</div>
-                            <div style="font-size:12px;color:#4a5568;">Loved your fresh groceries? Use <strong>COMEBACK10</strong> on your next basket!</div>
-                        </div>` : '';
+            const deliveredBonusBlock = newStatus === 'Delivered' ? K.coupon('COMEBACK10', 'Thank-you gift: 10% off', 'Loved your groceries? Use this code on your next basket.') : '';
 
             subject = `Order #${orderId} Update: ${newStatus} - FreshCart`;
-            htmlContent = `
-            <!DOCTYPE html>
-            <html>
-            <head><meta charset="utf-8"></head>
-            <body style="margin:0;padding:20px;background:#f4f7f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#2d3748;">
-                <div style="max-width:580px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 4px 18px rgba(0,0,0,0.06);">
-                    <div style="background:linear-gradient(135deg,#60BB46,#489e32);padding:28px;text-align:center;color:#fff;">
-                        <h1 style="margin:0;font-size:24px;font-weight:800;">FreshCart</h1>
-                        <p style="margin:6px 0 0;font-size:14px;opacity:0.95;">Live Order Status Notification</p>
-                    </div>
-                    <div style="padding:30px 26px;">
-                        <span style="display:inline-block;background:${meta.bg};color:${meta.color};padding:5px 14px;border-radius:999px;font-size:12px;font-weight:800;text-transform:uppercase;">${newStatus}</span>
-                        <h2 style="margin:14px 0 8px;font-size:21px;color:#1a202c;">${meta.title}</h2>
-                        <p style="color:#4a5568;line-height:1.6;margin:0 0 18px;">Hi <strong>${customerName}</strong>, ${meta.msg}</p>
-                        <div style="background:#f8fafc;border:1px solid #edf2f7;border-radius:12px;padding:16px;margin-bottom:22px;">
-                            <div style="font-size:13px;color:#718096;margin-bottom:4px;"><strong>Order ID:</strong> ${orderId}</div>
-                            <div style="font-size:13px;color:#718096;"><strong>Order Total:</strong> Rs. ${total}</div>
-                        </div>
-                        ${deliveredBonusBlock}
-                        <div style="text-align:center;">
-                            <a href="https://freshcart-rust.vercel.app/orders.html" style="display:inline-block;background:#60BB46;color:#fff;text-decoration:none;padding:13px 28px;border-radius:999px;font-weight:700;font-size:14px;">${newStatus === 'Delivered' ? 'Shop Again' : 'Track Your Order'}</a>
-                        </div>
-                    </div>
-                    <div style="text-align:center;padding:18px;font-size:12px;color:#a0aec0;background:#f8fafc;border-top:1px solid #edf2f7;">
-                        © ${new Date().getFullYear()} FreshCart Store • Kathmandu Valley
-                    </div>
-                </div>
-            </body>
-            </html>`;
+            htmlContent = K.layout({
+                preheader: `${meta.title} - order #${orderId}`,
+                top: K.hero({ img: newStatus === 'Delivered' ? 'images/email/hero-fruit.jpg' : 'images/email/hero-veg.jpg', kicker: `Order #${K.esc(orderId)} - ${K.esc(newStatus)}`, title: meta.title, sub: `Hi ${K.esc(customerName)}, ${meta.msg}`, cta: { text: 'View order details', href: `${K.SITE}/orders.html` } }),
+                body: (newStatus === 'Cancelled' ? '' : K.steps(newStatus))
+                    + K.totals([['Order total', `Rs. ${total}`, { bold: true, color: '#1f4d2b' }]])
+                    + deliveredBonusBlock
+                    + K.P('Questions about your order? Reply to this email or call us - we are happy to help.', 'margin-top:12px')
+            });
         } else if (type === 'admin_new_order_alert') {
             const customerName = name || order?.full_name || 'Customer';
             const orderId = order?.order_id || order?.id || 'FC-NEW';
@@ -389,32 +222,15 @@ export default async function handler(req, res) {
             const ctaUrl = req.body.ctaUrl || 'https://freshcart-rust.vercel.app/products.html';
 
             subject = req.body.subject || `${discountText} at FreshCart! ${campaignTitle}`;
-            htmlContent = `
-            <!DOCTYPE html>
-            <html>
-            <head><meta charset="utf-8"></head>
-            <body style="margin:0;padding:20px;background:#f4f7f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#2d3748;">
-                <div style="max-width:580px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 4px 20px rgba(0,0,0,0.06);">
-                    <div style="background:linear-gradient(135deg,#0D1F13,#1b432a);padding:34px 24px;text-align:center;color:#EDFAE8;">
-                        <span style="display:inline-block;background:#FF6B35;color:#fff;padding:4px 14px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:0.5px;margin-bottom:12px;">${discountText}</span>
-                        <h1 style="margin:0;font-size:25px;font-weight:900;">${campaignTitle}</h1>
-                        <p style="margin:8px 0 0;color:#A0BAA6;font-size:14px;">FreshCart Weekly Offers • Kathmandu Valley</p>
-                    </div>
-                    <div style="padding:30px 26px;text-align:center;">
-                        <p style="color:#4a5568;font-size:15px;line-height:1.65;margin:0 0 22px;">${bodyMsg}</p>
-                        ${promoCode ? `
-                        <div style="background:#f0fdf4;border:2px dashed #60BB46;border-radius:12px;padding:18px;margin-bottom:24px;">
-                            <div style="font-size:11px;text-transform:uppercase;color:#2b8a3e;font-weight:800;letter-spacing:1px;">Apply Coupon at Checkout</div>
-                            <div style="font-size:26px;font-weight:900;color:#276749;letter-spacing:3px;margin:6px 0;font-family:monospace;">${promoCode}</div>
-                        </div>` : ''}
-                        <a href="${ctaUrl}" style="display:inline-block;background:#60BB46;color:#fff;text-decoration:none;padding:14px 32px;border-radius:999px;font-weight:800;font-size:15px;">Shop Fresh Deals Now</a>
-                    </div>
-                    <div style="text-align:center;padding:18px;font-size:12px;color:#a0aec0;background:#f8fafc;border-top:1px solid #edf2f7;">
-                        © ${new Date().getFullYear()} FreshCart Store • Free Delivery above Rs. 500
-                    </div>
-                </div>
-            </body>
-            </html>`;
+            htmlContent = K.layout({
+                preheader: `${discountText} with code ${promoCode} - ${campaignTitle}`,
+                top: K.hero({ img: 'images/email/hero-store.jpg', kicker: K.esc(discountText), title: K.esc(campaignTitle), sub: K.esc(bodyMsg), cta: { text: 'Shop the deals', href: ctaUrl } }),
+                body: K.coupon(promoCode, `Save ${K.esc(discountText)}`, 'Enter this code at checkout. Valid on your next order.')
+                    + K.categoryGrid('What is fresh this week')
+                    + '<div style="height:8px"></div>'
+                    + K.button('Start shopping &rarr;', ctaUrl),
+                footerNote: 'You get this email because you subscribed at FreshCart. Reply "unsubscribe" to stop.'
+            });
         } else {
             // Generic email format
             subject = req.body.subject || 'Notification from FreshCart';

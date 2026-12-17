@@ -1,6 +1,8 @@
 // Vercel Serverless Function: Brevo Contact Sync & Welcome Automation
 // Route: POST /api/subscribe-user
 
+import * as K from './_email-kit.js';
+
 export default async function handler(req, res) {
     if (req.method === 'OPTIONS') {
         res.setHeader('Access-Control-Allow-Origin', '*');
@@ -85,54 +87,15 @@ export default async function handler(req, res) {
                         sender: { name: 'FreshCart', email: senderEmail },
                         to: [{ email: email.trim().toLowerCase(), name: customerName }],
                         subject: `Welcome to FreshCart! Here is your exclusive 10% coupon: ${code}`,
-                        htmlContent: `
-                        <!DOCTYPE html>
-                        <html>
-                        <head>
-                            <meta charset="utf-8">
-                            <style>
-                                body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f7fafc; margin: 0; padding: 20px; color: #2d3748; }
-                                .card { max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
-                                .header { background: linear-gradient(135deg, #60BB46, #489e32); padding: 32px 24px; text-align: center; color: #ffffff; }
-                                .header h1 { margin: 0; font-size: 26px; font-weight: 800; }
-                                .header p { margin: 8px 0 0; opacity: 0.95; font-size: 15px; }
-                                .content { padding: 30px 24px; text-align: center; }
-                                .welcome-badge { display: inline-block; background-color: #ebfbee; color: #2b8a3e; padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 700; margin-bottom: 20px; }
-                                .coupon-box { background: #f0fdf4; border: 2px dashed #60BB46; border-radius: 12px; padding: 20px; margin: 24px 0; }
-                                .coupon-label { font-size: 12px; text-transform: uppercase; color: #2b8a3e; font-weight: 700; letter-spacing: 1px; }
-                                .coupon-code { font-size: 28px; font-weight: 900; color: #276749; letter-spacing: 3px; margin: 8px 0; font-family: monospace; }
-                                .coupon-desc { font-size: 13px; color: #4a5568; margin: 0; }
-                                .btn { display: inline-block; background-color: #60BB46; color: #ffffff !important; text-decoration: none; padding: 14px 28px; border-radius: 50px; font-weight: 700; margin-top: 16px; font-size: 15px; }
-                                .footer { text-align: center; padding: 20px; font-size: 12px; color: #a0aec0; }
-                            </style>
-                        </head>
-                        <body>
-                            <div class="card">
-                                <div class="header">
-                                    <h1>FreshCart</h1>
-                                    <p>Farm Fresh Groceries at Your Doorstep</p>
-                                </div>
-                                <div class="content">
-                                    <div class="welcome-badge">Welcome to FreshCart</div>
-                                    <h2 style="margin: 0 0 12px; color: #2d3748;">Hello ${customerName}!</h2>
-                                    <p style="color: #4a5568; line-height: 1.6; margin: 0 0 16px;">We're thrilled to have you with us. As a special gift for joining, enjoy <strong>10% OFF</strong> your very first order with your personalized coupon code below:</p>
-
-                                    <div class="coupon-box">
-                                        <div class="coupon-label">Your Personal First-Order Coupon</div>
-                                        <div class="coupon-code">${code}</div>
-                                        <p class="coupon-desc">10% OFF on your entire first purchase • Enter code at checkout</p>
-                                    </div>
-
-                                    <a href="https://freshcart-rust.vercel.app/products.html" class="btn">Start Shopping Now</a>
-                                </div>
-                                <div class="footer">
-                                    © ${new Date().getFullYear()} FreshCart Store. All rights reserved.<br>
-                                    Need help? Reach us at support@freshcart.store
-                                </div>
-                            </div>
-                        </body>
-                        </html>
-                        `
+                        htmlContent: K.layout({
+                            preheader: `Welcome ${customerName}! Your 10% coupon ${code} is inside.`,
+                            top: K.hero({ img: 'images/email/hero-store.jpg', kicker: 'Welcome to FreshCart', title: `Hello ${K.esc(customerName)}, welcome!`, sub: 'Farm-fresh vegetables, fruits, dairy and daily essentials - delivered to your door the same day.', cta: { text: 'Start shopping', href: `${K.SITE}/products.html` } }),
+                            body: K.coupon(code, 'Your welcome gift: 10% off', 'Use this code at checkout on your first order.')
+                                + K.categoryGrid('Popular right now')
+                                + '<div style="height:8px"></div>'
+                                + K.button('Fill my basket &rarr;', `${K.SITE}/products.html`),
+                            footerNote: 'You get this email because you signed up at FreshCart.'
+                        })
                     })
                 });
             } catch (emailErr) {
