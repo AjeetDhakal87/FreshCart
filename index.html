@@ -1609,8 +1609,6 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         email,
-                        firstName: 'FreshCart',
-                        lastName: 'VIP',
                         source: 'shop_ad_popup'
                     })
                 });
@@ -1690,7 +1688,7 @@
                 const res = await fetch('/api/subscribe-user', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, firstName: 'FreshCart', lastName: 'Subscriber' })
+                    body: JSON.stringify({ email, source: 'newsletter' })
                 });
                 const data = await res.json();
                 if (res.ok && data.success) {

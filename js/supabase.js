@@ -220,7 +220,7 @@ window.sendOrderEmail = async function(orderData, customerEmail, customerName) {
                 const s = localStorage.getItem('freshcart_session');
                 return s ? JSON.parse(s).user?.email : null;
             } catch(e) { return null; }
-        })() || 'ajeetdhakal9867165189@gmail.com';
+        })();
 
         const payload = {
             type: 'order_confirmation',
@@ -231,7 +231,7 @@ window.sendOrderEmail = async function(orderData, customerEmail, customerName) {
 
         const res = await fetch('/api/send-email', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: await window.authJsonHeaders(),
             body: JSON.stringify(payload)
         });
 
@@ -246,12 +246,30 @@ window.sendOrderEmail = async function(orderData, customerEmail, customerName) {
     }
 };
 
+// Headers for calls to our /api email functions: includes the user's login token,
+// which the server checks before sending anything.
+window.authJsonHeaders = async function() {
+    const headers = { 'Content-Type': 'application/json' };
+    let token = null;
+    try {
+        if (window.supabase && window.supabase.auth && window.supabase.auth.getSession) {
+            const { data } = await window.supabase.auth.getSession();
+            token = data && data.session ? data.session.access_token : null;
+        }
+    } catch (e) {}
+    if (!token) {
+        try { token = JSON.parse(localStorage.getItem('freshcart_session') || 'null')?.access_token || null; } catch (e) {}
+    }
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    return headers;
+};
+
 // Brevo Admin New Order Alert Helper
 window.sendAdminNewOrderEmail = async function(orderData, customerName) {
     try {
         await fetch('/api/send-email', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: await window.authJsonHeaders(),
             body: JSON.stringify({
                 type: 'admin_new_order_alert',
                 to: 'ajeetdhakal9867165189@gmail.com',
@@ -300,7 +318,7 @@ window.sendOrderStatusEmail = async function(orderData, newStatus, customerEmail
         if (!customerEmail) return;
         await fetch('/api/send-email', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: await window.authJsonHeaders(),
             body: JSON.stringify({
                 type: 'order_status_update',
                 to: customerEmail,
@@ -320,7 +338,7 @@ window.sendAbandonedCartEmail = async function(cartItems, customerEmail, custome
         if (!customerEmail || !Array.isArray(cartItems) || cartItems.length === 0) return;
         await fetch('/api/send-email', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: await window.authJsonHeaders(),
             body: JSON.stringify({
                 type: 'abandoned_cart',
                 to: customerEmail,

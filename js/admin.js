@@ -2265,7 +2265,7 @@ window.sendBrevoCampaign = async function(e) {
     try {
         const res = await fetch('/api/send-email', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: await window.authJsonHeaders(),
             body: JSON.stringify({
                 type: 'promotional_campaign',
                 recipients,
@@ -2298,7 +2298,7 @@ window.triggerBrevoTestAutomation = async function() {
         const sampleItems = allProducts.slice(0, 2).map(p => ({ ...p, quantity: 1 }));
         const res = await fetch('/api/send-email', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: await window.authJsonHeaders(),
             body: JSON.stringify({
                 type: 'abandoned_cart',
                 to: email,

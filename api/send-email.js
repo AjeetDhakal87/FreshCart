@@ -23,12 +23,13 @@ async function trackBrevoEvent(apiKey, eventName, email, eventProps = {}) {
 }
 
 import * as K from './_email-kit.js';
+import { getCaller, loadOrder, isForeignOrigin, ADMIN_EMAIL } from './_auth.js';
 
 export default async function handler(req, res) {
     // Handle CORS preflight
     if (req.method === 'OPTIONS') {
         res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-        res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
         return res.status(200).end();
     }
 
@@ -43,7 +44,7 @@ export default async function handler(req, res) {
     }
 
     try {
-        const { type = 'order_confirmation', to, name, order, adminEmail } = req.body || {};
+        let { type = 'order_confirmation', to, name, order, adminEmail } = req.body || {};
 
         // Only the email types this site sends; blocks the endpoint being used as a free mail relay
         const ALLOWED_TYPES = ['order_confirmation', 'abandoned_cart', 'order_status_update', 'admin_new_order_alert', 'promotional_campaign'];
@@ -51,10 +52,38 @@ export default async function handler(req, res) {
             return res.status(400).json({ success: false, error: 'Unknown email type.' });
         }
         // Block requests from other websites (browsers send Origin on cross-site POSTs)
-        const origin = req.headers?.origin;
-        const host = req.headers?.host;
-        if (origin && host && !origin.endsWith('//' + host) && !/^https?:\/\/localhost(:\d+)?$/.test(origin)) {
+        if (isForeignOrigin(req)) {
             return res.status(403).json({ success: false, error: 'Forbidden.' });
+        }
+
+        // Every email needs a real login (Supabase token in the Authorization header)
+        const caller = await getCaller(req);
+        if (!caller) {
+            return res.status(401).json({ success: false, error: 'Please log in.' });
+        }
+        const ADMIN_ONLY = ['order_status_update', 'promotional_campaign'];
+        if (ADMIN_ONLY.includes(type) && !caller.isAdmin) {
+            return res.status(403).json({ success: false, error: 'Admins only.' });
+        }
+        if (!caller.isAdmin) {
+            // Customers can only email themselves, one recipient, never a campaign list
+            if (req.body) delete req.body.recipients;
+            if (type === 'order_confirmation' || type === 'abandoned_cart') {
+                to = caller.email;
+            }
+        }
+        if (type === 'admin_new_order_alert') {
+            // Always goes to the shop owner, never to an address chosen by the browser
+            to = ADMIN_EMAIL; adminEmail = ADMIN_EMAIL;
+        }
+        if ((type === 'order_confirmation' || type === 'admin_new_order_alert') && !caller.isAdmin) {
+            // Use the saved order from the database (its real prices), and only if it belongs to this customer
+            const saved = await loadOrder(caller, order?.order_id || order?.id);
+            if (!saved) {
+                return res.status(403).json({ success: false, error: 'Order not found for this account.' });
+            }
+            order = { ...saved, order_id: saved.id };
+            if (type === 'order_confirmation') name = saved.full_name || name;
         }
         // Only campaigns may go to many people at once
         if (type !== 'promotional_campaign' && Array.isArray(req.body?.recipients) && req.body.recipients.length > 1) {
@@ -80,7 +109,7 @@ export default async function handler(req, res) {
             const orderId = order?.order_id || order?.id || 'FC-' + Math.floor(100000 + Math.random() * 900000);
             const total = order?.total ? parseFloat(order.total).toFixed(2) : '0.00';
             const subtotal = order?.subtotal ? parseFloat(order.subtotal).toFixed(2) : total;
-            const deliveryFee = order?.delivery_fee ? parseFloat(order.delivery_fee).toFixed(2) : '50.00';
+            const deliveryFee = (order?.delivery_fee !== undefined && order?.delivery_fee !== null && order?.delivery_fee !== '') ? parseFloat(order.delivery_fee).toFixed(2) : '50.00';
             const discount = order?.discount_amount ? parseFloat(order.discount_amount).toFixed(2) : null;
             const items = Array.isArray(order?.items) ? order.items : [];
             const paymentMethod = order?.payment_method || 'Cash on Delivery (COD)';

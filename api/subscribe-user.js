@@ -2,10 +2,10 @@
 // Route: POST /api/subscribe-user
 
 import * as K from './_email-kit.js';
+import { isForeignOrigin } from './_auth.js';
 
 export default async function handler(req, res) {
     if (req.method === 'OPTIONS') {
-        res.setHeader('Access-Control-Allow-Origin', '*');
         res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
         res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
         return res.status(200).end();
@@ -15,7 +15,10 @@ export default async function handler(req, res) {
         return res.status(405).json({ success: false, error: 'Method not allowed. Use POST.' });
     }
 
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    // Only this website may call it from a browser
+    if (isForeignOrigin(req)) {
+        return res.status(403).json({ success: false, error: 'Forbidden.' });
+    }
 
     const apiKey = process.env.BREVO_API_KEY;
     if (!apiKey) {
@@ -26,15 +29,16 @@ export default async function handler(req, res) {
     try {
         const { email, firstName, lastName, phone, source, listId = 6 } = req.body || {};
 
-        if (!email) {
-            return res.status(400).json({ success: false, error: 'Email address is required.' });
+        if (!email || typeof email !== 'string' || email.length > 254 || !/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(email.trim())) {
+            return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
         }
 
         // Clean & format attributes
         const attributes = {};
-        if (firstName) attributes.FIRSTNAME = firstName.trim();
-        if (lastName) attributes.LASTNAME = lastName.trim();
-        if (source) attributes.SIGNUP_SOURCE = source.toString().trim();
+        const clean = (v, max = 60) => String(v || '').replace(/[<>"'`]/g, '').trim().slice(0, max);
+        if (clean(firstName)) attributes.FIRSTNAME = clean(firstName);
+        if (clean(lastName)) attributes.LASTNAME = clean(lastName);
+        if (source) attributes.SIGNUP_SOURCE = clean(source, 40);
 
         // Format phone number to E.164 standard (Brevo requires international format for SMS attribute)
         if (phone) {
@@ -52,7 +56,7 @@ export default async function handler(req, res) {
         const brevoPayload = {
             email: email.trim().toLowerCase(),
             attributes: attributes,
-            listIds: [Number(listId)],
+            listIds: [6],
             updateEnabled: true
         };
 
@@ -68,10 +72,11 @@ export default async function handler(req, res) {
 
         const data = await brevoResponse.json().catch(() => ({}));
 
-        // Send Welcome Transactional Email
-        if (req.body?.sendWelcomeEmail !== false) {
+        // Send the welcome email only to brand-new contacts (Brevo answers 201 for new, 204 for existing),
+        // so the endpoint can't be used to resend welcome emails over and over to the same address.
+        if (req.body?.sendWelcomeEmail !== false && brevoResponse.status === 201) {
             try {
-                const customerName = firstName ? `${firstName} ${lastName || ''}`.trim() : 'Valued Customer';
+                const customerName = clean(firstName) ? `${clean(firstName)} ${clean(lastName)}`.trim() : 'there';
                 const senderEmail = process.env.BREVO_SENDER_EMAIL || 'ajeetdhakal9867165189@gmail.com';
 
                 await fetch('https://api.brevo.com/v3/smtp/email', {

@@ -934,7 +934,7 @@
                             const { data, error } = await window.supabase
                                 .from('orders')
                                 .insert(orderData)
-                                .select('id');
+                                .select('id, items, subtotal, delivery_fee, total, status, payment_status');
                                 
                             if (error) {
                                 console.error("Database order insertion error:", error);
@@ -944,6 +944,15 @@
                             }
                             
                             console.log("COD Order placed successfully in Supabase!");
+
+                            // Use the totals the database calculated from real product prices
+                            const saved = data && data[0] ? data[0] : null;
+                            if (saved) {
+                                Object.assign(orderData, {
+                                    items: saved.items, subtotal: Number(saved.subtotal), delivery_fee: Number(saved.delivery_fee),
+                                    total: Number(saved.total), status: saved.status, payment_status: saved.payment_status
+                                });
+                            }
 
                             // Send admin notification
                             if (typeof window.sendAdminNotification === 'function') {

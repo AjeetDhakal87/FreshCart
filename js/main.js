@@ -773,15 +773,7 @@ window.openQuickView = function(productId) {
         } catch (e) {}
         if (!sessionEmail) return;
         sessionStorage.setItem('freshcart_abandoned_sent', '1');
-        if (useBeacon && navigator.sendBeacon) {
-            const blob = new Blob([JSON.stringify({
-                type: 'abandoned_cart',
-                to: sessionEmail,
-                name: sessionName,
-                order: { items: cart }
-            })], { type: 'application/json' });
-            navigator.sendBeacon('/api/send-email', blob);
-        } else if (typeof window.sendAbandonedCartEmail === 'function') {
+        if (typeof window.sendAbandonedCartEmail === 'function') {
             window.sendAbandonedCartEmail(cart, sessionEmail, sessionName);
         }
     }
