@@ -1,5 +1,4 @@
--- NOT APPLIED YET (written 2026-12-17 night; live DB change needs the owner's OK).
--- Run in Supabase > SQL Editor, or ask Claude to apply it.
+-- APPLIED to live DB on 2026-12-18 (owner approved).
 --
 -- Why:
 --  * get_today_metrics / get_historical_metrics checked user_metadata.role, which any user can
