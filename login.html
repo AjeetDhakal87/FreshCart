@@ -218,7 +218,11 @@
             font-size: 0.95rem;
         }
         .pwd-toggle-btn:hover { color: var(--primary); }
-        .input-icon-group.has-toggle .form-control { padding-right: 40px; }
+        .input-icon-group.has-toggle .form-control { padding-right: 44px; }
+        /* the eye <i> must not take the left-hand input icon position */
+        .pwd-toggle-btn { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; right: 6px; padding: 0; border-radius: 8px; }
+        .pwd-toggle-btn i { position: static; transform: none; left: auto; top: auto; pointer-events: none; font-size: 1rem; }
+        .pwd-toggle-btn:focus-visible { outline: 2px solid var(--primary); }
 
         @media (max-width: 900px) {
             .auth-split-card { grid-template-columns: 1fr; max-width: 480px; }
@@ -230,6 +234,7 @@
         }
     </style>
     <link rel="stylesheet" href="css/fx.css">
+    <link rel="stylesheet" href="css/mobile.css">
 </head>
 <body class="auth-page-bg">
     <nav class="navbar document-navbar"></nav>
@@ -659,7 +664,7 @@
                     throw new Error("Auth engine still loading. Please try again.");
                 }
 
-                const redirectTo = window.location.origin + '/login.html';
+                const redirectTo = window.location.origin + '/login'; // must be listed in Supabase > Auth > URL Configuration
                 const { error } = await window.supabase.auth.resetPasswordForEmail(email, { redirectTo });
                 if (error) throw error;
 

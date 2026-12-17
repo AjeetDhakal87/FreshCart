@@ -1,0 +1,60 @@
+/* FreshCart — phone fixes (2026-12-17). Loaded last on every store page. */
+
+@media (max-width: 768px) {
+  /* keep the last content above the bottom menu bar */
+  body { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+  .mobile-bottom-nav { padding-bottom: env(safe-area-inset-bottom, 0px); height: calc(62px + env(safe-area-inset-bottom, 0px)); }
+
+  /* the bottom menu already has Cart: hide the big floating Cart pill that covered it */
+  .floating-cart-btn { display: none !important; }
+
+  /* Wishlist: small round button sitting above the bottom menu, not on it */
+  .wishlist-fab {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; right: 14px !important;
+    width: 48px; height: 48px; padding: 0 !important; justify-content: center; border-radius: 50% !important;
+  }
+  .wishlist-fab > span:not(.wishlist-fab-count) { display: none; }
+  .wishlist-fab .wishlist-fab-count {
+    position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; font-size: .7rem;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0 5px;
+  }
+
+  /* top info bar: one short line */
+  .top-bar { font-size: .74rem; padding: 6px 12px; line-height: 1.4; }
+  .top-bar .top-bar-extra { display: none; }
+
+  /* toasts: full width under the header, not off the edge */
+  .fc-toast-container { top: 72px !important; left: 12px; right: 12px !important; }
+  .fc-toast-container > * { max-width: none; width: 100%; }
+
+  /* home hero: grid column must not grow wider than the screen */
+  .hero-inner { grid-template-columns: minmax(0, 1fr) !important; }
+  .hero-content, .hero-image-wrap { min-width: 0; max-width: 100%; }
+  .hero-search, .hero-quick-tags, .hero-cta-row { max-width: 100%; flex-wrap: wrap; }
+  .hero-search input { min-width: 0; }
+
+  /* home hero numbers: 2 x 2 grid so "4.9★" is not cut off */
+  .hero-stats { display: grid !important; grid-template-columns: 1fr 1fr; gap: 14px 18px !important; }
+
+  /* products page filters: full width, two per row */
+  .catalog-toolbar .toolbar-left { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  .catalog-toolbar .search-bar-product { grid-column: 1 / -1; width: 100%; }
+  .catalog-toolbar .filter-select, .catalog-toolbar .wishlist-filter-btn { width: 100%; min-width: 0; }
+
+  /* bigger tap targets */
+  .qty-btn, .product-card .btn, .add-to-cart-btn { min-height: 40px; }
+  .mobile-bottom-item { min-height: 48px; }
+
+  /* stop iPhone zooming into inputs when tapped */
+  input[type="text"], input[type="email"], input[type="password"], input[type="tel"], input[type="number"],
+  input[type="search"], select, textarea { font-size: 16px; }
+
+  /* modals fit the screen */
+  .fc-modal, .modal-content, .modal { max-width: calc(100vw - 24px); }
+  img { max-width: 100%; }
+}
+
+@media (max-width: 380px) {
+  .catalog-toolbar .toolbar-left { grid-template-columns: 1fr; }
+  .hero-title { font-size: 2rem !important; }
+}
