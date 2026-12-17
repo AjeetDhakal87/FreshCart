@@ -208,7 +208,7 @@ export default async function handler(req, res) {
                 body: (newStatus === 'Cancelled' ? '' : K.steps(newStatus))
                     + K.totals([['Order total', `Rs. ${total}`, { bold: true, color: '#1f4d2b' }]])
                     + deliveredBonusBlock
-                    + K.P('Questions about your order? Reply to this email or call / WhatsApp us at +977 986-7165189 - we are happy to help.', 'margin-top:12px')
+                    + K.P('Questions about your order? Reply to this email or call / WhatsApp us at <a href="tel:+9779867165189" style="color:#2f7d3a;font-weight:700;white-space:nowrap">+977&nbsp;986&#8209;7165189</a> - we are happy to help.', 'margin-top:12px')
             });
         } else if (type === 'admin_new_order_alert') {
             const customerName = name || order?.full_name || 'Customer';
@@ -243,7 +243,7 @@ export default async function handler(req, res) {
         } else if (type === 'promotional_campaign') {
             const campaignTitle = req.body.campaignTitle || 'Fresh Harvest Deals Are Live!';
             const discountText = req.body.discountText || 'New Stock';
-            const bodyMsg = req.body.message || 'Enjoy farm-fresh vegetables, organic fruits, and daily dairy delivered to your doorstep in 2 hours.';
+            const bodyMsg = req.body.message || 'Enjoy farm-fresh vegetables, organic fruits, and daily dairy delivered to your doorstep the same day.';
             const ctaUrl = req.body.ctaUrl || 'https://freshcart-rust.vercel.app/products.html';
 
             subject = req.body.subject || `${campaignTitle} - FreshCart`;

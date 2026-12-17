@@ -47,7 +47,7 @@ export function categoryGrid(title = 'Shop by category') {
     <td width="50%" style="padding:6px;vertical-align:top">
       <a href="${SITE}/products.html?category=${slug}" style="text-decoration:none;display:block;background:#ffffff;border:1px solid ${C.line};border-radius:14px;overflow:hidden">
         <img src="${url(img)}" width="264" alt="${name}" style="display:block;width:100%;height:auto;border:0">
-        <div style="padding:10px 12px;font:800 15px ${FONT};color:${C.ink}">${name} <span style="color:${C.green}">&rarr;</span></div>
+        <div style="padding:10px 10px;font:800 14px/1.3 ${FONT};color:${C.ink}">${name.replace(/ /g, '&nbsp;')}&nbsp;<span style="color:${C.green};white-space:nowrap">&rarr;</span></div>
       </a></td>`;
   return `
   <div style="font:800 18px ${FONT};color:${C.ink};margin:8px 0 6px">${title}</div>
@@ -134,7 +134,7 @@ export function layout({ preheader = '', top = '', body = '', footerNote = '' })
       Farm-fresh groceries delivered across Kathmandu Valley<br>
       <a href="${SITE}" style="color:#d7ecd0">Visit store</a> &nbsp;&middot;&nbsp; <a href="${SITE}/orders.html" style="color:#d7ecd0">Track an order</a> &nbsp;&middot;&nbsp; <a href="${SITE}/products.html" style="color:#d7ecd0">Today's prices</a>
       ${footerNote ? `<div style="margin-top:10px;color:#86a78b">${footerNote}</div>` : ''}
-      <div style="margin-top:10px"><a href="tel:+9779867165189" style="color:#d7ecd0;text-decoration:none">&#128222; +977 986-7165189</a> &nbsp;&middot;&nbsp; <a href="https://wa.me/9779867165189" style="color:#d7ecd0">WhatsApp</a></div>
+      <div style="margin-top:10px"><a href="tel:+9779867165189" style="color:#d7ecd0;text-decoration:none">&#128222; +977&nbsp;986&#8209;7165189</a> &nbsp;&middot;&nbsp; <a href="https://wa.me/9779867165189" style="color:#d7ecd0">WhatsApp</a></div>
       <div style="margin-top:10px;color:#6f8f74">&copy; ${new Date().getFullYear()} FreshCart, Kathmandu, Nepal</div>
     </td></tr>
   </table>
