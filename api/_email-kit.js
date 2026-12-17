@@ -121,10 +121,10 @@ export function layout({ preheader = '', top = '', body = '', footerNote = '' })
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(preheader)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef3ee"><tr><td align="center" style="padding:24px 10px">
   <table role="presentation" class="fc-wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(31,77,43,.12)">
-    <tr><td style="padding:16px 24px;border-bottom:1px solid ${C.line}">
+    <tr><td style="padding:14px 18px;border-bottom:1px solid ${C.line}">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-        <td><a href="${SITE}" style="text-decoration:none"><img src="${SITE}/images/email/freshcart-logo-2026.png" width="170" height="86" alt="FreshCart" style="display:block;width:170px;height:auto;max-width:170px;border:0"></a></td>
-        <td align="right" style="font:700 13px ${FONT}"><a href="${SITE}/products.html" style="color:${C.ink};text-decoration:none">Shop</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;<a href="${SITE}/orders.html" style="color:${C.ink};text-decoration:none">My orders</a></td>
+        <td width="150" style="width:150px"><a href="${SITE}" style="text-decoration:none"><img src="${SITE}/images/email/freshcart-logo-2026.png" width="150" height="76" alt="FreshCart" style="display:block;width:150px;height:auto;max-width:150px;border:0"></a></td>
+        <td align="right" style="font:700 13px ${FONT};white-space:nowrap"><a href="${SITE}/products.html" style="color:${C.ink};text-decoration:none;white-space:nowrap">Shop</a>&nbsp;&middot;&nbsp;<a href="${SITE}/orders.html" style="color:${C.ink};text-decoration:none;white-space:nowrap">My&nbsp;orders</a></td>
       </tr></table>
     </td></tr>
     ${top}
