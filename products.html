@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Buy Groceries Online in Kathmandu | FreshCart</title>
-    <meta name="description" id="metaDescription" content="Shop fresh vegetables, fruits, dairy, rice, dal, spices and household items online in Kathmandu. Same-day delivery, cash on delivery or eSewa.">
+    <meta name="description" id="metaDescription" content="Shop fresh vegetables, fruits, dairy, rice, dal, spices and household items online in Kathmandu. Same-day delivery, cash on delivery.">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="/images/brand/favicon-32.png">
     <link rel="apple-touch-icon" href="/images/brand/apple-touch-icon.png">
@@ -14,7 +14,7 @@
     <meta property="og:locale" content="en_US">
     <meta property="og:url" id="ogUrl" content="https://freshcart-rust.vercel.app/products">
     <meta property="og:title" id="ogTitle" content="Buy Groceries Online in Kathmandu | FreshCart">
-    <meta property="og:description" content="Fresh vegetables, fruits, dairy, rice, dal, spices and daily essentials with same-day delivery in Kathmandu Valley. Cash on delivery or eSewa.">
+    <meta property="og:description" content="Fresh vegetables, fruits, dairy, rice, dal, spices and daily essentials with same-day delivery in Kathmandu Valley. Cash on delivery.">
     <meta property="og:image" content="https://freshcart-rust.vercel.app/images/email/hero-welcome.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="600">
@@ -29,13 +29,13 @@
         (function () {
             var BASE = 'https://freshcart-rust.vercel.app/products';
             var CATS = {
-                vegetables: ['Fresh Vegetables Delivery in Kathmandu | FreshCart', 'Order fresh vegetables online in Kathmandu: potato, onion, tomato, cauliflower, spinach and more. Same-day delivery, cash on delivery or eSewa.'],
+                vegetables: ['Fresh Vegetables Delivery in Kathmandu | FreshCart', 'Order fresh vegetables online in Kathmandu: potato, onion, tomato, cauliflower, spinach and more. Same-day delivery, cash on delivery.'],
                 fruits:     ['Fresh Fruits Online in Kathmandu | FreshCart', 'Buy fresh fruits online in Kathmandu: apple, banana, orange, mango, papaya, grapes and more, delivered same day in Kathmandu Valley.'],
                 grains:     ['Rice, Atta & Grains Online in Kathmandu | FreshCart', 'Buy rice, wheat flour (atta), maida, oats, pasta and noodles online in Kathmandu with same-day home delivery.'],
-                pulses:     ['Dal & Pulses Online in Kathmandu | FreshCart', 'Order lentils (dal), chana, rajma, moong, urad dal and peas online in Kathmandu Valley. Cash on delivery or eSewa.'],
+                pulses:     ['Dal & Pulses Online in Kathmandu | FreshCart', 'Order lentils (dal), chana, rajma, moong, urad dal and peas online in Kathmandu Valley. Cash on delivery.'],
                 spices:     ['Spices & Masala Online in Kathmandu | FreshCart', 'Buy turmeric, chili powder, cumin, garam masala, salt, sugar and more spices online in Kathmandu with home delivery.'],
                 dairy:      ['Milk, Curd, Paneer & Ghee Delivery Kathmandu | FreshCart', 'Order milk, curd, butter, cheese, paneer and ghee online in Kathmandu. Same-day delivery across Kathmandu Valley.'],
-                meat:       ['Chicken, Mutton, Fish & Eggs Online Kathmandu | FreshCart', 'Order chicken, mutton, fish and eggs online in Kathmandu with same-day delivery. Cash on delivery or eSewa.'],
+                meat:       ['Chicken, Mutton, Fish & Eggs Online Kathmandu | FreshCart', 'Order chicken, mutton, fish and eggs online in Kathmandu with same-day delivery. Cash on delivery.'],
                 beverages:  ['Tea, Coffee & Drinks Online in Kathmandu | FreshCart', 'Buy tea, coffee, juice, soft drinks and mineral water online in Kathmandu with home delivery.'],
                 snacks:     ['Snacks, Bread & Biscuits Online Kathmandu | FreshCart', 'Order biscuits, chips, bread, noodles, chocolates, jam and peanut butter online in Kathmandu Valley.'],
                 household:  ['Household Essentials Online in Kathmandu | FreshCart', 'Buy soap, shampoo, toothpaste, detergent and cleaning supplies online in Kathmandu with same-day delivery.']
@@ -333,7 +333,7 @@
 </head>
 <body>
     <div class="top-bar">
-        🚚 <strong>Free Delivery</strong> above Rs. 500 <span class="top-bar-extra">&nbsp;|&nbsp; 🌿 100% Fresh & Organic</span>
+        🚚 <strong>Free Delivery</strong> above Rs. 500 <span class="top-bar-extra">&nbsp;|&nbsp; 💵 Cash on Delivery</span>
     </div>
     <nav class="navbar document-navbar"></nav>
 
@@ -411,9 +411,9 @@
                 <div class="toolbar-left">
                     <div class="search-bar-product">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="productSearchInput" placeholder="Search vegetables, fruits, dairy…">
+                        <input type="search" id="productSearchInput" placeholder="Search vegetables, fruits, dairy…" aria-label="Search products" enterkeyhint="search">
                     </div>
-                    <select class="filter-select" id="category-filter">
+                    <select class="filter-select" id="category-filter" aria-label="Filter by category">
                         <option value="all">All Categories</option>
                         <option value="vegetables">Vegetables</option>
                         <option value="fruits">Fruits</option>
@@ -426,7 +426,7 @@
                         <option value="snacks">Snacks & Packaged</option>
                         <option value="household">Household Items</option>
                     </select>
-                    <select class="filter-select" id="unit-filter">
+                    <select class="filter-select" id="unit-filter" aria-label="Filter by unit">
                         <option value="all">All Units</option>
                         <option value="kg">Per KG</option>
                         <option value="litre">Per Litre</option>
@@ -441,7 +441,7 @@
                         <span>Wishlist</span>
                         <span id="productsWishlistCount" style="font-weight:800;">(0)</span>
                     </button>
-                    <select class="filter-select" id="sort-filter">
+                    <select class="filter-select" id="sort-filter" aria-label="Sort products">
                         <option value="default">Sort: Featured</option>
                         <option value="price-asc">Price: Low to High</option>
                         <option value="price-desc">Price: High to Low</option>

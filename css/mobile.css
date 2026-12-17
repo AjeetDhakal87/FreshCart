@@ -58,3 +58,73 @@
   .catalog-toolbar .toolbar-left { grid-template-columns: 1fr; }
   .hero-title { font-size: 2rem !important; }
 }
+
+/* ===== Sitewide polish (2026-12-17 UI/UX pass) — all screen sizes ===== */
+
+/* clear keyboard focus ring everywhere (mouse clicks stay clean) */
+:where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
+  outline: 3px solid var(--primary, #60BB46);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.btn:focus-visible, .featured-tab-btn:focus-visible { outline-offset: 3px; border-radius: 999px; }
+
+/* hide the fake "was" price / % badges on the home quick-add shelf (no real discounts exist) */
+.deal-off-badge, .deal-price-old { display: none !important; }
+
+/* home: "Why shop with us" cards (replaced placeholder testimonials) */
+.why-card { transition: transform .25s ease, box-shadow .25s ease; }
+.why-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.why-icon {
+  width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--primary-light); color: var(--primary-ink, #3a7f2a); font-size: 1.2rem;
+}
+.why-title { font-size: 1.05rem; color: var(--text-heading); margin: 0; font-family: var(--font-heading); }
+[data-theme='dark'] .why-icon { background: rgba(96,187,70,.15); }
+
+/* home popup "Don't show again" link: readable + tappable */
+.ad-popup-skip {
+  background: none; border: none; color: var(--text-muted); font-size: .8rem; cursor: pointer;
+  text-decoration: underline; min-height: 40px; padding: 8px 4px; font-family: inherit;
+}
+.ad-popup-skip:hover { color: var(--text-heading); }
+
+/* readable placeholders */
+::placeholder { color: var(--text-muted); opacity: 1; }
+
+/* green links inside body copy */
+#about-freshcart a { color: var(--primary-ink, #3a7f2a); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* images never stretch */
+img { height: auto; }
+
+/* respect reduced motion for decorative loops only (add-to-cart fly animation in fx.css is untouched on purpose) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee-content, .hero-img-bg, .hero-floating-badge, .hero-badge-1, .hero-badge-2,
+  .skeleton, .pulse, [class*="bounce"] { animation: none !important; }
+  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .btn:hover, .why-card:hover, .product-card:hover, .category-card:hover { transform: none !important; }
+}
+
+@media (max-width: 768px) {
+  /* at least 40px tap targets for small buttons and chips */
+  .btn-sm { min-height: 40px; }
+  .featured-tab-btn, .hero-tag-chip, .zone-pill { min-height: 40px; display: inline-flex; align-items: center; }
+  .hero-stat-num { font-size: 1.25rem !important; }
+}
+
+@media (max-width: 768px) {
+  /* product card quantity row: buttons keep their size, input shrinks instead (value was clipped) */
+  .product-card .product-qty { gap: 6px; }
+  .product-card .qty-btn { flex: 0 0 36px; width: 36px; height: 36px; min-height: 36px; }
+  .product-card .qty-input-wrapper { flex: 1 1 auto; min-width: 0; width: auto; }
+  .product-card .qty-number-input { flex: 1 1 auto; min-width: 0; width: 100%; padding: 0 2px; }
+  .price-pill { min-height: 38px; }
+  .forgot-link { display: inline-block; padding: 8px 0; }
+}
+@media (max-width: 480px) {
+  /* two cards per row: unit is already shown next to the price, so give the number the room */
+  .product-card .qty-unit-label { display: none; }
+  .product-card .product-qty { gap: 4px; }
+}

@@ -496,7 +496,7 @@
                         </div>
                         <div class="form-group">
                             <label for="phone">Mobile Number</label>
-                            <input type="tel" id="phone" class="form-control" placeholder="e.g. 98XXXXXXXX" pattern="[9][0-9]{9}" title="Enter a valid 10-digit mobile number starting with 9" required>
+                            <input type="tel" id="phone" class="form-control" placeholder="e.g. 98XXXXXXXX" pattern="9[678][0-9]{8}" title="Enter a valid 10-digit mobile number starting with 9" required>
                         </div>
                     </div>
                     
@@ -555,8 +555,8 @@
                     </h2>
                     
                     <div class="payment-methods">
-                        <div class="payment-option active" id="payOptionEsewa">
-                            <input type="radio" name="paymentMethod" value="eSewa" checked>
+                        <div class="payment-option" id="payOptionEsewa">
+                            <input type="radio" name="paymentMethod" value="eSewa">
                             <i class="fa-solid fa-wallet payment-option-icon payment-option-esewa"></i>
                             <span>Pay with eSewa</span>
                             <span style="font-size: 0.75rem; color: var(--text-light); text-align: center; font-weight: 500;">Digital Nepal Wallet Gateway</span>
@@ -565,8 +565,8 @@
                             </span>
                         </div>
                         
-                        <div class="payment-option" id="payOptionCod">
-                            <input type="radio" name="paymentMethod" value="COD">
+                        <div class="payment-option active" id="payOptionCod">
+                            <input type="radio" name="paymentMethod" value="COD" checked>
                             <i class="fa-solid fa-hand-holding-dollar payment-option-icon payment-option-cod"></i>
                             <span>Cash on Delivery</span>
                             <span style="font-size: 0.75rem; color: var(--text-light); text-align: center; font-weight: 500;">Pay with Cash at your Door</span>
@@ -655,6 +655,9 @@
             }
             
             renderCheckoutSummary();
+            // refresh with today's real prices (cart is repaired against the database)
+            window.onCartRefreshed = renderCheckoutSummary;
+            if (window.productsReady) window.productsReady.then(() => renderCheckoutSummary());
             initPaymentOptionToggles();
             prefillUserData();
             

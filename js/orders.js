@@ -1,3 +1,8 @@
+// Escape text before putting it into HTML
+function escOrd(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
 // My Orders logic - Enhanced with tracking, delivery dates, filters, search & history
 
 let allUserOrders = [];
@@ -470,7 +475,7 @@ function renderOrders(orders, searchQuery = '') {
             listEl.innerHTML = `
                 <div class="search-no-result">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <p style="font-weight: 600;">No order found for "<strong>#FC-${searchQuery.replace(/^fc-?/i,'')}</strong>"</p>
+                    <p style="font-weight: 600;">No order found for "<strong>#FC-${escOrd(searchQuery.replace(/^fc-?/i,''))}</strong>"</p>
                     <p style="font-size: 0.88rem; margin-top: 6px;">Try entering the numeric part of the Order ID, e.g. <code>12345</code></p>
                 </div>
             `;
@@ -524,9 +529,9 @@ function renderOrders(orders, searchQuery = '') {
             const unitLabel = (typeof getUnitLabel === 'function') ? getUnitLabel(item.unit || 'kg', item.quantity) : `Qty: ${item.quantity}`;
             return `
             <div class="order-item">
-                <img src="${item.image}" alt="${item.name}" class="item-img" onerror="this.src='images/products/product_1.jpg'">
+                <img src="${escOrd(item.image)}" alt="${escOrd(item.name)}" class="item-img" onerror="this.onerror=null;this.src='images/products/featured_1.jpg'">
                 <div class="item-details">
-                    <div class="item-name">${item.name}</div>
+                    <div class="item-name">${escOrd(item.name)}</div>
                     <div class="item-meta">${unitLabel} × Rs. ${parseFloat(item.price).toFixed(2)}</div>
                 </div>
                 <div class="item-price">Rs. ${(item.price * item.quantity).toFixed(2)}</div>
@@ -660,11 +665,10 @@ window.cancelCustomerOrder = async function(orderId) {
     if (!confirm(`Cancel Order #FC-${orderId}?`)) return;
     if (!window.supabase) return;
     try {
-        const { error } = await window.supabase
-            .from('orders')
-            .update({ status: 'Cancelled', cancelled_at: new Date().toISOString() })
-            .eq('id', orderId);
+        // Server checks it is your own order and still Pending (customers can't update orders directly)
+        const { data: ok, error } = await window.supabase.rpc('cancel_my_order', { p_order_id: Number(orderId) });
         if (error) throw error;
+        if (!ok) throw new Error('This order can no longer be cancelled.');
         if (typeof showToast === 'function') showToast(`Order #FC-${orderId} cancelled.`, 'info');
         if (typeof initOrdersPage === 'function') initOrdersPage();
     } catch (err) {
@@ -702,11 +706,12 @@ window.printCustomerReceipt = function(orderId) {
         </tr>
     `).join('');
     const w = window.open('', '_blank', 'width=720,height=800');
+    if (!w) { if (typeof showToast === 'function') showToast('Please allow pop-ups to print the receipt.', 'error'); return; }
     w.document.write(`
         <!DOCTYPE html><html><head><title>Receipt #FC-${order.id}</title></head>
         <body style="font-family:Inter,Arial,sans-serif;padding:36px;color:#0D1F13;">
             <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #60BB46;padding-bottom:16px;margin-bottom:24px;">
-                <div><h1 style="margin:0;color:#60BB46;">FreshCart Nepal</h1><p style="margin:4px 0 0;font-size:12px;color:#666;">Thamel, Kathmandu • +977 98-0000-0000</p></div>
+                <div><h1 style="margin:0;color:#60BB46;">FreshCart Nepal</h1><p style="margin:4px 0 0;font-size:12px;color:#666;">Kathmandu Valley, Nepal</p></div>
                 <div style="text-align:right;"><strong>ORDER RECEIPT</strong><br><span>#FC-${order.id}</span><br><span style="font-size:12px;color:#666;">${new Date(order.created_at).toLocaleString()}</span></div>
             </div>
             <p><strong>Customer:</strong> ${order.full_name || 'Customer'}<br><strong>Phone:</strong> ${order.phone || 'N/A'}<br><strong>Address:</strong> ${order.shipping_address || 'N/A'}<br><strong>Payment:</strong> ${order.payment_method} (${order.payment_status || 'Pending'})</p>

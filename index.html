@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Online Grocery Store in Kathmandu | FreshCart Nepal</title>
-    <meta name="description" content="Buy fresh vegetables, fruits, dairy, rice &amp; spices online in Kathmandu Valley. Same-day delivery, free over Rs. 500, cash on delivery or eSewa.">
+    <meta name="description" content="Buy fresh vegetables, fruits, dairy, rice &amp; spices online in Kathmandu Valley. Same-day delivery, free over Rs. 500, cash on delivery.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://freshcart-rust.vercel.app/">
     <link rel="icon" href="/favicon.ico" sizes="any">
@@ -17,14 +17,14 @@
     <meta property="og:locale" content="en_US">
     <meta property="og:url" content="https://freshcart-rust.vercel.app/">
     <meta property="og:title" content="FreshCart - Online Grocery Delivery in Kathmandu Valley">
-    <meta property="og:description" content="Fresh vegetables, fruits, dairy and daily essentials delivered same day across Kathmandu, Lalitpur and Bhaktapur. Free delivery over Rs. 500. Cash on delivery or eSewa.">
+    <meta property="og:description" content="Fresh vegetables, fruits, dairy and daily essentials delivered same day across Kathmandu, Lalitpur and Bhaktapur. Free delivery over Rs. 500. Cash on delivery.">
     <meta property="og:image" content="https://freshcart-rust.vercel.app/images/email/hero-welcome.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="600">
     <meta property="og:image:alt" content="Fresh vegetables and fruits from FreshCart">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="FreshCart - Online Grocery Delivery in Kathmandu Valley">
-    <meta name="twitter:description" content="Fresh vegetables, fruits, dairy and daily essentials delivered same day in Kathmandu Valley. Cash on delivery or eSewa.">
+    <meta name="twitter:description" content="Fresh vegetables, fruits, dairy and daily essentials delivered same day in Kathmandu Valley. Cash on delivery.">
     <meta name="twitter:image" content="https://freshcart-rust.vercel.app/images/email/hero-welcome.jpg">
     <!-- Structured data: store + site search (products page supports ?search=) -->
     <script type="application/ld+json">
@@ -45,7 +45,7 @@
             { "@type": "City", "name": "Bhaktapur" }
           ],
           "currenciesAccepted": "NPR",
-          "paymentAccepted": "Cash, eSewa"
+          "paymentAccepted": "Cash"
         },
         {
           "@type": "WebSite",
@@ -935,9 +935,8 @@
     <!-- Top Announcement Bar -->
     <div class="top-bar">
         🚚 <strong>Free Delivery</strong> above Rs. 500 <span class="top-bar-extra">&nbsp;|&nbsp;
-        🌿 <strong>100% Fresh & Organic</strong> &nbsp;|&nbsp;
-        ⏰ Same-day delivery in Kathmandu Valley</span> &nbsp;|&nbsp;
-        📞 <strong>98-0000-0000</strong>
+        💵 <strong>Cash on Delivery</strong> &nbsp;|&nbsp;
+        ⏰ Same-day delivery in Kathmandu Valley</span>
     </div>
 
     <nav class="navbar document-navbar"></nav>
@@ -949,7 +948,7 @@
                 <div class="hero-content">
                     <div class="hero-label">
                         <i class="fa-solid fa-leaf"></i>
-                        Nepal's Freshest Online Grocery Store
+                        Online Grocery Store in Kathmandu Valley
                     </div>
                     <h1 class="hero-title">
                         Fresh Groceries<br>
@@ -960,7 +959,7 @@
                         Farm-fresh vegetables, fruits, dairy, meat & daily essentials — sourced from local farmers and delivered straight to your doorstep across the Kathmandu Valley.
                     </p>
                     <div class="hero-search">
-                        <input type="text" id="heroSearchInput" placeholder="Search for vegetables, fruits, dairy…">
+                        <input type="search" id="heroSearchInput" placeholder="Search for vegetables, fruits, dairy…" aria-label="Search groceries" enterkeyhint="search">
                         <button class="hero-search-btn" onclick="handleHeroSearch()">
                             <i class="fa-solid fa-magnifying-glass"></i> Search
                         </button>
@@ -976,26 +975,26 @@
                         <a href="products.html" class="btn btn-primary btn-lg">
                             <i class="fa-solid fa-store"></i> Shop Now
                         </a>
-                        <a href="#categories" class="btn btn-ghost btn-lg" style="color:#7DAE83;border-color:rgba(255,255,255,0.2);">
+                        <a href="#categories" class="btn btn-ghost btn-lg" style="color:#A9D9AE;border-color:rgba(255,255,255,0.3);">
                             Explore Categories <i class="fa-solid fa-arrow-right"></i>
                         </a>
                     </div>
                     <div class="hero-stats">
                         <div class="hero-stat-item">
-                            <div class="hero-stat-num">500+</div>
-                            <div class="hero-stat-label">Products</div>
+                            <div class="hero-stat-num">70+</div>
+                            <div class="hero-stat-label">Fresh Products</div>
                         </div>
                         <div class="hero-stat-item">
-                            <div class="hero-stat-num">10K+</div>
-                            <div class="hero-stat-label">Happy Customers</div>
+                            <div class="hero-stat-num">Same-day</div>
+                            <div class="hero-stat-label">Delivery in KTM Valley</div>
                         </div>
                         <div class="hero-stat-item">
-                            <div class="hero-stat-num">2 Hrs</div>
-                            <div class="hero-stat-label">Fast Delivery</div>
+                            <div class="hero-stat-num">Rs. 500</div>
+                            <div class="hero-stat-label">Free Delivery Above</div>
                         </div>
                         <div class="hero-stat-item">
-                            <div class="hero-stat-num">4.9★</div>
-                            <div class="hero-stat-label">Rating</div>
+                            <div class="hero-stat-num">COD</div>
+                            <div class="hero-stat-label">Pay at Your Door</div>
                         </div>
                     </div>
                 </div>
@@ -1008,7 +1007,7 @@
                             <div class="hero-floating-badge-icon" style="background:#E8F5E9;">🥬</div>
                             <div>
                                 <div style="font-size:0.72rem;color:#666;font-weight:600;">Fresh Today</div>
-                                <div>Organic Veggies</div>
+                                <div>Fresh Veggies</div>
                             </div>
                         </div>
 
@@ -1016,7 +1015,7 @@
                             <div class="hero-floating-badge-icon" style="background:#FFF3E0;">🚚</div>
                             <div>
                                 <div style="font-size:0.72rem;color:#666;font-weight:600;">Same-day</div>
-                                <div>Free Delivery</div>
+                                <div>Doorstep Delivery</div>
                             </div>
                         </div>
                     </div>
@@ -1029,21 +1028,21 @@
     <div class="marquee-strip">
         <div class="marquee-content">
             <span>🥦 Fresh Vegetables Daily</span>
-            <span>🍎 Organic Fruits</span>
+            <span>🍎 Seasonal Fruits</span>
             <span>🥛 Farm Dairy</span>
             <span>🍗 Fresh Meat & Fish</span>
             <span>🌾 Local Grains & Rice</span>
             <span>🛒 Free Delivery Above Rs.500</span>
             <span>⚡ Same-day Delivery KTM Valley</span>
-            <span>🌿 100% Natural Products</span>
+            <span>💵 Cash on Delivery</span>
             <span>🥦 Fresh Vegetables Daily</span>
-            <span>🍎 Organic Fruits</span>
+            <span>🍎 Seasonal Fruits</span>
             <span>🥛 Farm Dairy</span>
             <span>🍗 Fresh Meat & Fish</span>
             <span>🌾 Local Grains & Rice</span>
             <span>🛒 Free Delivery Above Rs.500</span>
             <span>⚡ Same-day Delivery KTM Valley</span>
-            <span>🌿 100% Natural Products</span>
+            <span>💵 Cash on Delivery</span>
         </div>
     </div>
 
@@ -1054,8 +1053,8 @@
                 <div class="trust-badge">
                     <div class="trust-badge-icon green"><i class="fa-solid fa-leaf"></i></div>
                     <div class="trust-badge-text">
-                        <strong>100% Organic</strong>
-                        <span>Sourced from certified local farms</span>
+                        <strong>Fresh Every Day</strong>
+                        <span>Hand-picked and packed with care</span>
                     </div>
                 </div>
                 <div class="trust-badge">
@@ -1069,14 +1068,14 @@
                     <div class="trust-badge-icon yellow"><i class="fa-solid fa-shield-halved"></i></div>
                     <div class="trust-badge-text">
                         <strong>Secure Payment</strong>
-                        <span>COD & eSewa — always safe</span>
+                        <span>Cash on delivery — pay at your door</span>
                     </div>
                 </div>
                 <div class="trust-badge">
                     <div class="trust-badge-icon blue"><i class="fa-solid fa-rotate-left"></i></div>
                     <div class="trust-badge-text">
-                        <strong>Easy Returns</strong>
-                        <span>Not happy? We'll fix it instantly</span>
+                        <strong>Quality Promise</strong>
+                        <span>Damaged item? Tell us within 24 hrs</span>
                     </div>
                 </div>
             </div>
@@ -1173,18 +1172,18 @@
             <div class="promo-grid">
                 <div class="promo-card promo-card-1">
                     <div>
-                        <div class="promo-card-discount">50% OFF</div>
+                        <div class="promo-card-discount">In Season</div>
                         <div class="promo-card-title">Fresh Fruits Today</div>
-                        <p class="promo-card-desc">Organic fruits directly from local hill farms. Limited offer!</p>
+                        <p class="promo-card-desc">Seasonal fruits, picked ripe and priced clearly in rupees.</p>
                         <a href="products.html?category=fruits" class="btn btn-white btn-sm">Shop Fruits</a>
                     </div>
                     <img src="images/products/featured_2.jpg" alt="Fresh fruits - papaya, pineapple, grapes, kiwi and citrus" class="promo-card-img" loading="lazy" decoding="async">
                 </div>
                 <div class="promo-card promo-card-2">
                     <div>
-                        <div class="promo-card-discount">30% OFF</div>
+                        <div class="promo-card-discount">Daily Fresh</div>
                         <div class="promo-card-title">Dairy & Eggs</div>
-                        <p class="promo-card-desc">Fresh A-grade dairy delivered cold every morning.</p>
+                        <p class="promo-card-desc">Milk, curd, paneer and eggs for your everyday kitchen.</p>
                         <a href="products.html?category=dairy" class="btn btn-white btn-sm">Shop Dairy</a>
                     </div>
                     <img src="images/products/Milk.avif" alt="Fresh milk and dairy products" class="promo-card-img" loading="lazy" decoding="async">
@@ -1197,13 +1196,8 @@
             <div class="deals-banner">
                 <div class="deals-header">
                     <div>
-                        <div class="section-label" style="color:#FFC107;margin-bottom:6px;"><i class="fa-solid fa-bolt"></i> Limited-Time Flash Deals</div>
-                        <h2 class="section-title" style="color:#EDFAE8;margin:0;">Today's Fresh Harvest Deals</h2>
-                    </div>
-                    <div class="deals-countdown" aria-label="Deal countdown">
-                        <div class="countdown-box"><strong id="cdHours">08</strong><span>Hrs</span></div>
-                        <div class="countdown-box"><strong id="cdMins">45</strong><span>Min</span></div>
-                        <div class="countdown-box"><strong id="cdSecs">00</strong><span>Sec</span></div>
+                        <div class="section-label" style="color:#FFC107;margin-bottom:6px;"><i class="fa-solid fa-seedling"></i> Quick Add</div>
+                        <h2 class="section-title" style="color:#EDFAE8;margin:0;">Today's Fresh Picks</h2>
                     </div>
                 </div>
                 <div class="deals-grid" id="flashDealsGrid"></div>
@@ -1243,7 +1237,7 @@
                     <span class="step-num">01</span>
                     <div class="step-icon"><i class="fa-solid fa-basket-shopping"></i></div>
                     <h3>Pick Farm-Fresh Items</h3>
-                    <p>Browse 500+ locally sourced vegetables, fruits, dairy, and pantry staples with transparent Rs. pricing.</p>
+                    <p>Browse 70+ fresh vegetables, fruits, dairy, and pantry staples with transparent Rs. pricing.</p>
                 </div>
                 <div class="step-card">
                     <span class="step-num">02</span>
@@ -1254,8 +1248,8 @@
                 <div class="step-card">
                     <span class="step-num">03</span>
                     <div class="step-icon" style="background:#dbeafe;color:#1d4ed8;"><i class="fa-solid fa-truck-fast"></i></div>
-                    <h3>2-Hour Doorstep Delivery</h3>
-                    <p>Free delivery on orders above Rs. 500 across Kathmandu, Lalitpur & Bhaktapur with eSewa or COD.</p>
+                    <h3>Same-Day Doorstep Delivery</h3>
+                    <p>Order before 2 PM for same-day delivery across Kathmandu, Lalitpur & Bhaktapur. Free above Rs. 500; pay cash on delivery.</p>
                 </div>
             </div>
         </section>
@@ -1270,58 +1264,40 @@
             </div>
             <div style="max-width:860px;color:var(--text-muted);line-height:1.75;font-size:0.98rem;">
                 <p style="margin:0 0 12px;">FreshCart is an online grocery store for homes in Kathmandu, Lalitpur and Bhaktapur. Order <a href="products.html?category=vegetables">fresh vegetables</a>, <a href="products.html?category=fruits">seasonal fruits</a>, <a href="products.html?category=dairy">milk, curd, paneer and ghee</a>, <a href="products.html?category=grains">rice and atta</a>, <a href="products.html?category=pulses">dal and pulses</a>, <a href="products.html?category=spices">spices</a> and household essentials from your phone, with clear prices in Nepali rupees.</p>
-                <p style="margin:0;">Buy by the exact weight you need (KG, litre, darjan or pack). Orders placed before 2 PM qualify for same-day delivery inside Kathmandu Valley, delivery is free on orders of Rs. 500 or more, and you can pay with cash on delivery or eSewa. <a href="products.html">Browse all groceries</a> to start your order.</p>
+                <p style="margin:0;">Buy by the exact weight you need (KG, litre, darjan or pack). Orders placed before 2 PM qualify for same-day delivery inside Kathmandu Valley, delivery is free on orders of Rs. 500 or more, and you can pay with cash on delivery. <a href="products.html">Browse all groceries</a> to start your order.</p>
             </div>
         </section>
 
-        <!-- Customer Reviews & Delivery Coverage -->
+        <!-- Why shop with us & Delivery Coverage -->
         <section class="home-section reveal">
             <div class="section-header">
                 <div>
-                    <div class="section-label"><i class="fa-solid fa-heart"></i> Loved by Valley Homes</div>
-                    <h2 class="section-title">What Our Customers Say</h2>
+                    <div class="section-label"><i class="fa-solid fa-heart"></i> Made for Valley Homes</div>
+                    <h2 class="section-title">Why Shop with FreshCart</h2>
                 </div>
             </div>
-            <div class="reviews-grid">
-                <div class="review-card">
-                    <div class="review-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
-                    <p class="review-text">"The vegetables arrive crisp and genuinely fresh every morning. Ordering 0.5 KG or 1.5 KG directly makes weekly meal prep effortless."</p>
-                    <div class="review-author">
-                        <div class="review-avatar">S</div>
-                        <div>
-                            <strong style="display:block;font-size:0.9rem;color:var(--text-heading);">Sita Maharjan</strong>
-                            <span style="font-size:0.78rem;color:var(--text-muted);">Patan, Lalitpur • Verified Buyer</span>
-                        </div>
-                    </div>
+            <div class="reviews-grid why-grid">
+                <div class="review-card why-card">
+                    <div class="why-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                    <h3 class="why-title">Buy the exact amount</h3>
+                    <p class="review-text">Order 0.5 KG, 1.5 KG, a litre or a darjan &mdash; only what your kitchen needs, with clear rupee prices on every item.</p>
                 </div>
-                <div class="review-card">
-                    <div class="review-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
-                    <p class="review-text">"Fastest grocery delivery in Baneshwor! Paid with eSewa and received my dairy and fruits within 90 minutes."</p>
-                    <div class="review-author">
-                        <div class="review-avatar" style="background:#ffedd5;color:#c2410c;">R</div>
-                        <div>
-                            <strong style="display:block;font-size:0.9rem;color:var(--text-heading);">Rohan Shrestha</strong>
-                            <span style="font-size:0.78rem;color:var(--text-muted);">New Baneshwor • Verified Buyer</span>
-                        </div>
-                    </div>
+                <div class="review-card why-card">
+                    <div class="why-icon" style="background:#ffedd5;color:#c2410c;"><i class="fa-solid fa-wallet"></i></div>
+                    <h3 class="why-title">Pay the way you like</h3>
+                    <p class="review-text">Pay cash when your groceries arrive &mdash; no card needed. Delivery is free on orders of Rs. 500 or more.</p>
                 </div>
-                <div class="review-card">
-                    <div class="review-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
-                    <p class="review-text">"Great prices compared to local markets and zero hassle with change thanks to eSewa. Love the live order tracking!"</p>
-                    <div class="review-author">
-                        <div class="review-avatar" style="background:#dbeafe;color:#1d4ed8;">A</div>
-                        <div>
-                            <strong style="display:block;font-size:0.9rem;color:var(--text-heading);">Anisha Gurung</strong>
-                            <span style="font-size:0.78rem;color:var(--text-muted);">Jhamsikhel • Verified Buyer</span>
-                        </div>
-                    </div>
+                <div class="review-card why-card">
+                    <div class="why-icon" style="background:#dbeafe;color:#1d4ed8;"><i class="fa-solid fa-location-crosshairs"></i></div>
+                    <h3 class="why-title">Track every order</h3>
+                    <p class="review-text">Follow your order from confirmed to packed, shipped and delivered in My Orders, with email updates along the way.</p>
                 </div>
             </div>
 
             <div class="zones-bar">
                 <div>
                     <strong style="color:var(--text-heading);font-size:0.98rem;"><i class="fa-solid fa-location-dot" style="color:var(--primary);"></i> Active Same-Day Delivery Zones</strong>
-                    <p style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;">Order before 2:00 PM for guaranteed same-day delivery</p>
+                    <p style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;">Order before 2:00 PM for same-day delivery</p>
                 </div>
                 <div class="zone-pills">
                     <span class="zone-pill"><i class="fa-solid fa-circle-check" style="color:var(--primary);"></i> Kathmandu</span>
@@ -1340,7 +1316,7 @@
                     <h2 class="newsletter-title">Get Fresh Deals in Your Inbox</h2>
                     <p class="newsletter-desc">Subscribe for weekly deals, seasonal offers, and new arrivals — no spam, ever.</p>
                     <div class="newsletter-form">
-                        <input type="email" id="newsletterEmail" placeholder="Enter your email address…">
+                        <input type="email" id="newsletterEmail" placeholder="Enter your email address…" aria-label="Email address for newsletter" autocomplete="email">
                         <button onclick="handleNewsletterSignup()"><i class="fa-solid fa-paper-plane"></i> Subscribe</button>
                     </div>
                     <p style="margin-top:14px;font-size:0.78rem;color:#4A7050;">
@@ -1359,7 +1335,7 @@
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <div class="ad-popup-visual">
-                <span class="ad-popup-badge"><i class="fa-solid fa-bolt"></i> Mega Harvest Sale</span>
+                <span class="ad-popup-badge"><i class="fa-solid fa-leaf"></i> Fresh from the Valley</span>
                 <img src="images/products/featured_1.jpg" alt="Fresh vegetables on grocery shelves">
                 <div style="font-size:0.82rem;color:#A0BAA6;">
                     <strong style="color:#FFC107;display:block;font-size:1rem;">Free Same-Day Delivery</strong>
@@ -1368,26 +1344,26 @@
             </div>
             <div class="ad-popup-body">
                 <div style="font-size:0.78rem;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:0.6px;">
-                    <i class="fa-solid fa-leaf"></i> FreshCart Special Offer
+                    <i class="fa-solid fa-leaf"></i> Welcome to FreshCart
                 </div>
-                <h2 class="ad-popup-title" id="adPopupTitle">Fresh groceries at your door in <span style="color:var(--primary);">2 hours</span></h2>
+                <h2 class="ad-popup-title" id="adPopupTitle">Fresh groceries at your door <span style="color:var(--primary);">the same day</span></h2>
                 <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.55;margin:0;">
-                    Farm-fresh vegetables, organic fruits &amp; dairy. Join our list to hear about new stock and weekly deals first.
+                    Fresh vegetables, seasonal fruits &amp; dairy. Join our list to hear about new stock and weekly deals first.
                 </p>
                 <form class="ad-popup-form" onsubmit="handleAdPopupSubscribe(event)">
-                    <input type="email" id="adPopupEmail" placeholder="Enter your email…" required>
+                    <input type="email" id="adPopupEmail" placeholder="Enter your email…" aria-label="Email address" autocomplete="email" required>
                     <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">Subscribe</button>
                 </form>
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;">
                     <a href="products.html" class="btn btn-outline btn-sm" onclick="closeShopAdPopup()">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
-                    <button type="button" onclick="closeShopAdPopup(true)" style="background:none;border:none;color:var(--text-muted);font-size:0.76rem;cursor:pointer;text-decoration:underline;">Don't show again today</button>
+                    <button type="button" class="ad-popup-skip" onclick="closeShopAdPopup(true)">Don't show again today</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Floating Wishlist Button -->
-    <button type="button" class="wishlist-fab" onclick="openHomeWishlistModal()" title="View Saved Wishlist">
+    <button type="button" class="wishlist-fab" onclick="openHomeWishlistModal()" title="View Saved Wishlist" aria-label="View saved wishlist">
         <i class="fa-solid fa-heart" style="color:#ef4444;"></i>
         <span>Wishlist</span>
         <span class="wishlist-fab-count" id="homeWishlistCount">0</span>
@@ -1436,28 +1412,24 @@
             const grid = document.getElementById('flashDealsGrid');
             if (!grid || typeof products === 'undefined') return;
             const dealIds = [1, 16, 47, 66];
-            const discounts = [20, 25, 15, 18];
             const dealItems = dealIds.map(id => products.find(p => p.id === id)).filter(Boolean);
             const fallback = dealItems.length ? dealItems : products.slice(0, 4);
 
             grid.innerHTML = fallback.map((item, idx) => {
-                const disc = discounts[idx % discounts.length];
-                const oldPrice = (item.price / (1 - disc / 100)).toFixed(0);
                 return `
                     <div class="deal-card">
-                        <span class="deal-off-badge">${disc}% OFF</span>
+                        <span class="deal-off-badge">Fresh today</span>
                         <img src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.src='images/products/featured_1.jpg'">
                         <div>
                             <div style="font-size:0.75rem;color:#7DAE83;text-transform:capitalize;font-weight:600;">${item.category}</div>
                             <h3 style="font-size:1rem;color:#EDFAE8;margin:2px 0 6px;">${item.name}</h3>
                             <div class="deal-price-row">
                                 <span class="deal-price-now">Rs. ${item.price.toFixed(0)}</span>
-                                <span class="deal-price-old">Rs. ${oldPrice}</span>
                                 <span style="font-size:0.75rem;color:#A0BAA6;">/${(item.unit || 'kg').toUpperCase()}</span>
                             </div>
                         </div>
                         <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="quickAddById(${item.id}, this)">
-                            <i class="fa-solid fa-bolt"></i> Grab Deal
+                            <i class="fa-solid fa-cart-plus"></i> Add to Cart
                         </button>
                     </div>
                 `;
@@ -1512,6 +1484,7 @@
             if (typeof products === 'undefined') return;
             const product = products.find(p => p.id === productId);
             if (!product) return;
+            if (typeof isProductAvailable === 'function' && !isProductAvailable(product)) { if (typeof showToast === 'function') showToast('Sorry, this item is out of stock right now.', 'info'); return; }
             let cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
             const unitType = product.unit || 'kg';
             const step = ['kg', 'litre', 'darjan'].includes(unitType) ? 0.5 : 1;
@@ -1636,6 +1609,8 @@
             startDealsCountdown();
             renderFlashDeals();
             filterHomeFeatured('all');
+            // re-render with today's real prices once they arrive from the database
+            if (window.productsReady) window.productsReady.then(() => { renderFlashDeals(); filterHomeFeatured('all'); });
             updateHomeWishlistCount();
         });
 

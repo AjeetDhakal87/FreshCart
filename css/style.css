@@ -13,6 +13,10 @@
   --primary: #60BB46;
   --primary-dark: #4a9634;
   --primary-light: #e8f7e3;
+  /* WCAG AA: darker green for white button text and small green text on light backgrounds */
+  --primary-btn: #378027;
+  --primary-btn-hover: #2d6b20;
+  --primary-ink: #3a7f2a;
   --accent: #FF6B35;
   --accent-light: #fff0eb;
   --yellow: #FFC107;
@@ -39,8 +43,8 @@
   /* Text */
   --text-heading: #0D1F13;
   --text-body: #2D4A35;
-  --text-muted: #6B8A72;
-  --text-light: #A0BAA6;
+  --text-muted: #587660;
+  --text-light: #6B8A72;
 
   /* Shadows */
   --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.06);
@@ -75,8 +79,9 @@
   --border-light: #233229;
   --text-heading: #EDFAE8;
   --text-body: #C5DFC9;
-  --text-muted: #7DAE83;
-  --text-light: #4A7050;
+  --text-muted: #8DBB92;
+  --text-light: #7f9b85;
+  --primary-ink: #7DCB66;
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.5);
@@ -204,7 +209,7 @@ h6 {
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--primary);
+  color: var(--primary-ink);
   margin-bottom: 8px;
 }
 
@@ -236,25 +241,25 @@ h6 {
 }
 
 .btn-primary {
-  background: var(--primary);
+  background: var(--primary-btn);
   color: var(--white);
   box-shadow: var(--shadow-green);
 }
 
 .btn-primary:hover {
-  background: var(--primary-dark);
+  background: var(--primary-btn-hover);
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(96, 187, 70, 0.4);
 }
 
 .btn-outline {
   background: transparent;
-  color: var(--primary);
+  color: var(--primary-ink);
   border: 2px solid var(--primary);
 }
 
 .btn-outline:hover {
-  background: var(--primary);
+  background: var(--primary-btn);
   color: var(--white);
   transform: translateY(-2px);
 }
@@ -556,7 +561,7 @@ select.form-control {
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--primary);
+  color: var(--primary-ink);
   margin-bottom: 5px;
 }
 
@@ -580,7 +585,7 @@ select.form-control {
 .product-price {
   font-size: 1.15rem;
   font-weight: 800;
-  color: var(--primary-dark);
+  color: var(--primary-ink);
   font-family: var(--font-heading);
 }
 

@@ -69,6 +69,10 @@ const NAVBAR_HTML = `
 /* ============================================================
    FOOTER HTML — Professional FreshCart v3
    ============================================================ */
+// Real store contact (change here only). Placeholder phone/address/social links were removed
+// because fake contact details hurt customer trust and Google ranking.
+const STORE_CONTACT_EMAIL = 'ajeetdhakal9867165189@gmail.com';
+
 const FOOTER_HTML = `
   <div class="container">
     <div class="footer-grid">
@@ -76,13 +80,7 @@ const FOOTER_HTML = `
         <div class="footer-brand-logo">
           <img src="images/brand/logo.png" alt="FreshCart" class="footer-logo-img" width="103" height="70" loading="lazy">
         </div>
-        <p class="footer-desc">Nepal's most loved online grocery store. Farm-fresh produce, dairy, meat & daily essentials delivered to your doorstep across the Kathmandu Valley and beyond.</p>
-        <div class="footer-social">
-          <a href="#" class="social-btn" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-          <a href="#" class="social-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-          <a href="#" class="social-btn" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
-          <a href="#" class="social-btn" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
-        </div>
+        <p class="footer-desc">Online grocery store for the Kathmandu Valley. Farm-fresh vegetables, fruits, dairy, meat &amp; daily essentials delivered to your door.</p>
       </div>
       <div>
         <h4 class="footer-heading">Quick Links</h4>
@@ -109,26 +107,22 @@ const FOOTER_HTML = `
         <h4 class="footer-heading">Contact Us</h4>
         <div class="footer-contact-item">
           <i class="fa-solid fa-location-dot"></i>
-          <span>Thamel, Kathmandu<br>Bagmati Province, Nepal</span>
-        </div>
-        <div class="footer-contact-item">
-          <i class="fa-solid fa-phone"></i>
-          <span>+977 98-0000-0000</span>
+          <span>Delivering across the<br>Kathmandu Valley, Nepal</span>
         </div>
         <div class="footer-contact-item">
           <i class="fa-regular fa-envelope"></i>
-          <span>support@freshcart.com.np</span>
+          <span><a href="mailto:${STORE_CONTACT_EMAIL}" style="color:inherit;word-break:break-all">${STORE_CONTACT_EMAIL}</a></span>
         </div>
         <div class="footer-contact-item">
-          <i class="fa-regular fa-clock"></i>
-          <span>Mon–Sat: 7 AM – 8 PM<br>Sun: 9 AM – 6 PM</span>
+          <i class="fa-solid fa-truck-fast"></i>
+          <span>Same-day delivery<br>Cash on delivery available</span>
         </div>
       </div>
     </div>
   </div>
   <div class="footer-bottom">
     <div class="container" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;width:100%;">
-      <span>&copy; 2026 FreshCart E-commerce. All rights reserved. Made with <i class="fa-solid fa-heart" style="color:var(--primary);"></i> in Nepal.</span>
+      <span>&copy; ${new Date().getFullYear()} FreshCart. All rights reserved. Made with <i class="fa-solid fa-heart" style="color:var(--primary);"></i> in Nepal.</span>
       <div class="footer-bottom-links">
         <a href="#" onclick="openPolicyModal('privacy'); return false;">Privacy Policy</a>
         <a href="#" onclick="openPolicyModal('terms'); return false;">Terms of Service</a>
@@ -611,6 +605,7 @@ window.updateSidebarCartQty = function(id, direction) {
         localStorage.setItem('freshcart', JSON.stringify(cart));
         renderSidebarCart();
         updateGlobalCartCount();
+        if (typeof renderCart === 'function') renderCart();
     }
 };
 
@@ -627,6 +622,7 @@ window.updateSidebarCartInput = function(id, newValue) {
         localStorage.setItem('freshcart', JSON.stringify(cart));
         renderSidebarCart();
         updateGlobalCartCount();
+        if (typeof renderCart === 'function') renderCart();
     }
 };
 
@@ -636,6 +632,7 @@ window.removeSidebarCartItem = function(id) {
     localStorage.setItem('freshcart', JSON.stringify(cart));
     renderSidebarCart();
     updateGlobalCartCount();
+        if (typeof renderCart === 'function') renderCart();
 };
 
 /* ============================================================
@@ -822,7 +819,7 @@ window.openPolicyModal = function(type) {
         },
         refund: {
             title: 'Refund & Return Policy',
-            body: 'If any fresh produce or grocery item arrives damaged or below quality standards, contact us at +977 98-0000-0000 or support@freshcart.com.np within 24 hours for an instant replacement or full refund.'
+            body: 'If any fresh produce or grocery item arrives damaged or below quality standards, email us at ' + STORE_CONTACT_EMAIL + ' within 24 hours for an instant replacement or full refund.'
         }
     };
     const p = policies[type] || policies.privacy;

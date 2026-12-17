@@ -232,6 +232,7 @@ window.sendOrderEmail = async function(orderData, customerEmail, customerName) {
         const res = await fetch('/api/send-email', {
             method: 'POST',
             headers: await window.authJsonHeaders(),
+            keepalive: true,
             body: JSON.stringify(payload)
         });
 
@@ -270,6 +271,7 @@ window.sendAdminNewOrderEmail = async function(orderData, customerName) {
         await fetch('/api/send-email', {
             method: 'POST',
             headers: await window.authJsonHeaders(),
+            keepalive: true,
             body: JSON.stringify({
                 type: 'admin_new_order_alert',
                 to: 'ajeetdhakal9867165189@gmail.com',
@@ -319,6 +321,7 @@ window.sendOrderStatusEmail = async function(orderData, newStatus, customerEmail
         await fetch('/api/send-email', {
             method: 'POST',
             headers: await window.authJsonHeaders(),
+            keepalive: true,
             body: JSON.stringify({
                 type: 'order_status_update',
                 to: customerEmail,
@@ -339,6 +342,7 @@ window.sendAbandonedCartEmail = async function(cartItems, customerEmail, custome
         await fetch('/api/send-email', {
             method: 'POST',
             headers: await window.authJsonHeaders(),
+            keepalive: true,
             body: JSON.stringify({
                 type: 'abandoned_cart',
                 to: customerEmail,

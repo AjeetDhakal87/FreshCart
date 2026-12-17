@@ -168,6 +168,11 @@ const categoryColors = {
 
 // Product images are correctly loaded from the predefined Unsplash URLs in the products array.
 
+// Escape text before putting it into innerHTML (prevents script injection via URL/search)
+function escapeText(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
 async function fetchProductsFromDatabase() {
     try {
         // Wait until supabase is loaded
@@ -306,8 +311,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             const chipsEl = document.getElementById('activeFilterChips');
             if (!chipsEl) return;
             const chips = [];
-            if (currentCategory !== 'all') chips.push({ label: `Category: ${currentCategory}`, clear: () => { currentCategory = 'all'; if (filter) filter.value = 'all'; } });
-            if (currentSearch) chips.push({ label: `Search: "${currentSearch}"`, clear: () => { currentSearch = ''; if (searchInput) searchInput.value = ''; } });
+            if (currentCategory !== 'all') chips.push({ label: `Category: ${escapeText(currentCategory)}`, clear: () => { currentCategory = 'all'; if (filter) filter.value = 'all'; } });
+            if (currentSearch) chips.push({ label: `Search: "${escapeText(currentSearch)}"`, clear: () => { currentSearch = ''; if (searchInput) searchInput.value = ''; } });
             if (currentPriceRange !== 'all') {
                 const labels = { under100: 'Under Rs. 100', '100to300': 'Rs. 100 – 300', over300: 'Rs. 300+' };
                 chips.push({ label: labels[currentPriceRange] || currentPriceRange, clear: () => { currentPriceRange = 'all'; document.querySelectorAll('.price-pill').forEach(b => b.classList.toggle('active', b.dataset.range === 'all')); } });
@@ -542,7 +547,7 @@ function renderProducts(items) {
                     </div>
                     <button class="qty-btn" onclick="adjustProductQty(${item.id}, 1)">+</button>
                 </div>
-                <button class="btn-add-cart" onclick="addToCart(${item.id}, event)">
+                <button class="btn-add-cart" onclick="addToCart(${item.id}, event)"${isProductAvailable(item) ? '' : ' disabled title="Out of stock" style="opacity:.55;cursor:not-allowed"'}>
                     <i class="fa-solid fa-cart-plus"></i> Add to Cart
                 </button>
             </div>
@@ -571,7 +576,8 @@ window.addToCart = function(productId, event) {
     const qtyInput = document.getElementById('qty-' + productId);
     let addedQuantity = qtyInput ? parseFloat(qtyInput.value) : 1;
     if (!(addedQuantity > 0)) addedQuantity = 1; // empty/negative input would make the cart total NaN
-    if (product.unit !== 'kg' && product.unit !== 'litre') addedQuantity = Math.max(1, Math.round(addedQuantity));
+    if (!['kg', 'litre', 'darjan'].includes(product.unit)) addedQuantity = Math.max(1, Math.round(addedQuantity));
+    if (!isProductAvailable(product)) { if (typeof showToast === 'function') showToast('Sorry, this item is out of stock right now.', 'info'); return; }
 
     if (existingIndex >= 0) {
         // Accumulate quantity
@@ -615,3 +621,56 @@ window.addToCart = function(productId, event) {
 }
 
 
+
+// ---------------------------------------------------------------------------
+// Live catalogue on every page (home, cart, checkout...), not only /products.
+// Then repair the saved cart so it always uses today's real prices and drops
+// products that no longer exist (the database rejects unknown products).
+// window.productsReady resolves when this is done.
+// ---------------------------------------------------------------------------
+function syncCartWithLiveProducts() {
+    try {
+        const cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
+        if (!Array.isArray(cart) || cart.length === 0) return false;
+        const byId = new Map(products.map(p => [Number(p.id), p]));
+        let changed = false;
+        const fixed = [];
+        cart.forEach(item => {
+            const live = byId.get(Number(item.id));
+            const today = new Date().toISOString().slice(0, 10);
+            const unavailable = !live || live.stock === 0 || (live.expiry_date && String(live.expiry_date).slice(0, 10) < today);
+            if (unavailable) { changed = true; return; }
+            if (item.price !== live.price || item.name !== live.name || item.unit !== live.unit || item.image !== live.image) changed = true;
+            fixed.push({ ...item, id: live.id, name: live.name, price: live.price, unit: live.unit, image: live.image, category: live.category });
+        });
+        if (changed) {
+            localStorage.setItem('freshcart', JSON.stringify(fixed));
+            if (typeof updateGlobalCartCount === 'function') updateGlobalCartCount();
+            if (typeof renderCart === 'function') renderCart();
+            if (typeof window.onCartRefreshed === 'function') window.onCartRefreshed();
+        }
+        return changed;
+    } catch (e) { return false; }
+}
+
+// Is this product orderable right now? (stock 0 or past expiry = no)
+function isProductAvailable(p) {
+    if (!p) return false;
+    if (p.stock === 0) return false;
+    const today = new Date().toISOString().slice(0, 10);
+    if (p.expiry_date && String(p.expiry_date).slice(0, 10) < today) return false;
+    return true;
+}
+
+window.productsReady = (async () => {
+    if (!document.getElementById('productGrid')) {
+        await fetchProductsFromDatabase();
+    } else {
+        // products page loads them itself; wait until that is done
+        for (let i = 0; i < 60 && products.length && !('stock' in products[0]); i++) {
+            await new Promise(r => setTimeout(r, 100));
+        }
+    }
+    syncCartWithLiveProducts();
+    return products;
+})();

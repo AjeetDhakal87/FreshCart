@@ -253,7 +253,7 @@
                         <img src="images/brand/logo.png" alt="FreshCart" class="showcase-logo-img" width="103" height="70">
                     </div>
                     <h2 class="showcase-title">Farm-Fresh Groceries, <span>Delivered Fast.</span></h2>
-                    <p class="showcase-desc">Join thousands of families across Kathmandu Valley getting organic produce, dairy, and daily essentials delivered to their door.</p>
+                    <p class="showcase-desc">Fresh vegetables, fruits, dairy and daily essentials delivered to homes across Kathmandu Valley.</p>
                 </div>
 
                 <div class="showcase-perks">
@@ -274,23 +274,23 @@
                     <div class="showcase-perk">
                         <div class="showcase-perk-icon"><i class="fa-solid fa-shield-halved"></i></div>
                         <div>
-                            <strong>Live Order Tracking</strong>
-                            <span>Real-time status updates & easy reorder</span>
+                            <strong>Cash on Delivery</strong>
+                            <span>Pay the way that suits you</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="showcase-footer">
-                    <span><i class="fa-solid fa-star" style="color:#FFC107;"></i> 4.9 / 5 Customer Rating</span>
-                    <span>10,000+ Orders Delivered</span>
+                    <span><i class="fa-solid fa-leaf" style="color:#FFC107;"></i> 70+ fresh products</span>
+                    <span>Kathmandu &middot; Lalitpur &middot; Bhaktapur</span>
                 </div>
             </div>
 
             <!-- Right Auth Forms Panel -->
             <div class="auth-panel-right">
-                <div class="auth-tabs" id="authTabsBar">
-                    <div class="auth-tab active" id="tabLogin" onclick="switchTab('login')"><i class="fa-solid fa-right-to-bracket"></i> Log In</div>
-                    <div class="auth-tab" id="tabSignup" onclick="switchTab('signup')"><i class="fa-solid fa-user-plus"></i> Sign Up</div>
+                <div class="auth-tabs" id="authTabsBar" role="tablist">
+                    <button type="button" role="tab" class="auth-tab active" id="tabLogin" onclick="switchTab('login')"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Log In</button>
+                    <button type="button" role="tab" class="auth-tab" id="tabSignup" onclick="switchTab('signup')"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Sign Up</button>
                 </div>
 
                 <div class="auth-body">
@@ -314,14 +314,14 @@
                                 <label for="loginEmail">Email Address</label>
                                 <div class="input-icon-group">
                                     <i class="fa-regular fa-envelope"></i>
-                                    <input type="email" id="loginEmail" class="form-control" placeholder="you@example.com" required>
+                                    <input type="email" id="loginEmail" class="form-control" placeholder="you@example.com" autocomplete="email" required>
                                 </div>
                             </div>
                             <div class="form-group" style="margin-bottom: 10px;">
                                 <label for="loginPassword">Password</label>
                                 <div class="input-icon-group has-toggle">
                                     <i class="fa-solid fa-lock"></i>
-                                    <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+                                    <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" autocomplete="current-password" required>
                                     <button type="button" class="pwd-toggle-btn" onclick="togglePwd('loginPassword', this)" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
                                 </div>
                             </div>
@@ -350,14 +350,14 @@
                                     <label for="signupFirstName">First Name</label>
                                     <div class="input-icon-group">
                                         <i class="fa-regular fa-user"></i>
-                                        <input type="text" id="signupFirstName" class="form-control" placeholder="Ajeet" required>
+                                        <input type="text" id="signupFirstName" class="form-control" placeholder="Sita" autocomplete="given-name" required>
                                     </div>
                                 </div>
                                 <div class="form-group">
                                     <label for="signupLastName">Last Name</label>
                                     <div class="input-icon-group">
                                         <i class="fa-regular fa-user"></i>
-                                        <input type="text" id="signupLastName" class="form-control" placeholder="Dhakal" required>
+                                        <input type="text" id="signupLastName" class="form-control" placeholder="Shrestha" autocomplete="family-name" required>
                                     </div>
                                 </div>
                             </div>
@@ -366,7 +366,7 @@
                                 <label for="signupEmail">Email Address</label>
                                 <div class="input-icon-group">
                                     <i class="fa-regular fa-envelope"></i>
-                                    <input type="email" id="signupEmail" class="form-control" placeholder="you@example.com" required>
+                                    <input type="email" id="signupEmail" class="form-control" placeholder="you@example.com" autocomplete="email" required>
                                 </div>
                             </div>
 
@@ -374,7 +374,7 @@
                                 <label for="signupPhone">Contact Number</label>
                                 <div class="input-icon-group">
                                     <i class="fa-solid fa-phone"></i>
-                                    <input type="tel" id="signupPhone" class="form-control" placeholder="98XXXXXXXX" pattern="[0-9+ ]{10,15}" title="Enter a valid mobile contact number" required>
+                                    <input type="tel" id="signupPhone" class="form-control" autocomplete="tel" inputmode="tel" placeholder="98XXXXXXXX" pattern="[0-9+ ]{10,15}" title="Enter a valid mobile contact number" required>
                                 </div>
                             </div>
 
@@ -382,7 +382,7 @@
                                 <label for="signupPassword">Password</label>
                                 <div class="input-icon-group has-toggle">
                                     <i class="fa-solid fa-lock"></i>
-                                    <input type="password" id="signupPassword" class="form-control" placeholder="At least 6 characters" minlength="6" required>
+                                    <input type="password" id="signupPassword" class="form-control" placeholder="At least 6 characters" minlength="6" autocomplete="new-password" required>
                                     <button type="button" class="pwd-toggle-btn" onclick="togglePwd('signupPassword', this)" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
                                 </div>
                             </div>
@@ -390,7 +390,7 @@
                                 <label for="signupConfirmPassword">Confirm Password</label>
                                 <div class="input-icon-group has-toggle">
                                     <i class="fa-solid fa-shield-halved"></i>
-                                    <input type="password" id="signupConfirmPassword" class="form-control" placeholder="Confirm your password" required>
+                                    <input type="password" id="signupConfirmPassword" class="form-control" placeholder="Confirm your password" autocomplete="new-password" required>
                                     <button type="button" class="pwd-toggle-btn" onclick="togglePwd('signupConfirmPassword', this)" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
                                 </div>
                             </div>
@@ -414,7 +414,7 @@
                                 <label for="forgotEmail">Email Address</label>
                                 <div class="input-icon-group">
                                     <i class="fa-regular fa-envelope"></i>
-                                    <input type="email" id="forgotEmail" class="form-control" placeholder="you@example.com" required>
+                                    <input type="email" id="forgotEmail" class="form-control" placeholder="you@example.com" autocomplete="email" required>
                                 </div>
                             </div>
                             <button type="submit" id="forgotBtn" class="btn btn-primary" style="width: 100%;">
@@ -434,7 +434,7 @@
                                 <label for="newPassword">New Password</label>
                                 <div class="input-icon-group has-toggle">
                                     <i class="fa-solid fa-lock"></i>
-                                    <input type="password" id="newPassword" class="form-control" placeholder="At least 6 characters" minlength="6" required>
+                                    <input type="password" id="newPassword" class="form-control" placeholder="At least 6 characters" minlength="6" autocomplete="new-password" required>
                                     <button type="button" class="pwd-toggle-btn" onclick="togglePwd('newPassword', this)" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
                                 </div>
                             </div>
@@ -442,7 +442,7 @@
                                 <label for="confirmNewPassword">Confirm New Password</label>
                                 <div class="input-icon-group has-toggle">
                                     <i class="fa-solid fa-shield-halved"></i>
-                                    <input type="password" id="confirmNewPassword" class="form-control" placeholder="Confirm new password" required>
+                                    <input type="password" id="confirmNewPassword" class="form-control" placeholder="Confirm new password" autocomplete="new-password" required>
                                     <button type="button" class="pwd-toggle-btn" onclick="togglePwd('confirmNewPassword', this)" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
                                 </div>
                             </div>

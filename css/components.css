@@ -399,12 +399,15 @@
   cursor: pointer;
   color: var(--text-muted);
   transition: var(--ease);
+  border: none;
   border-bottom: 3px solid transparent;
+  background: transparent;
+  font-family: inherit;
   font-size: 0.95rem;
 }
 
 .auth-tab.active {
-  color: var(--primary);
+  color: var(--primary-ink, var(--primary));
   border-bottom-color: var(--primary);
   background: var(--surface);
 }

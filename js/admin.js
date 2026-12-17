@@ -1140,7 +1140,7 @@ function renderUsersView(container) {
                                     <td>
                                         <div class="admin-avatar" style="background-color: ${profile.role === 'admin' ? '#e74c3c' : 'var(--primary-color)'}; font-size: 1rem; width: 35px; height: 35px;">${letter}</div>
                                     </td>
-                                    <td style="font-weight: 600;">${name}</td>
+                                    <td style="font-weight: 600;">${escapeHTML(name)}</td>
                                     <td><span class="badge badge-user">${stats.count} order${stats.count !== 1 ? 's' : ''}</span></td>
                                     <td style="font-weight: 700; color: var(--primary-color);">Rs. ${stats.spent.toFixed(2)}</td>
                                     <td style="font-family: monospace; font-size: 0.82rem; color: var(--text-light);">${profile.id}</td>
@@ -1195,7 +1195,7 @@ window.openProductModal = function(productId = null) {
     } else {
         title.textContent = 'Add New Product';
         // Set generic placeholder image
-        document.getElementById('modalProdImage').value = 'images/products/product_1.jpg';
+        document.getElementById('modalProdImage').value = 'images/products/featured_1.jpg';
         updateModalImagePreview('images/products/product_1.jpg');
     }
     
@@ -1536,7 +1536,7 @@ window.viewOrderHistory = function(orderId) {
                                 <div class="timeline-meta">
                                     <i class="fa-regular fa-clock" style="margin-right: 4px;"></i> ${formattedEvtDate}
                                     <span style="margin: 0 6px;">&bull;</span>
-                                    <i class="fa-solid fa-user-gear" style="margin-right: 4px;"></i> Actor: <strong>${evt.changedBy}</strong>
+                                    <i class="fa-solid fa-user-gear" style="margin-right: 4px;"></i> Actor: <strong>${escapeHTML(evt.changedBy)}</strong>
                                 </div>
                                 ${evt.durationInStep ? `
                                     <div class="timeline-duration-tag">
@@ -1908,10 +1908,9 @@ window.addEventListener('beforeunload', () => {
 
 // ----------------- ACCOUNTING & FINANCIAL LEDGER -----------------
 function parseOrderDiscount(order) {
-    if (order.discount_amount) return parseFloat(order.discount_amount) || 0;
-    const addr = order.shipping_address || '';
-    const m = addr.match(/\[Coupon Applied:[^\]]*-Rs\.\s*([0-9.]+)\]/i);
-    return m ? parseFloat(m[1]) || 0 : 0;
+    // Coupons were removed; only the real discount column of old orders counts
+    // (never parse customer-typed text, which could fake a discount).
+    return parseFloat(order.discount_amount) || 0;
 }
 
 function renderAccountingView(container) {
@@ -2109,11 +2108,12 @@ window.printAdminInvoice = function(orderId) {
         </tr>
     `).join('');
     const w = window.open('', '_blank', 'width=760,height=840');
+    if (!w) { showToast('Please allow pop-ups to print.', 'error'); return; }
     w.document.write(`
         <!DOCTYPE html><html><head><title>Tax Invoice #FC-${order.id}</title></head>
         <body style="font-family:Inter,Arial,sans-serif;padding:40px;color:#0D1F13;">
             <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #60BB46;padding-bottom:16px;margin-bottom:24px;">
-                <div><h1 style="margin:0;color:#60BB46;">FreshCart Nepal</h1><p style="margin:4px 0 0;font-size:12px;color:#555;">Thamel, Kathmandu • +977 98-0000-0000</p></div>
+                <div><h1 style="margin:0;color:#60BB46;">FreshCart Nepal</h1><p style="margin:4px 0 0;font-size:12px;color:#555;">Kathmandu Valley, Nepal</p></div>
                 <div style="text-align:right;"><strong>INVOICE</strong><br><span>#FC-${order.id}</span><br><span style="font-size:12px;color:#666;">${new Date(order.created_at).toLocaleString()}</span></div>
             </div>
             <p><strong>Billed To:</strong> ${escapeHTML(order.full_name || 'Customer')}<br><strong>Phone:</strong> ${escapeHTML(order.phone || 'N/A')}<br><strong>Shipping Address:</strong> ${escapeHTML(order.shipping_address || 'N/A')}<br><strong>Payment:</strong> ${order.payment_method || 'COD'} — ${order.payment_status || 'Pending'}</p>

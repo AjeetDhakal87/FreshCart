@@ -128,7 +128,10 @@
                 }
             }
 
+            // eSewa: only save when eSewa actually sent back a payment response
+            // (opening /success directly must never create an order or empty the cart)
             if (method !== 'cod') {
+                if (!urlParams.get('data')) return;
                 await saveOrderToDatabase();
             }
 
