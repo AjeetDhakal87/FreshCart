@@ -1314,11 +1314,16 @@ window.updateOrderStatus = async function(orderId, newStatus) {
         // Dispatch Brevo Order Status Update Email if customer email is available
         const customerEmail = order.email || order.customer_email || allUsers.find(u => u.id === order.user_id)?.email || null;
         const customerName = order.full_name || allUsers.find(u => u.id === order.user_id)?.full_name || 'Customer';
-        if (customerEmail && typeof window.sendOrderStatusEmail === 'function') {
-            window.sendOrderStatusEmail(order, newStatus, customerEmail, customerName);
+        let emailNote = '';
+        const EMAIL_STATUSES = ['Processing', 'Shipped', 'Shipping', 'Delivered', 'Cancelled'];
+        if (customerEmail && EMAIL_STATUSES.includes(newStatus) && typeof window.sendOrderStatusEmail === 'function') {
+            window.sendOrderStatusEmail({ ...order, status: newStatus }, newStatus, customerEmail, customerName);
+            emailNote = ` Email sent to ${customerEmail}.`;
+        } else if (!customerEmail && EMAIL_STATUSES.includes(newStatus)) {
+            emailNote = ' (No customer email on this order - email not sent.)';
         }
 
-        showToast(`Order #FC-${orderId} status moved to ${normalizeStatus(newStatus)}! Timer reset.`, "success");
+        showToast(`Order #FC-${orderId} moved to ${normalizeStatus(newStatus)}.${emailNote}`, "success");
 
         // Reload data to fetch trigger-generated history entries & new timestamps
         await loadAllDashboardData();
