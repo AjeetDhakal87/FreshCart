@@ -123,14 +123,14 @@ export function layout({ preheader = '', top = '', body = '', footerNote = '' })
   <table role="presentation" class="fc-wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(31,77,43,.12)">
     <tr><td style="padding:16px 24px;border-bottom:1px solid ${C.line}">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-        <td><a href="${SITE}" style="text-decoration:none"><img src="${SITE}/images/email/logo.png" width="94" height="64" alt="FreshCart" style="display:block;width:94px;height:64px;border:0"></a></td>
+        <td><a href="${SITE}" style="text-decoration:none"><img src="${SITE}/images/email/freshcart-logo-2026.png" width="170" height="86" alt="FreshCart" style="display:block;width:170px;height:auto;max-width:170px;border:0"></a></td>
         <td align="right" style="font:700 13px ${FONT}"><a href="${SITE}/products.html" style="color:${C.ink};text-decoration:none">Shop</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;<a href="${SITE}/orders.html" style="color:${C.ink};text-decoration:none">My orders</a></td>
       </tr></table>
     </td></tr>
     ${top}
     <tr><td class="fc-pad" style="padding:28px 32px;font:400 15px/1.6 ${FONT};color:#3d4c42">${body}${trustRow()}</td></tr>
     <tr><td style="background:${C.deep};padding:24px 28px;text-align:center;font:400 12px/1.7 ${FONT};color:#a9c6ad">
-      <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 10px"><tr><td style="background:#ffffff;border-radius:14px;padding:6px 14px"><img src="${SITE}/images/email/logo.png" width="82" height="56" alt="FreshCart" style="display:block;width:82px;height:56px;border:0"></td></tr></table>
+      <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 10px"><tr><td style="background:#ffffff;border-radius:16px;padding:10px 18px"><img src="${SITE}/images/email/freshcart-logo-2026.png" width="140" height="71" alt="FreshCart" style="display:block;width:140px;height:auto;max-width:140px;border:0"></td></tr></table>
       Farm-fresh groceries delivered across Kathmandu Valley<br>
       <a href="${SITE}" style="color:#d7ecd0">Visit store</a> &nbsp;&middot;&nbsp; <a href="${SITE}/orders.html" style="color:#d7ecd0">Track an order</a> &nbsp;&middot;&nbsp; <a href="${SITE}/products.html" style="color:#d7ecd0">Today's prices</a>
       ${footerNote ? `<div style="margin-top:10px;color:#86a78b">${footerNote}</div>` : ''}
