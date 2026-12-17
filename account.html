@@ -116,7 +116,25 @@
                 <!-- Password -->
                 <form class="acc-card" id="passForm" style="margin-bottom:18px;" novalidate>
                     <h2 class="acc-title"><i class="fa-solid fa-lock"></i> Change password</h2>
-                    <p class="acc-sub">Use at least 8 characters.</p>
+                    <!-- Step 1: confirm current password -->
+                    <div id="pwStep1">
+                        <p class="acc-sub">First enter your current password.</p>
+                        <div class="acc-field" style="max-width:420px;">
+                            <label for="pwCurrent">Current password</label>
+                            <div class="acc-pass">
+                                <input id="pwCurrent" class="form-control" type="password" autocomplete="current-password" style="padding-right:44px;">
+                                <button type="button" class="acc-eye" aria-label="Show password" onclick="accTogglePw('pwCurrent', this)"><i class="fa-regular fa-eye"></i></button>
+                            </div>
+                        </div>
+                        <div class="acc-actions">
+                            <button type="button" class="btn btn-primary" id="pwCheckBtn"><i class="fa-solid fa-arrow-right"></i> Continue</button>
+                            <a href="#" id="pwForgot" style="font-size:.88rem;font-weight:600;">Forgot current password?</a>
+                        </div>
+                        <span class="acc-msg" id="pwCheckMsg" role="status" style="display:block;margin-top:8px;"></span>
+                    </div>
+                    <!-- Step 2: new password (shown after step 1 is OK) -->
+                    <div id="pwStep2" style="display:none;">
+                    <p class="acc-sub"><i class="fa-solid fa-circle-check" style="color:#16a34a;"></i> Current password confirmed. Now choose a new one (at least 8 characters).</p>
                     <div class="acc-grid">
                         <div class="acc-field">
                             <label for="pwNew">New password</label>
@@ -135,7 +153,9 @@
                     </div>
                     <div class="acc-actions">
                         <button type="submit" class="btn btn-primary" id="pwSaveBtn"><i class="fa-solid fa-key"></i> Update password</button>
+                        <button type="button" class="btn btn-outline" id="pwCancelBtn">Cancel</button>
                         <span class="acc-msg" id="pwMsg" role="status"></span>
+                    </div>
                     </div>
                 </form>
 
@@ -220,8 +240,55 @@
             } finally { btn.disabled = false; }
         });
 
+        // Step 1: check the current password by signing in again with it
+        let pwVerified = false;
+        function showPwStep(n) {
+            $('pwStep1').style.display = n === 1 ? '' : 'none';
+            $('pwStep2').style.display = n === 2 ? '' : 'none';
+            if (n === 2) setTimeout(() => $('pwNew').focus(), 50);
+        }
+        function resetPwForm() {
+            pwVerified = false;
+            ['pwCurrent', 'pwNew', 'pwConfirm'].forEach(id => { $(id).value = ''; });
+            $('pwMsg').textContent = '';
+            showPwStep(1);
+        }
+        async function checkCurrentPassword() {
+            const m = $('pwCheckMsg');
+            const current = $('pwCurrent').value;
+            if (!current) return msg(m, 'Please enter your current password.', false);
+            const btn = $('pwCheckBtn'); btn.disabled = true; msg(m, 'Checking...', true);
+            try {
+                const { error } = await window.supabase.auth.signInWithPassword({ email: currentUser.email, password: current });
+                if (error) throw error;
+                pwVerified = true;
+                $('pwCurrent').value = '';
+                m.textContent = '';
+                showPwStep(2);
+            } catch (err) {
+                pwVerified = false;
+                msg(m, (err && /rate|too many/i.test(err.message)) ? 'Too many tries. Please wait a minute and try again.' : 'Current password is wrong.', false);
+            } finally { btn.disabled = false; }
+        }
+        $('pwCheckBtn').addEventListener('click', checkCurrentPassword);
+        $('pwCurrent').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); checkCurrentPassword(); } });
+        $('pwCancelBtn').addEventListener('click', resetPwForm);
+        $('pwForgot').addEventListener('click', async (e) => {
+            e.preventDefault();
+            const m = $('pwCheckMsg');
+            msg(m, 'Sending reset link...', true);
+            try {
+                const { error } = await window.supabase.auth.resetPasswordForEmail(currentUser.email, { redirectTo: window.location.origin + '/login' });
+                if (error) throw error;
+                msg(m, 'Reset link sent to ' + currentUser.email + '. Check your inbox.', true);
+            } catch (err) {
+                console.error(err); msg(m, 'Could not send the link. Please try again later.', false);
+            }
+        });
+
         $('passForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!pwVerified) { showPwStep(1); return; }
             const m = $('pwMsg');
             const a = $('pwNew').value, b = $('pwConfirm').value;
             if (a.length < 8) return msg(m, 'Password must be at least 8 characters.', false);
@@ -230,8 +297,8 @@
             try {
                 const { error } = await window.supabase.auth.updateUser({ password: a });
                 if (error) throw error;
-                $('pwNew').value = ''; $('pwConfirm').value = '';
-                msg(m, 'Password updated ✓', true);
+                resetPwForm();
+                msg($('pwCheckMsg'), 'Password updated ✓', true);
             } catch (err) {
                 console.error(err);
                 msg(m, (err && /different from the old/i.test(err.message)) ? 'New password must be different from the old one.' : 'Could not update password. Please try again.', false);
