@@ -210,6 +210,62 @@ async function fetchProductsFromDatabase() {
     }
 }
 
+// SEO: add an ItemList (JSON-LD) of the products shown on /products (or /products?category=x),
+// built from the same live product data and prices the page displays. Never throws.
+function injectProductListSchema() {
+    try {
+        if (!document.getElementById('productGrid') || document.getElementById('productListSchema')) return;
+        const SITE = 'https://freshcart-rust.vercel.app/';
+        const params = new URLSearchParams(window.location.search);
+        const cat = (params.get('category') || '').toLowerCase();
+        const known = Object.prototype.hasOwnProperty.call(categoryColors, cat);
+        const pageUrl = SITE + 'products' + (known ? '?category=' + cat : '');
+        const list = products.filter(p => !known || p.category === cat);
+        if (list.length === 0) return;
+        const data = {
+            '@context': 'https://schema.org',
+            '@type': 'ItemList',
+            name: known ? `FreshCart ${cat} - Kathmandu` : 'FreshCart groceries - Kathmandu',
+            url: pageUrl,
+            numberOfItems: list.length,
+            itemListElement: list.map((p, i) => {
+                const offer = {
+                    '@type': 'Offer',
+                    price: Number(p.price).toFixed(2),
+                    priceCurrency: 'NPR',
+                    url: pageUrl,
+                    availability: p.stock === 0 ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+                    seller: { '@type': 'Organization', name: 'FreshCart' }
+                };
+                const unit = (window.unitSuffixes || {})[p.unit];
+                if (unit) {
+                    offer.priceSpecification = {
+                        '@type': 'UnitPriceSpecification',
+                        price: Number(p.price).toFixed(2),
+                        priceCurrency: 'NPR',
+                        unitText: unit
+                    };
+                }
+                const item = {
+                    '@type': 'Product',
+                    name: p.name,
+                    category: p.category,
+                    offers: offer
+                };
+                if (p.image) item.image = new URL(p.image, SITE).href;
+                return { '@type': 'ListItem', position: i + 1, item };
+            })
+        };
+        const s = document.createElement('script');
+        s.type = 'application/ld+json';
+        s.id = 'productListSchema';
+        s.textContent = JSON.stringify(data);
+        document.head.appendChild(s);
+    } catch (e) {
+        console.warn('Product schema not added:', e);
+    }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
     const grid = document.getElementById('productGrid');
     const filter = document.getElementById('category-filter');
@@ -226,6 +282,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Attempt dynamic load
         await fetchProductsFromDatabase();
+        injectProductListSchema();
 
         // Check if there's a search param in URL
         const params = new URLSearchParams(window.location.search);

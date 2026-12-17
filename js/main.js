@@ -14,9 +14,8 @@ if (!window.supabase && !document.querySelector('script[src="js/supabase.js"]'))
 const NAVBAR_HTML = `
     <div class="container">
       <div class="navbar-inner">
-        <a href="index.html" class="logo">
-          <div class="logo-icon"><i class="fa-solid fa-leaf"></i></div>
-          Fresh<span>Cart</span>
+        <a href="index.html" class="logo" aria-label="FreshCart home">
+          <img src="images/brand/logo.png" alt="FreshCart" class="logo-img" width="88" height="60">
         </a>
 
         <div class="nav-search">
@@ -75,7 +74,7 @@ const FOOTER_HTML = `
     <div class="footer-grid">
       <div>
         <div class="footer-brand-logo">
-          <i class="fa-solid fa-leaf"></i> FreshCart
+          <img src="images/brand/logo.png" alt="FreshCart" class="footer-logo-img" width="103" height="70" loading="lazy">
         </div>
         <p class="footer-desc">Nepal's most loved online grocery store. Farm-fresh produce, dairy, meat & daily essentials delivered to your doorstep across the Kathmandu Valley and beyond.</p>
         <div class="footer-social">

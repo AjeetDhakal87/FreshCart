@@ -3,7 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Products - FreshCart | Fresh Groceries Nepal</title>
+    <title>Buy Groceries Online in Kathmandu | FreshCart</title>
+    <meta name="description" id="metaDescription" content="Shop fresh vegetables, fruits, dairy, rice, dal, spices and household items online in Kathmandu. Same-day delivery, cash on delivery or eSewa.">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/brand/favicon-32.png">
+    <link rel="apple-touch-icon" href="/images/brand/apple-touch-icon.png">
+    <meta name="theme-color" content="#0D1F13">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="FreshCart">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" id="ogUrl" content="https://freshcart-rust.vercel.app/products">
+    <meta property="og:title" id="ogTitle" content="Buy Groceries Online in Kathmandu | FreshCart">
+    <meta property="og:description" content="Fresh vegetables, fruits, dairy, rice, dal, spices and daily essentials with same-day delivery in Kathmandu Valley. Cash on delivery or eSewa.">
+    <meta property="og:image" content="https://freshcart-rust.vercel.app/images/email/hero-welcome.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="600">
+    <meta property="og:image:alt" content="Fresh vegetables and fruits from FreshCart">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Buy Groceries Online in Kathmandu | FreshCart">
+    <meta name="twitter:description" content="Fresh vegetables, fruits, dairy and daily essentials with same-day delivery in Kathmandu Valley.">
+    <meta name="twitter:image" content="https://freshcart-rust.vercel.app/images/email/hero-welcome.jpg">
+    <script>
+        // SEO: one canonical URL per catalogue view. Category pages (?category=vegetables) are their own
+        // indexable pages; search/sort/other params all point back to the plain /products page.
+        (function () {
+            var BASE = 'https://freshcart-rust.vercel.app/products';
+            var CATS = {
+                vegetables: ['Fresh Vegetables Delivery in Kathmandu | FreshCart', 'Order fresh vegetables online in Kathmandu: potato, onion, tomato, cauliflower, spinach and more. Same-day delivery, cash on delivery or eSewa.'],
+                fruits:     ['Fresh Fruits Online in Kathmandu | FreshCart', 'Buy fresh fruits online in Kathmandu: apple, banana, orange, mango, papaya, grapes and more, delivered same day in Kathmandu Valley.'],
+                grains:     ['Rice, Atta & Grains Online in Kathmandu | FreshCart', 'Buy rice, wheat flour (atta), maida, oats, pasta and noodles online in Kathmandu with same-day home delivery.'],
+                pulses:     ['Dal & Pulses Online in Kathmandu | FreshCart', 'Order lentils (dal), chana, rajma, moong, urad dal and peas online in Kathmandu Valley. Cash on delivery or eSewa.'],
+                spices:     ['Spices & Masala Online in Kathmandu | FreshCart', 'Buy turmeric, chili powder, cumin, garam masala, salt, sugar and more spices online in Kathmandu with home delivery.'],
+                dairy:      ['Milk, Curd, Paneer & Ghee Delivery Kathmandu | FreshCart', 'Order milk, curd, butter, cheese, paneer and ghee online in Kathmandu. Same-day delivery across Kathmandu Valley.'],
+                meat:       ['Chicken, Mutton, Fish & Eggs Online Kathmandu | FreshCart', 'Order chicken, mutton, fish and eggs online in Kathmandu with same-day delivery. Cash on delivery or eSewa.'],
+                beverages:  ['Tea, Coffee & Drinks Online in Kathmandu | FreshCart', 'Buy tea, coffee, juice, soft drinks and mineral water online in Kathmandu with home delivery.'],
+                snacks:     ['Snacks, Bread & Biscuits Online Kathmandu | FreshCart', 'Order biscuits, chips, bread, noodles, chocolates, jam and peanut butter online in Kathmandu Valley.'],
+                household:  ['Household Essentials Online in Kathmandu | FreshCart', 'Buy soap, shampoo, toothpaste, detergent and cleaning supplies online in Kathmandu with same-day delivery.']
+            };
+            var cat = '';
+            try { cat = (new URLSearchParams(window.location.search).get('category') || '').toLowerCase(); } catch (e) {}
+            var href = BASE;
+            if (CATS.hasOwnProperty(cat)) {
+                href = BASE + '?category=' + cat;
+                document.title = CATS[cat][0];
+                var d = document.getElementById('metaDescription');
+                if (d) d.setAttribute('content', CATS[cat][1]);
+                var t = document.getElementById('ogTitle');
+                if (t) t.setAttribute('content', CATS[cat][0]);
+            }
+            var u = document.getElementById('ogUrl');
+            if (u) u.setAttribute('content', href);
+            var link = document.createElement('link');
+            link.rel = 'canonical';
+            link.href = href;
+            document.head.appendChild(link);
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">

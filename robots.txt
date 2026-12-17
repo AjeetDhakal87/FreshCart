@@ -1,0 +1,11 @@
+# FreshCart - robots.txt
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /cart
+Disallow: /orders
+Disallow: /esewa
+Disallow: /api/
+
+Sitemap: https://freshcart-rust.vercel.app/sitemap.xml

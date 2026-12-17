@@ -3,8 +3,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FreshCart - Fresh Groceries Delivered Daily | Nepal</title>
-    <meta name="description" content="FreshCart – Nepal's freshest online grocery store. Farm-fresh vegetables, fruits, dairy & more delivered to your doorstep in Kathmandu, Lalitpur & beyond.">
+    <title>Online Grocery Store in Kathmandu | FreshCart Nepal</title>
+    <meta name="description" content="Buy fresh vegetables, fruits, dairy, rice &amp; spices online in Kathmandu Valley. Same-day delivery, free over Rs. 500, cash on delivery or eSewa.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://freshcart-rust.vercel.app/">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/brand/favicon-32.png">
+    <link rel="apple-touch-icon" href="/images/brand/apple-touch-icon.png">
+    <meta name="theme-color" content="#0D1F13">
+    <!-- Open Graph / Twitter (link previews on Facebook, WhatsApp, Viber, X) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="FreshCart">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://freshcart-rust.vercel.app/">
+    <meta property="og:title" content="FreshCart - Online Grocery Delivery in Kathmandu Valley">
+    <meta property="og:description" content="Fresh vegetables, fruits, dairy and daily essentials delivered same day across Kathmandu, Lalitpur and Bhaktapur. Free delivery over Rs. 500. Cash on delivery or eSewa.">
+    <meta property="og:image" content="https://freshcart-rust.vercel.app/images/email/hero-welcome.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="600">
+    <meta property="og:image:alt" content="Fresh vegetables and fruits from FreshCart">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="FreshCart - Online Grocery Delivery in Kathmandu Valley">
+    <meta name="twitter:description" content="Fresh vegetables, fruits, dairy and daily essentials delivered same day in Kathmandu Valley. Cash on delivery or eSewa.">
+    <meta name="twitter:image" content="https://freshcart-rust.vercel.app/images/email/hero-welcome.jpg">
+    <!-- Structured data: store + site search (products page supports ?search=) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": ["OnlineStore", "GroceryStore"],
+          "@id": "https://freshcart-rust.vercel.app/#store",
+          "name": "FreshCart",
+          "url": "https://freshcart-rust.vercel.app/",
+          "logo": "https://freshcart-rust.vercel.app/images/brand/logo-original.png",
+          "image": "https://freshcart-rust.vercel.app/images/email/hero-welcome.jpg",
+          "description": "Online grocery store delivering fresh vegetables, fruits, dairy, rice, pulses, spices and daily essentials across Kathmandu Valley, Nepal.",
+          "areaServed": [
+            { "@type": "City", "name": "Kathmandu" },
+            { "@type": "City", "name": "Lalitpur" },
+            { "@type": "City", "name": "Bhaktapur" }
+          ],
+          "currenciesAccepted": "NPR",
+          "paymentAccepted": "Cash, eSewa"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://freshcart-rust.vercel.app/#website",
+          "name": "FreshCart",
+          "url": "https://freshcart-rust.vercel.app/",
+          "inLanguage": "en",
+          "publisher": { "@id": "https://freshcart-rust.vercel.app/#store" },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+              "@type": "EntryPoint",
+              "urlTemplate": "https://freshcart-rust.vercel.app/products?search={search_term_string}"
+            },
+            "query-input": "required name=search_term_string"
+          }
+        }
+      ]
+    }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -941,7 +1002,7 @@
 
                 <div class="hero-image-wrap">
                     <div class="hero-img-bg">
-                        <img src="images/products/featured_1.jpg" alt="Fresh Groceries" class="hero-img" fetchpriority="high" decoding="async">
+                        <img src="images/products/featured_1.jpg" alt="Shelves of fresh vegetables - peppers, cabbage, cucumbers and leafy greens" class="hero-img" fetchpriority="high" decoding="async">
 
                         <div class="hero-floating-badge hero-badge-1">
                             <div class="hero-floating-badge-icon" style="background:#E8F5E9;">🥬</div>
@@ -1117,7 +1178,7 @@
                         <p class="promo-card-desc">Organic fruits directly from local hill farms. Limited offer!</p>
                         <a href="products.html?category=fruits" class="btn btn-white btn-sm">Shop Fruits</a>
                     </div>
-                    <img src="images/products/featured_2.jpg" alt="Fresh Fruits" class="promo-card-img" loading="lazy" decoding="async">
+                    <img src="images/products/featured_2.jpg" alt="Fresh fruits - papaya, pineapple, grapes, kiwi and citrus" class="promo-card-img" loading="lazy" decoding="async">
                 </div>
                 <div class="promo-card promo-card-2">
                     <div>
@@ -1126,7 +1187,7 @@
                         <p class="promo-card-desc">Fresh A-grade dairy delivered cold every morning.</p>
                         <a href="products.html?category=dairy" class="btn btn-white btn-sm">Shop Dairy</a>
                     </div>
-                    <img src="images/products/Milk.avif" alt="Fresh Dairy" class="promo-card-img" loading="lazy" decoding="async">
+                    <img src="images/products/Milk.avif" alt="Fresh milk and dairy products" class="promo-card-img" loading="lazy" decoding="async">
                 </div>
             </div>
         </section>
@@ -1196,6 +1257,20 @@
                     <h3>2-Hour Doorstep Delivery</h3>
                     <p>Free delivery on orders above Rs. 500 across Kathmandu, Lalitpur & Bhaktapur with eSewa or COD.</p>
                 </div>
+            </div>
+        </section>
+
+        <!-- About the service (crawlable text for search engines and new visitors) -->
+        <section class="home-section-sm" id="about-freshcart">
+            <div class="section-header">
+                <div>
+                    <div class="section-label"><i class="fa-solid fa-location-dot"></i> Kathmandu Valley</div>
+                    <h2 class="section-title">Online Grocery Delivery in Kathmandu</h2>
+                </div>
+            </div>
+            <div style="max-width:860px;color:var(--text-muted);line-height:1.75;font-size:0.98rem;">
+                <p style="margin:0 0 12px;">FreshCart is an online grocery store for homes in Kathmandu, Lalitpur and Bhaktapur. Order <a href="products.html?category=vegetables">fresh vegetables</a>, <a href="products.html?category=fruits">seasonal fruits</a>, <a href="products.html?category=dairy">milk, curd, paneer and ghee</a>, <a href="products.html?category=grains">rice and atta</a>, <a href="products.html?category=pulses">dal and pulses</a>, <a href="products.html?category=spices">spices</a> and household essentials from your phone, with clear prices in Nepali rupees.</p>
+                <p style="margin:0;">Buy by the exact weight you need (KG, litre, darjan or pack). Orders placed before 2 PM qualify for same-day delivery inside Kathmandu Valley, delivery is free on orders of Rs. 500 or more, and you can pay with cash on delivery or eSewa. <a href="products.html">Browse all groceries</a> to start your order.</p>
             </div>
         </section>
 
@@ -1285,7 +1360,7 @@
             </button>
             <div class="ad-popup-visual">
                 <span class="ad-popup-badge"><i class="fa-solid fa-bolt"></i> Mega Harvest Sale</span>
-                <img src="images/products/featured_1.jpg" alt="FreshCart Organic Groceries">
+                <img src="images/products/featured_1.jpg" alt="Fresh vegetables on grocery shelves">
                 <div style="font-size:0.82rem;color:#A0BAA6;">
                     <strong style="color:#FFC107;display:block;font-size:1rem;">Free Same-Day Delivery</strong>
                     On all orders above Rs. 500 in KTM Valley

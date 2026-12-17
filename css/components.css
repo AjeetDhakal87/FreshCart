@@ -1205,3 +1205,9 @@ tbody tr:hover { background: var(--surface-2); }
   animation: spin 0.7s linear infinite;
   vertical-align: middle;
 }
+
+/* ===================== BRAND LOGO (image) ===================== */
+.logo-img { height: 52px; width: auto; display: block; }
+[data-theme='dark'] .logo-img { background: #fff; border-radius: 12px; padding: 3px 8px; }
+.footer-logo-img { height: 64px; width: auto; display: block; background: #fff; border-radius: 14px; padding: 6px 12px; }
+@media (max-width: 768px) { .logo-img { height: 42px; } }
