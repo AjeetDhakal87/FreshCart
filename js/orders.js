@@ -127,12 +127,15 @@ async function fetchUserOrders(userId) {
         document.getElementById('orderFilters').style.display = 'flex';
         document.getElementById('ordersStats').style.display = 'grid';
         document.getElementById('orderSearchWrap').style.display = 'block';
-        document.getElementById('historySection').style.display = 'block';
         
         renderOrderStats(orders);
         renderOrders(orders);
-        renderHistorySection();
         initSearchBox();
+        updateFilterCounts();
+        if (currentFilter !== 'all') {
+            const chip = document.querySelector(`.filter-chip[data-filter="${currentFilter}"]`);
+            filterOrders(currentFilter, chip);
+        }
 
     } catch (err) {
         console.error("Failed to fetch orders:", err);
@@ -152,19 +155,15 @@ function renderOrderStats(orders) {
     statsEl.innerHTML = `
         <div class="stat-card">
             <div class="stat-value">${totalOrders}</div>
-            <div class="stat-label">Total Orders</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value" style="color: var(--primary-color);">Rs. ${totalSpent.toFixed(0)}</div>
-            <div class="stat-label">Total Spent</div>
+            <div class="stat-label">Orders</div>
         </div>
         <div class="stat-card">
             <div class="stat-value" style="color: #1e40af;">${activeOrders}</div>
-            <div class="stat-label">Active Orders</div>
+            <div class="stat-label">Active</div>
         </div>
         <div class="stat-card">
-            <div class="stat-value" style="color: #166534;">${deliveredOrders}</div>
-            <div class="stat-label">Delivered</div>
+            <div class="stat-value" style="color: var(--primary-color);">Rs.&nbsp;${totalSpent.toFixed(0)}</div>
+            <div class="stat-label">Spent</div>
         </div>
     `;
 }
@@ -390,12 +389,27 @@ window.filterOrders = function(filter, chipEl) {
     document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
     if (chipEl) chipEl.classList.add('active');
 
-    const filtered = filter === 'all' 
-        ? allUserOrders 
+    const filtered = filter === 'all'
+        ? allUserOrders
         : allUserOrders.filter(o => o.status === filter);
+
+    // Summary numbers belong to "All orders" only; a status tab shows just that status's orders
+    const stats = document.getElementById('ordersStats');
+    if (stats) stats.style.display = filter === 'all' ? 'grid' : 'none';
 
     renderOrders(filtered);
 };
+
+function updateFilterCounts() {
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+        const f = chip.dataset.filter;
+        const n = f === 'all' ? allUserOrders.length : allUserOrders.filter(o => o.status === f).length;
+        let b = chip.querySelector('.chip-count');
+        if (!b) { b = document.createElement('span'); b.className = 'chip-count'; chip.appendChild(b); }
+        b.textContent = n;
+        chip.classList.toggle('is-empty', n === 0 && f !== 'all');
+    });
+}
 
 function getStatusIcon(status) {
     const icons = {
@@ -529,7 +543,7 @@ function renderOrders(orders, searchQuery = '') {
             const unitLabel = (typeof getUnitLabel === 'function') ? getUnitLabel(item.unit || 'kg', item.quantity) : `Qty: ${item.quantity}`;
             return `
             <div class="order-item">
-                <img src="${escOrd(item.image)}" alt="${escOrd(item.name)}" class="item-img" onerror="this.onerror=null;this.src='images/products/featured_1.jpg'">
+                <img src="${escOrd(imgSrc(item.image, 90))}" loading="lazy" decoding="async" alt="${escOrd(item.name)}" class="item-img" onerror="this.onerror=null;this.src='images/products/featured_1.jpg'">
                 <div class="item-details">
                     <div class="item-name">${escOrd(item.name)}</div>
                     <div class="item-meta">${unitLabel} × Rs. ${parseFloat(item.price).toFixed(2)}</div>
@@ -579,34 +593,18 @@ function renderOrders(orders, searchQuery = '') {
         const card = document.createElement('div');
         card.className = 'order-card';
         card.innerHTML = `
-            <div class="order-header">
-                <div class="order-header-info">
-                    <div class="info-group">
-                        <span class="info-label">Order ID</span>
-                        <span class="info-value" style="font-family: monospace; letter-spacing: 0.5px;">#FC-${order.id}</span>
-                    </div>
-                    <div class="info-group">
-                        <span class="info-label">Order Placed</span>
-                        <span class="info-value">${dateStr}</span>
-                    </div>
-                    <div class="info-group">
-                        <span class="info-label">Order Age</span>
-                        <span class="info-value" style="color: var(--text-dark);"><i class="fa-regular fa-clock" style="font-size:0.8rem; margin-right:3px;"></i> ${orderAge.text}</span>
-                    </div>
-                    <div class="info-group">
-                        <span class="info-label">${durationInfo.label}</span>
-                        <span class="info-value" style="color: var(--primary-color);">${durationInfo.durationText}</span>
-                    </div>
-                    <div class="info-group">
-                        <span class="info-label">Total Amount</span>
-                        <span class="info-value" style="color: var(--primary-color); font-weight: 800;">Rs. ${parseFloat(order.total).toFixed(2)}</span>
-                    </div>
-                    <div class="info-group">
-                        <span class="info-label">Items</span>
-                        <span class="info-value">${order.items.length} product${order.items.length > 1 ? 's' : ''}</span>
-                    </div>
+            <div class="oc-top">
+                <div style="min-width:0;">
+                    <div class="oc-id">Order #FC-${order.id}</div>
+                    <div class="oc-date">${dateStr} &middot; ${timeStr}</div>
                 </div>
+                <span class="order-status-badge ${statusClass}"><i class="fa-solid ${statusIcon}"></i> ${order.status}</span>
             </div>
+            <div class="oc-sum">
+                <span><i class="fa-solid fa-basket-shopping"></i> ${order.items.length} item${order.items.length > 1 ? 's' : ''} &middot; ${/cod|cash/i.test(order.payment_method || 'cod') ? 'Cash on delivery' : escOrd(order.payment_method)}</span>
+                <strong>Rs. ${parseFloat(order.total).toFixed(0)}</strong>
+            </div>
+            <div class="oc-age"><i class="fa-regular fa-clock"></i> ${durationInfo.label}: <b>${durationInfo.durationText}</b></div>
 
             ${buildTrackerHTML(order.status)}
 
@@ -621,10 +619,10 @@ function renderOrders(orders, searchQuery = '') {
 
             <div class="order-footer" style="flex-wrap:wrap;gap:12px;">
                 <div>
-                    <span class="info-label" style="display:inline-block; margin-right: 10px;">Payment:</span>
+                    <span class="info-label" style="display:inline-block; margin-right: 6px;">Payment:</span>
                     <span style="font-weight: 600; color: ${order.payment_status === 'Paid' ? '#166534' : 'var(--text-light)'}">
                         <i class="fa-solid ${order.payment_status === 'Paid' ? 'fa-circle-check' : 'fa-clock'}" style="margin-right: 4px;"></i>
-                        ${order.payment_status || 'Pending'} (${order.payment_method})
+                        ${order.payment_status === 'Paid' ? 'Paid' : 'Pay on delivery'}
                     </span>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -639,10 +637,6 @@ function renderOrders(orders, searchQuery = '') {
                             <i class="fa-solid fa-ban"></i> Cancel
                         </button>
                     ` : ''}
-                    <div class="order-status-badge ${statusClass}">
-                        <i class="fa-solid ${statusIcon}"></i>
-                        ${order.status}
-                    </div>
                 </div>
             </div>
         `;

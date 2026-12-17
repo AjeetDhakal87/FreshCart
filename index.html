@@ -1194,8 +1194,8 @@
             </div>
         </section>
 
-        <!-- Flash Deals of the Day -->
-        <section class="home-section-sm reveal">
+        <!-- Flash Deals of the Day (hidden on phones: keeps the home page short) -->
+        <section class="home-section-sm reveal quick-add-section">
             <div class="deals-banner">
                 <div class="deals-header">
                     <div>
@@ -1422,7 +1422,7 @@
                 return `
                     <div class="deal-card">
                         <span class="deal-off-badge">Fresh today</span>
-                        <img src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.src='images/products/featured_1.jpg'">
+                        <img src="${imgSrc(item.image, 300)}" alt="${item.name}" loading="lazy" decoding="async" onerror="this.src='images/products/featured_1.jpg'">
                         <div>
                             <div style="font-size:0.75rem;color:#7DAE83;text-transform:capitalize;font-weight:600;">${item.category}</div>
                             <h3 style="font-size:1rem;color:#EDFAE8;margin:2px 0 6px;">${item.name}</h3>
@@ -1461,7 +1461,7 @@
                 return `
                     <div class="product-card" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-image="${item.image}" data-category="${item.category}" data-unit="${item.unit || 'kg'}">
                         <div class="product-card-img-wrap">
-                            <img src="${item.image}" alt="${item.name}" class="product-img" loading="lazy" decoding="async">
+                            <img src="${imgSrc(item.image, 300)}" alt="${item.name}" class="product-img" loading="lazy" decoding="async">
                             <div class="product-card-badges"><span class="badge badge-green">Fresh</span></div>
                             <div class="product-card-actions">
                                 <button type="button" class="product-action-btn" title="Quick View" onclick="openQuickView(${item.id})"><i class="fa-solid fa-eye"></i></button>
@@ -1534,7 +1534,7 @@
                         <div style="display:flex;flex-direction:column;gap:12px;max-height:55vh;overflow-y:auto;">
                             ${items.map(it => `
                                 <div style="display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--border-light);border-radius:12px;background:var(--surface-2);">
-                                    <img src="${it.image}" alt="${it.name}" style="width:52px;height:52px;border-radius:8px;object-fit:cover;">
+                                    <img src="${imgSrc(it.image, 60)}" alt="${it.name}" loading="lazy" style="width:52px;height:52px;border-radius:8px;object-fit:cover;">
                                     <div style="flex:1;">
                                         <div style="font-weight:700;color:var(--text-heading);font-size:0.95rem;">${it.name}</div>
                                         <div style="font-size:0.82rem;color:var(--primary-dark);font-weight:700;">Rs. ${it.price} / ${(it.unit || 'kg').toUpperCase()}</div>

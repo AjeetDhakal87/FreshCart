@@ -1,4 +1,28 @@
 // ========================================================================
+// FAST IMAGES (2026-12-17): on Vercel, product photos are served through the
+// built-in image optimizer (resized + WebP, cached on the CDN). Locally the
+// original file is used. If the optimizer ever fails, the original loads.
+// ========================================================================
+window.imgSrc = function (path, w) {
+    try {
+        if (!path || typeof path !== 'string') return path;
+        if (!/\.vercel\.app$|freshcart/i.test(location.hostname) || location.hostname === 'localhost') return path;
+        if (/^(https?:|data:|blob:)/i.test(path) || !/^\/?images\//.test(path)) return path;
+        const sizes = [128, 256, 384, 640, 1080];
+        const want = Math.min(1080, Math.round((w || 384) * Math.min(2, window.devicePixelRatio || 1)));
+        const size = sizes.find(s => s >= want) || 1080;
+        const clean = '/' + path.replace(/^\//, '');
+        return '/_vercel/image?url=' + encodeURIComponent(clean) + '&w=' + size + '&q=75';
+    } catch (e) { return path; }
+};
+document.addEventListener('error', function (e) {
+    const img = e.target;
+    if (!img || img.tagName !== 'IMG' || !img.src || img.src.indexOf('/_vercel/image') === -1) return;
+    const orig = new URL(img.src).searchParams.get('url');
+    if (orig) { img.onerror = null; img.src = orig; }
+}, true);
+
+// ========================================================================
 // UNIT SYSTEM: Each product has a 'unit' type
 // - 'kg'     → KG
 // - 'litre'  → L
@@ -523,7 +547,7 @@ function renderProducts(items) {
 
         div.innerHTML = `
             <div class="product-card-img-wrap skeleton">
-                <img src="${item.image}" alt="${item.name}" class="product-img" loading="lazy" decoding="async" onload="this.parentElement.classList.remove('skeleton');this.style.opacity='1';" style="opacity:0;transition:opacity 0.3s ease,transform 0.4s ease;" onerror="this.onerror=null;this.parentElement.classList.remove('skeleton');this.src='';this.style.cssText='opacity:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e8f7e3,#c8ecc0);color:#2D4A35;font-size:2.5rem;font-weight:800;width:100%;height:200px;';this.alt='${item.name[0].toUpperCase()}';">
+                <img src="${imgSrc(item.image, 300)}" alt="${item.name}" class="product-img" loading="lazy" decoding="async" onload="this.parentElement.classList.remove('skeleton');this.style.opacity='1';" style="opacity:0;transition:opacity 0.3s ease,transform 0.4s ease;" onerror="this.onerror=null;this.parentElement.classList.remove('skeleton');this.src='';this.style.cssText='opacity:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e8f7e3,#c8ecc0);color:#2D4A35;font-size:2.5rem;font-weight:800;width:100%;height:200px;';this.alt='${item.name[0].toUpperCase()}';">
                 <div class="product-card-badges">
                     <span class="badge badge-green">${badgeLabel}</span>
                     ${inCartBadge}

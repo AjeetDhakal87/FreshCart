@@ -544,7 +544,7 @@
             sec.style.display = 'block';
             grid.innerHTML = items.map(it => `
                 <div class="rv-card" onclick="if(typeof openQuickView==='function') openQuickView(${it.id})">
-                    <img src="${it.image}" alt="${it.name}">
+                    <img src="${imgSrc(it.image, 120)}" alt="${it.name}" loading="lazy" decoding="async">
                     <div style="min-width:0;">
                         <div style="font-weight:700;font-size:0.88rem;color:var(--text-heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.name}</div>
                         <div style="font-size:0.8rem;color:var(--primary-dark);font-weight:700;">Rs. ${it.price}</div>

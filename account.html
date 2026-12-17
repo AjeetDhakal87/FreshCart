@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account - FreshCart</title>
+    <meta name="robots" content="noindex, follow">
+    <meta name="description" content="Manage your FreshCart account: delivery details, password and orders.">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/brand/favicon-32.png">
+    <link rel="apple-touch-icon" href="/images/brand/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        .acc-wrap { max-width: 760px; margin: 28px auto 40px; display: flex; flex-direction: column; gap: 18px; }
+        .acc-card { background: var(--surface); border: 1px solid var(--border-light); border-radius: 18px; padding: 22px; box-shadow: var(--shadow-sm); }
+        .acc-head { display: flex; align-items: center; gap: 16px; }
+        .acc-avatar { width: 64px; height: 64px; flex: 0 0 64px; border-radius: 50%; background: var(--primary); color: #fff;
+            display: flex; align-items: center; justify-content: center; font: 800 1.6rem var(--font-heading); }
+        .acc-name { font: 800 1.3rem var(--font-heading); color: var(--text-heading); margin: 0; overflow-wrap: anywhere; }
+        .acc-email { color: var(--text-muted); font-size: .9rem; overflow-wrap: anywhere; }
+        .acc-role { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 999px; font-size: .72rem; font-weight: 800;
+            text-transform: uppercase; background: var(--primary-light); color: var(--primary-ink, #3a7f2a); }
+        .acc-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .acc-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center;
+            padding: 16px 8px; border-radius: 14px; border: 1px solid var(--border-light); background: var(--surface);
+            color: var(--text-heading); font-weight: 700; font-size: .86rem; text-decoration: none; min-height: 92px; transition: transform .2s, box-shadow .2s; }
+        .acc-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .acc-tile i { font-size: 1.3rem; color: var(--primary); }
+        .acc-tile small { color: var(--text-muted); font-weight: 600; font-size: .74rem; }
+        .acc-title { display: flex; align-items: center; gap: 10px; font: 800 1.08rem var(--font-heading); color: var(--text-heading); margin: 0 0 4px; }
+        .acc-title i { color: var(--primary); }
+        .acc-sub { color: var(--text-muted); font-size: .86rem; margin: 0 0 16px; }
+        .acc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .acc-grid .full { grid-column: 1 / -1; }
+        .acc-field label { display: block; font-weight: 700; font-size: .84rem; margin-bottom: 6px; color: var(--text-heading); }
+        .acc-field .form-control { width: 100%; box-sizing: border-box; }
+        .acc-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+        .acc-msg { font-size: .88rem; font-weight: 600; }
+        .acc-msg.ok { color: #2f7d3a; } .acc-msg.err { color: #c0392b; }
+        .acc-pass { position: relative; }
+        .acc-eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; cursor: pointer;
+            color: var(--text-muted); width: 36px; height: 36px; }
+        .acc-signout { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; color: #c0392b; border-color: #f3c4c0; }
+        #accLoading { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+        #accContent { display: none; }
+        @media (max-width: 640px) {
+            .acc-wrap { margin-top: 16px; gap: 14px; }
+            .acc-card { padding: 18px 16px; border-radius: 16px; }
+            .acc-quick { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .acc-grid { grid-template-columns: 1fr; }
+            .acc-actions .btn { flex: 1 1 auto; justify-content: center; }
+        }
+    </style>
+    <link rel="stylesheet" href="css/fx.css">
+    <link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+    <nav class="navbar document-navbar"></nav>
+    <main class="container">
+        <div class="acc-wrap">
+            <div id="accLoading"><i class="fa-solid fa-spinner fa-spin"></i> Loading your account...</div>
+
+            <div id="accContent">
+                <!-- Profile header -->
+                <div class="acc-card acc-head" style="margin-bottom:18px;">
+                    <div class="acc-avatar" id="accAvatar">A</div>
+                    <div style="min-width:0;">
+                        <h1 class="acc-name" id="accName">My Account</h1>
+                        <div class="acc-email" id="accEmail"></div>
+                        <span class="acc-role" id="accRole">Customer</span>
+                    </div>
+                </div>
+
+                <!-- Quick links -->
+                <div class="acc-quick" style="margin-bottom:18px;">
+                    <a class="acc-tile" href="orders.html"><i class="fa-solid fa-box"></i>My Orders<small id="accOrderCount">&nbsp;</small></a>
+                    <a class="acc-tile" href="cart.html"><i class="fa-solid fa-cart-shopping"></i>My Cart<small id="accCartCount">&nbsp;</small></a>
+                    <a class="acc-tile" href="products.html"><i class="fa-solid fa-store"></i>Shop<small>Fresh today</small></a>
+                    <a class="acc-tile" id="accHelpTile" href="https://wa.me/9779867165189" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i>Help<small>WhatsApp us</small></a>
+                    <a class="acc-tile" id="accAdminTile" href="admin.html" style="display:none;"><i class="fa-solid fa-gauge-high" style="color:#e74c3c;"></i>Admin<small>Dashboard</small></a>
+                </div>
+
+                <!-- Delivery details -->
+                <form class="acc-card" id="profileForm" style="margin-bottom:18px;" novalidate>
+                    <h2 class="acc-title"><i class="fa-solid fa-location-dot"></i> Delivery details</h2>
+                    <p class="acc-sub">Saved here so checkout is faster next time.</p>
+                    <div class="acc-grid">
+                        <div class="acc-field full">
+                            <label for="pfName">Full name</label>
+                            <input id="pfName" class="form-control" type="text" maxlength="80" autocomplete="name" required>
+                        </div>
+                        <div class="acc-field">
+                            <label for="pfPhone">Phone (10 digits)</label>
+                            <input id="pfPhone" class="form-control" type="tel" inputmode="numeric" maxlength="10" pattern="9[678][0-9]{8}" placeholder="98XXXXXXXX" autocomplete="tel">
+                        </div>
+                        <div class="acc-field">
+                            <label for="pfCity">City</label>
+                            <input id="pfCity" class="form-control" type="text" maxlength="60" placeholder="Kathmandu" autocomplete="address-level2">
+                        </div>
+                        <div class="acc-field full">
+                            <label for="pfStreet">Street address / landmark</label>
+                            <input id="pfStreet" class="form-control" type="text" maxlength="200" placeholder="e.g. Baneshwor, near the temple gate" autocomplete="street-address">
+                        </div>
+                    </div>
+                    <div class="acc-actions">
+                        <button type="submit" class="btn btn-primary" id="pfSaveBtn"><i class="fa-solid fa-floppy-disk"></i> Save details</button>
+                        <span class="acc-msg" id="pfMsg" role="status"></span>
+                    </div>
+                </form>
+
+                <!-- Password -->
+                <form class="acc-card" id="passForm" style="margin-bottom:18px;" novalidate>
+                    <h2 class="acc-title"><i class="fa-solid fa-lock"></i> Change password</h2>
+                    <p class="acc-sub">Use at least 8 characters.</p>
+                    <div class="acc-grid">
+                        <div class="acc-field">
+                            <label for="pwNew">New password</label>
+                            <div class="acc-pass">
+                                <input id="pwNew" class="form-control" type="password" minlength="8" autocomplete="new-password" style="padding-right:44px;">
+                                <button type="button" class="acc-eye" aria-label="Show password" onclick="accTogglePw('pwNew', this)"><i class="fa-regular fa-eye"></i></button>
+                            </div>
+                        </div>
+                        <div class="acc-field">
+                            <label for="pwConfirm">Confirm new password</label>
+                            <div class="acc-pass">
+                                <input id="pwConfirm" class="form-control" type="password" minlength="8" autocomplete="new-password" style="padding-right:44px;">
+                                <button type="button" class="acc-eye" aria-label="Show password" onclick="accTogglePw('pwConfirm', this)"><i class="fa-regular fa-eye"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="acc-actions">
+                        <button type="submit" class="btn btn-primary" id="pwSaveBtn"><i class="fa-solid fa-key"></i> Update password</button>
+                        <span class="acc-msg" id="pwMsg" role="status"></span>
+                    </div>
+                </form>
+
+                <!-- Sign out -->
+                <div class="acc-card">
+                    <button type="button" class="btn btn-outline acc-signout" id="accSignOut"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer class="document-footer"></footer>
+    <script src="js/products.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/fx.js"></script>
+    <script>
+    (function () {
+        let currentUser = null;
+        const $ = id => document.getElementById(id);
+        function msg(el, text, ok) { el.textContent = text; el.className = 'acc-msg ' + (ok ? 'ok' : 'err'); }
+
+        window.accTogglePw = function (id, btn) {
+            const inp = $(id); const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            btn.innerHTML = show ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+        };
+
+        async function init() {
+            for (let i = 0; i < 50 && !window.authHelpers; i++) await new Promise(r => setTimeout(r, 100));
+            if (!window.authHelpers) { $('accLoading').textContent = 'Could not load. Please refresh the page.'; return; }
+            const session = await window.authHelpers.getCurrentSession();
+            if (!session || !session.user) { window.location.replace('login.html?redirect=account.html'); return; }
+            currentUser = session.user;
+            const profile = (await window.authHelpers.getCurrentProfile()) || {};
+
+            const name = profile.full_name || currentUser.user_metadata?.full_name || currentUser.email.split('@')[0];
+            $('accName').textContent = name;
+            $('accEmail').textContent = currentUser.email;
+            $('accAvatar').textContent = (name.trim()[0] || 'A').toUpperCase();
+            const isAdmin = profile.role === 'admin';
+            $('accRole').textContent = isAdmin ? 'Administrator' : 'Customer';
+            if (isAdmin) { $('accAdminTile').style.display = ''; $('accHelpTile').style.display = 'none'; }
+
+            $('pfName').value = profile.full_name || name || '';
+            $('pfPhone').value = profile.phone || currentUser.user_metadata?.phone || '';
+            $('pfCity').value = profile.city || '';
+            $('pfStreet').value = profile.street_address || '';
+
+            const cart = JSON.parse(localStorage.getItem('freshcart') || '[]');
+            $('accCartCount').textContent = cart.length ? cart.length + ' item' + (cart.length > 1 ? 's' : '') : 'Empty';
+
+            $('accLoading').style.display = 'none';
+            $('accContent').style.display = 'block';
+
+            try {
+                const { count } = await window.supabase.from('orders').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id);
+                $('accOrderCount').textContent = (count || 0) + ' order' + (count === 1 ? '' : 's');
+            } catch (e) { /* count is optional */ }
+        }
+
+        $('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const m = $('pfMsg');
+            const full_name = $('pfName').value.trim().replace(/[<>]/g, '');
+            const phone = $('pfPhone').value.trim();
+            const city = $('pfCity').value.trim().replace(/[<>]/g, '');
+            const street_address = $('pfStreet').value.trim().replace(/[<>]/g, '');
+            if (full_name.length < 2) return msg(m, 'Please enter your name.', false);
+            if (phone && !/^9[678]\d{8}$/.test(phone)) return msg(m, 'Phone must be 10 digits starting with 96, 97 or 98.', false);
+            const btn = $('pfSaveBtn'); btn.disabled = true; msg(m, 'Saving...', true);
+            try {
+                const { error } = await window.supabase.from('profiles')
+                    .update({ full_name, phone, city, street_address, updated_at: new Date().toISOString() })
+                    .eq('id', currentUser.id);
+                if (error) throw error;
+                $('accName').textContent = full_name;
+                $('accAvatar').textContent = full_name[0].toUpperCase();
+                const cached = JSON.parse(localStorage.getItem('freshcart_profile') || '{}');
+                localStorage.setItem('freshcart_profile', JSON.stringify({ ...cached, full_name, phone, city, street_address }));
+                msg(m, 'Saved ✓', true);
+            } catch (err) {
+                console.error(err); msg(m, 'Could not save. Please try again.', false);
+            } finally { btn.disabled = false; }
+        });
+
+        $('passForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const m = $('pwMsg');
+            const a = $('pwNew').value, b = $('pwConfirm').value;
+            if (a.length < 8) return msg(m, 'Password must be at least 8 characters.', false);
+            if (a !== b) return msg(m, 'The two passwords do not match.', false);
+            const btn = $('pwSaveBtn'); btn.disabled = true; msg(m, 'Updating...', true);
+            try {
+                const { error } = await window.supabase.auth.updateUser({ password: a });
+                if (error) throw error;
+                $('pwNew').value = ''; $('pwConfirm').value = '';
+                msg(m, 'Password updated ✓', true);
+            } catch (err) {
+                console.error(err);
+                msg(m, (err && /different from the old/i.test(err.message)) ? 'New password must be different from the old one.' : 'Could not update password. Please try again.', false);
+            } finally { btn.disabled = false; }
+        });
+
+        $('accSignOut').addEventListener('click', async () => {
+            try { await window.authHelpers.signOut(); } catch (e) { console.error(e); }
+            window.location.href = 'index.html';
+        });
+
+        init();
+    })();
+    </script>
+</body>
+</html>

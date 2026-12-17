@@ -649,9 +649,47 @@
             border-radius: 50%;
             margin-right: 5px;
         }
-        #historySection { display: none; }
+        #historySection { display: none !important; }
+
+        /* ===== Clean order cards (2026-12-17) ===== */
+        .oc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 18px 8px; }
+        .oc-id { font: 800 1.02rem var(--font-heading); color: var(--text-heading); }
+        .oc-date { font-size: .82rem; color: var(--text-light); margin-top: 2px; }
+        .oc-sum { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 18px 10px; font-size: .86rem; color: var(--text-light); }
+        .oc-sum i { color: var(--primary-color); margin-right: 4px; }
+        .oc-sum strong { font: 800 1.15rem var(--font-heading); color: var(--primary-color); white-space: nowrap; }
+        .oc-age { padding: 0 18px 12px; font-size: .78rem; color: var(--text-light); border-bottom: 1px solid var(--border-color); }
+        .oc-age b { color: var(--text-dark); font-weight: 700; }
+        .order-card .order-status-badge { white-space: nowrap; flex-shrink: 0; font-size: .78rem; padding: 5px 11px; }
+        .order-card:hover { transform: none; }
+        .filter-chip .chip-count { background: var(--secondary-color); color: var(--text-light); }
+        .filter-chip.active .chip-count { background: rgba(255,255,255,0.3); color: #fff; }
+        .filter-chip.is-empty { opacity: .55; }
+        .orders-stats { grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
         @media (max-width: 768px) {
+            .page-header { margin: 18px 0 16px; }
+            .page-header p { font-size: .88rem; }
+            .order-filters { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; margin: 0 -16px 14px; padding: 2px 16px 6px;
+                scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+            .order-filters::-webkit-scrollbar { display: none; }
+            .filter-chip { flex: 0 0 auto; padding: 8px 14px; font-size: .84rem; min-height: 40px; scroll-snap-align: start; }
+            .orders-container { padding: 12px; border-radius: 14px; }
+            .orders-stats { gap: 8px; margin-bottom: 14px; }
+            .stat-card { padding: 12px 6px; border-radius: 10px; }
+            .stat-card .stat-value { font-size: 1.15rem; }
+            .stat-card .stat-label { font-size: .68rem; }
+            .order-search-wrap { margin-bottom: 14px; }
+            .order-card { margin-bottom: 14px; }
+            .oc-top { padding: 14px 14px 6px; }
+            .oc-sum, .oc-age { padding-left: 14px; padding-right: 14px; }
+            .order-tracker { padding: 14px 10px; }
+            .delivery-highlight { margin: 10px 14px 0 !important; }
+            .order-body { padding: 14px; }
+            .item-img { width: 48px; height: 48px; margin-right: 10px; }
+            .order-footer { padding: 12px 14px; flex-direction: column; align-items: stretch !important; gap: 10px !important; }
+            .order-footer > div:last-child { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; }
+            .order-footer > div:last-child .btn { width: 100%; justify-content: center; min-height: 40px; }
             .order-header { flex-direction: column; align-items: flex-start; }
             .order-header-info { flex-direction: column; gap: 15px; }
             .order-footer { flex-direction: column; gap: 15px; align-items: flex-start; }
@@ -670,7 +708,7 @@
     <main class="container">
         <div class="page-header">
             <h1 class="page-title">My Orders</h1>
-            <p style="color: var(--text-light);">Track your orders, view delivery dates, and browse your complete order history.</p>
+            <p style="color: var(--text-light);">Track your deliveries and see everything you have ordered.</p>
         </div>
 
         <!-- Order Filters -->
@@ -690,7 +728,7 @@
             <!-- Search Box -->
             <div class="order-search-wrap" id="orderSearchWrap" style="display: none;">
                 <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                <input type="text" id="orderSearchInput" placeholder="Search by Order ID (e.g. FC-12345 or 12345)…" autocomplete="off">
+                <input type="text" id="orderSearchInput" placeholder="Search by order number, e.g. 12" autocomplete="off">
                 <button id="searchClearBtn" title="Clear search"><i class="fa-solid fa-xmark"></i></button>
             </div>
 

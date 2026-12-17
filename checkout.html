@@ -759,7 +759,7 @@
                 const div = document.createElement('div');
                 div.className = 'summary-item';
                 div.innerHTML = `
-                    <img src="${item.image}" alt="${item.name}">
+                    <img src="${imgSrc(item.image, 90)}" alt="${item.name}" decoding="async">
                     <div class="summary-item-info">
                         <div class="summary-item-name">${item.name}</div>
                         <div class="summary-item-qty">${unitLabel}</div>

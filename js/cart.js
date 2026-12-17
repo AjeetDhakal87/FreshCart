@@ -55,7 +55,7 @@ function renderCart() {
         const div = document.createElement('div');
         div.className = 'cart-item';
         div.innerHTML = `
-            <img src="${item.image}" alt="${item.name}" class="cart-item-img">
+            <img src="${imgSrc(item.image, 120)}" alt="${item.name}" class="cart-item-img" loading="lazy" decoding="async">
             <div class="cart-item-info">
                 <h3 class="cart-item-title">${item.name}</h3>
                 <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:3px;">Rs. ${parseFloat(item.price).toFixed(2)} / ${unitSuffix}</div>

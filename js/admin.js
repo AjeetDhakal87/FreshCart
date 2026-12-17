@@ -558,7 +558,7 @@ async function renderDashboardView(container) {
 
 let adminProdCategory = 'all';
 let adminProdSort = 'default';
-let adminProdViewMode = 'table';
+let adminProdViewMode = (window.innerWidth <= 768) ? 'grid' : 'table'; // phones: easy-to-tap cards
 
 function renderProductsView(container) {
     const categories = ['all', ...new Set(allProducts.map(p => p.category))];
@@ -696,7 +696,7 @@ window.filterAdminProducts = function() {
             ? '<div style="grid-column:1/-1;text-align:center;color:var(--text-light);padding:30px;">No matching products found.</div>'
             : filtered.map(prod => `
                 <div class="admin-prod-card">
-                    <img src="${prod.image}" alt="${escapeHTML(prod.name)}" onerror="this.src='images/products/featured_1.jpg'">
+                    <img src="${typeof imgSrc === 'function' ? imgSrc(prod.image, 200) : prod.image}" alt="${escapeHTML(prod.name)}" loading="lazy" decoding="async" onerror="this.src='images/products/featured_1.jpg'">
                     <div style="display:flex;justify-content:space-between;align-items:center;">
                         <span class="badge badge-user" style="text-transform:capitalize;">${prod.category}</span>
                         <span style="font-size:0.75rem;color:var(--text-muted);">#${prod.id}</span>

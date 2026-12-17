@@ -48,6 +48,7 @@ const NAVBAR_HTML = `
               <p id="userDropdownName" style="font-weight:800;margin-bottom:2px;color:var(--text-heading);font-family:var(--font-heading);font-size:1rem;"></p>
               <p id="userDropdownRole" style="font-size:0.75rem;color:var(--primary);text-transform:uppercase;font-weight:700;margin-bottom:14px;"></p>
               <hr style="border:0;border-top:1px solid var(--border-light);margin:0 0 12px;">
+              <a href="account.html" style="display:flex;color:var(--text-body);padding:9px 10px;font-weight:600;font-size:0.9rem;align-items:center;gap:10px;border-radius:var(--radius-sm);transition:var(--ease);" onmouseover="this.style.background='var(--primary-light)'" onmouseout="this.style.background=''"><i class="fa-solid fa-user-gear" style="color:var(--primary);"></i> My Account</a>
               <a href="orders.html" style="display:flex;color:var(--text-body);padding:9px 10px;font-weight:600;font-size:0.9rem;align-items:center;gap:10px;border-radius:var(--radius-sm);transition:var(--ease);" onmouseover="this.style.background='var(--primary-light)'" onmouseout="this.style.background=''"><i class="fa-solid fa-box" style="color:var(--primary);"></i> My Orders</a>
               <a href="admin.html" id="adminDropdownLink" style="display:none;color:var(--text-body);padding:9px 10px;font-weight:600;font-size:0.9rem;align-items:center;gap:10px;border-radius:var(--radius-sm);transition:var(--ease);" onmouseover="this.style.background='var(--primary-light)'" onmouseout="this.style.background=''"><i class="fa-solid fa-gauge" style="color:var(--primary);"></i> Admin Dashboard</a>
               <hr id="adminDropdownHr" style="display:none;border:0;border-top:1px solid var(--border-light);margin:12px 0;">
@@ -89,17 +90,17 @@ const FOOTER_HTML = `
           <a href="mailto:${STORE_CONTACT_EMAIL}" class="social-btn" title="Email us" aria-label="Email FreshCart"><i class="fa-regular fa-envelope"></i></a>
         </div>
       </div>
-      <div>
+      <div class="footer-col-links">
         <h4 class="footer-heading">Quick Links</h4>
         <div class="footer-links">
           <a href="index.html"><i class="fa-solid fa-chevron-right"></i> Home</a>
           <a href="products.html"><i class="fa-solid fa-chevron-right"></i> Shop</a>
           <a href="cart.html"><i class="fa-solid fa-chevron-right"></i> Cart</a>
           <a href="orders.html"><i class="fa-solid fa-chevron-right"></i> My Orders</a>
-          <a href="login.html"><i class="fa-solid fa-chevron-right"></i> Login / Sign Up</a>
+          <a href="account.html"><i class="fa-solid fa-chevron-right"></i> My Account</a>
         </div>
       </div>
-      <div>
+      <div class="footer-col-links">
         <h4 class="footer-heading">Categories</h4>
         <div class="footer-links">
           <a href="products.html?category=vegetables"><i class="fa-solid fa-chevron-right"></i> Vegetables</a>
@@ -110,7 +111,7 @@ const FOOTER_HTML = `
           <a href="products.html?category=snacks"><i class="fa-solid fa-chevron-right"></i> Snacks</a>
         </div>
       </div>
-      <div>
+      <div class="footer-col-contact">
         <h4 class="footer-heading">Contact Us</h4>
         <div class="footer-contact-item">
           <i class="fa-solid fa-location-dot"></i>
@@ -221,7 +222,7 @@ function initMobileBottomNav() {
     const isShop = page.includes('products');
     const isCart = page.includes('cart');
     const isOrders = page.includes('orders');
-    const isLogin = page.includes('login');
+    const isLogin = page.includes('login') || page.includes('account');
 
     const bottomNavHTML = `
         <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile Navigation">
@@ -242,7 +243,7 @@ function initMobileBottomNav() {
                 <i class="fa-solid fa-box"></i>
                 <span>Orders</span>
             </a>
-            <a href="login.html" class="mobile-bottom-item ${isLogin ? 'active' : ''}" id="mobileBottomAccountLink">
+            <a href="account.html" class="mobile-bottom-item ${isLogin ? 'active' : ''}" id="mobileBottomAccountLink">
                 <i class="fa-regular fa-user"></i>
                 <span>Account</span>
             </a>
@@ -545,7 +546,7 @@ window.renderSidebarCart = function() {
         const step       = ['kg','litre','darjan'].includes(unitType) ? 0.5 : 1;
 
         div.innerHTML = `
-            <img src="${item.image}" alt="${item.name}">
+            <img src="${imgSrc(item.image, 90)}" alt="${item.name}" loading="lazy" decoding="async">
             <div class="cart-item-details">
                 <div class="cart-item-title">${item.name}</div>
                 <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">Rs. ${parseFloat(item.price).toFixed(2)} / ${unitSuffix}</div>
@@ -733,7 +734,7 @@ window.openQuickView = function(productId) {
             </button>
             <div class="qv-grid">
                 <div style="background:var(--surface-2);display:flex;align-items:center;justify-content:center;padding:24px;">
-                    <img src="${item.image}" alt="${item.name}" style="width:100%;max-height:280px;object-fit:cover;border-radius:var(--radius-lg);">
+                    <img src="${imgSrc(item.image, 640)}" alt="${item.name}" style="width:100%;max-height:280px;object-fit:cover;border-radius:var(--radius-lg);">
                 </div>
                 <div style="padding:28px;display:flex;flex-direction:column;justify-content:center;">
                     <span class="badge badge-green" style="align-self:flex-start;margin-bottom:10px;text-transform:capitalize;">${item.category}</span>

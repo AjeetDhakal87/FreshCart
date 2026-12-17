@@ -33,3 +33,77 @@
 .ap-check { display: flex; gap: 8px; align-items: center; margin: 4px 0 8px; font-weight: 600; cursor: pointer; }
 .ap-check i { color: #f2b200; }
 @media (max-width: 640px) { .ap-extras { grid-template-columns: 1fr; } }
+
+/* ===== Admin on phones (2026-12-17) ===== */
+/* the shop's floating Cart / wishlist buttons don't belong in the admin panel (they covered the bottom tabs) */
+.floating-cart-btn, #floatingCartBtn, .wishlist-fab, .cart-overlay, .cart-sidebar { display: none !important; }
+
+@media (max-width: 992px) {
+  .admin-mobile-tabs { height: calc(62px + env(safe-area-inset-bottom, 0px)) !important; padding-bottom: env(safe-area-inset-bottom, 0px) !important; }
+  .admin-mobile-tab { min-width: 0; font-size: .64rem !important; padding: 6px 2px !important; }
+  .admin-mobile-tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .admin-main { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+
+  /* notifications: full-width sheet under the header instead of a box pushed off the left edge */
+  .notif-panel { position: fixed !important; top: 76px !important; left: 10px !important; right: 10px !important;
+    width: auto !important; max-height: 70vh !important; z-index: 3000 !important; }
+  .notif-panel-body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .notif-item { padding: 12px 14px !important; }
+}
+
+@media (max-width: 768px) {
+  /* header: one compact row — menu, title, then icons; the name/role block is hidden (avatar stays) */
+  .admin-header { flex-wrap: nowrap !important; padding: 10px 12px !important; gap: 8px !important; border-radius: 14px !important;
+    position: sticky; top: 8px; z-index: 140; }
+  .admin-header .header-title { min-width: 0; flex: 1 1 auto; gap: 8px !important; }
+  .admin-header .header-title h1 { font-size: .98rem !important; line-height: 1.25; margin: 0; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .admin-mobile-menu-btn { flex: 0 0 auto; width: 40px; height: 40px; }
+  .header-user { gap: 8px !important; flex: 0 0 auto; }
+  .header-user > div:last-child { display: none !important; }
+  .header-user .icon-btn, .notif-bell, .admin-avatar { width: 38px !important; height: 38px !important; }
+
+  /* numbers: two small cards per row instead of one huge card per row */
+  .metrics-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+  .metric-card { padding: 12px !important; border-radius: 12px !important; gap: 8px; align-items: flex-start !important; }
+  .metric-card:hover { transform: none !important; }
+  .metric-info { min-width: 0; }
+  .metric-info h3 { font-size: .66rem !important; letter-spacing: .2px !important; line-height: 1.3; }
+  .metric-value { font-size: 1.12rem !important; overflow-wrap: anywhere; }
+  .metric-info p, .metric-info small, .metric-info span, .metric-sub { font-size: .68rem !important; line-height: 1.3; display: block; }
+  .metric-icon { width: 32px !important; height: 32px !important; font-size: .95rem !important; border-radius: 9px !important; flex: 0 0 32px; }
+
+  /* panels, buttons, tables */
+  .panel { padding: 14px 12px !important; border-radius: 14px !important; }
+  .panel-header, .panel-head { flex-wrap: wrap; gap: 8px; }
+  .panel h2, .panel-title { font-size: 1.05rem !important; }
+  .quick-actions-bar { padding: 12px !important; }
+  .quick-actions-group { width: 100%; display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; }
+  .quick-actions-group .btn { width: 100%; justify-content: center; padding: 10px 8px; font-size: .82rem; min-height: 40px; }
+  .table-responsive { -webkit-overflow-scrolling: touch; margin: 0 -4px; }
+  .table-responsive table { font-size: .82rem; }
+  .table-responsive th, .table-responsive td { padding: 10px 8px !important; white-space: nowrap; }
+  .modal-content { width: calc(100vw - 20px) !important; max-height: 88vh; overflow-y: auto; }
+  input, select, textarea { font-size: 16px !important; }
+}
+@media (max-width: 768px) {
+  /* summary boxes (accounting, order aging): two per row, compact */
+  .aging-summary-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+  .aging-card { padding: 12px !important; border-radius: 12px !important; min-width: 0; }
+  .aging-card * { overflow-wrap: anywhere; }
+  .aging-card-title { font-size: .66rem !important; gap: 4px; }
+  .aging-card-count { font-size: 1.08rem !important; }
+  .aging-card-sub, .aging-card p, .aging-card small { font-size: .68rem !important; }
+}
+@media (max-width: 768px) {
+  /* product cards: two per row with short photos */
+  .admin-prod-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+  .admin-prod-card { padding: 10px !important; gap: 6px !important; border-radius: 12px !important; min-width: 0; font-size: .85rem; }
+  .admin-prod-card img { height: 96px !important; border-radius: 8px !important; }
+  .admin-prod-card .badge { font-size: .62rem; padding: 2px 7px; }
+  .admin-prod-card .action-group .btn { min-height: 38px; padding: 6px 8px; font-size: .78rem; }
+  /* category chips scroll sideways instead of taking 4 rows */
+  .admin-cat-pills { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  .admin-cat-pills::-webkit-scrollbar { display: none; }
+  .admin-cat-pill { flex: 0 0 auto; }
+}

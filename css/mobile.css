@@ -128,3 +128,33 @@ img { height: auto; }
   .product-card .qty-unit-label { display: none; }
   .product-card .product-qty { gap: 4px; }
 }
+
+/* ===== Phone round 3 (2026-12-17): compact footer, shorter home ===== */
+@media (max-width: 768px) {
+  /* home: the "Quick Add / Today's Fresh Picks" shelf repeats Featured Products — hide it on phones */
+  .quick-add-section { display: none !important; }
+
+  /* footer: brand row, then Quick Links + Categories side by side, then contact */
+  footer { padding-top: 32px; }
+  .footer-grid { grid-template-columns: 1fr 1fr !important; gap: 22px 18px !important; margin-bottom: 22px !important; }
+  .footer-grid > div:first-child, .footer-col-contact { grid-column: 1 / -1; }
+  .footer-grid > div:first-child { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; }
+  .footer-brand-logo { margin: 0 !important; grid-row: span 2; }
+  .footer-logo-img { height: 52px; padding: 4px 8px; border-radius: 10px; }
+  .footer-desc { margin: 0 !important; font-size: .8rem; line-height: 1.5; }
+  .footer-social { gap: 8px; }
+  .footer-social .social-btn { width: 40px; height: 40px; }
+  .footer-heading { margin-bottom: 10px !important; font-size: .9rem; }
+  .footer-links { gap: 2px !important; }
+  .footer-links a { font-size: .84rem; min-height: 34px; }
+  .footer-links a i { display: none; }
+  .footer-col-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .footer-col-contact .footer-heading { grid-column: 1 / -1; }
+  .footer-contact-item { font-size: .8rem; margin-bottom: 10px; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+  .footer-bottom { padding: 14px 0 !important; font-size: .74rem; }
+  .footer-bottom .container { justify-content: center !important; text-align: center; gap: 6px !important; }
+  .footer-bottom-links { gap: 14px; justify-content: center; flex-wrap: wrap; }
+}
+@media (max-width: 360px) {
+  .footer-col-contact { grid-template-columns: 1fr; }
+}
